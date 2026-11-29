@@ -17,7 +17,6 @@
    ------------------------------------------------------------------ */
 (function () {
     var STORAGE_KEY = 'irrssue-theme';
-    var FADE_MS = 360;
     var root = document.documentElement;
 
     function remembered() {
@@ -33,24 +32,48 @@
     var theme = remembered() || 'light';
     root.setAttribute('data-theme', theme);
 
-    var fadeTimer;
+    var switches = 0;
+
+    function stamp() {
+        root.setAttribute('data-theme', theme);
+    }
 
     function paint(next) {
         theme = next;
-        root.setAttribute('data-theme', theme);
         try {
             localStorage.setItem(STORAGE_KEY, theme);
         } catch (error) {
             // The choice just won't survive the tab. Nothing else to do.
         }
 
-        // Cross-fade the palette instead of cutting to it, then take the
-        // class off so it never sits on top of the page's own transitions.
+        // The palette swaps in one step and the browser cross-fades a picture
+        // of the old page into the new one: a single opacity fade, however
+        // much is on the page. Fading every element's own colours instead
+        // repaints all of them each frame and leaves nested text trailing.
+        // The class holds other transitions still meanwhile, and only the
+        // latest switch may take it off.
+        var current = ++switches;
+        function done() {
+            if (current === switches) root.classList.remove('is-theme-switching');
+        }
         root.classList.add('is-theme-switching');
-        window.clearTimeout(fadeTimer);
-        fadeTimer = window.setTimeout(function () {
-            root.classList.remove('is-theme-switching');
-        }, FADE_MS);
+
+        var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || calm) {
+            // A clean cut. Two frames, so the new colours are on screen
+            // before transitions come back.
+            stamp();
+            window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(done);
+            });
+            return;
+        }
+
+        var transition = document.startViewTransition(stamp);
+        // A skipped transition (a second tap, a hidden tab) has still swapped
+        // the palette, so it is not worth an unhandled rejection.
+        transition.ready.catch(function () {});
+        transition.finished.then(done, done);
     }
 
     function build() {

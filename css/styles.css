@@ -209,14 +209,25 @@
     --intro-ink: var(--text-strong);
 }
 
-/* A brief cross-fade while the palette swaps, so the flip reads as one
-   move instead of a hard cut. theme.js adds the class for the length of
-   the fade only, so it never sits on top of the page's own transitions. */
-:root.is-theme-switching *,
-:root.is-theme-switching *::before,
-:root.is-theme-switching *::after {
-    transition: background-color 0.32s ease, border-color 0.32s ease,
-        color 0.32s ease, box-shadow 0.32s ease, fill 0.32s ease;
+/* The theme switch. theme.js adds the class for the length of the switch
+   only: every element takes its new colours at once, and a view transition
+   cross-fades the old page into the new one. The orb keeps its own motion
+   so the moon still turns into the sun. */
+:root.is-theme-switching *:not(.site-nav__theme-orb),
+:root.is-theme-switching *:not(.site-nav__theme-orb)::before,
+:root.is-theme-switching *:not(.site-nav__theme-orb)::after {
+    transition: none !important;
+}
+
+:root.is-theme-switching::view-transition-old(root),
+:root.is-theme-switching::view-transition-new(root) {
+    animation-duration: 0.35s;
+    animation-timing-function: ease;
+}
+
+/* The fading picture must not swallow a second tap. */
+:root.is-theme-switching::view-transition {
+    pointer-events: none;
 }
 
 /* Reference-style words preloader: a quiet white canvas, compact greetings, then a rising curved canvas reveal. */
