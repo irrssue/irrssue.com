@@ -1,0 +1,24 @@
+---
+// The date-grouped list /writing/ and /bookmarks/ share: one block per year,
+// newest first, each row a short date and a title.
+import { byYear, shortDate } from '../lib/content.js';
+
+interface Entry {
+    date: string;
+    title: string;
+    url: string;
+    external?: boolean;
+    src?: string;
+}
+
+interface Props {
+    entries: Entry[];
+    noun: string;
+}
+
+const { entries, noun } = Astro.props;
+const years = byYear(entries);
+---
+{years.map(([year, items]) => (
+<div class="bk-month" data-month={year}><div class="bk-month-header"><span class="bk-month-name">{year}</span><span class="bk-month-count">· {items.length} {noun}{items.length === 1 ? '' : 's'}</span></div>{items.map((it) => (<div class="bk-item"><span class="bk-item-date">{shortDate(it.date)}</span><div class="bk-item-body"><div class="bk-item-title">{it.external ? <a href={it.url} target="_blank" rel="noopener noreferrer">{it.title}</a> : <a href={it.url}>{it.title}</a>}</div>{it.src && <div class="bk-item-src">{it.src}</div>}</div></div>))}</div>
+))}

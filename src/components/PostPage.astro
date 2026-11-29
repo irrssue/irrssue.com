@@ -1,0 +1,63 @@
+---
+// One post, laid out the way the old static post pages were. Used by the
+// public post address and by the admin's preview of a draft.
+import Site from '../layouts/Site.astro';
+import { fullDate } from '../lib/content.js';
+import { renderMarkdown, safeAssetUrl } from '../lib/markdown.js';
+
+interface Props {
+    post: { title: string; date: string; cover: string; body: string };
+    description: string;
+}
+
+const { post, description } = Astro.props;
+const cover = safeAssetUrl(post.cover);
+const when = fullDate(post.date);
+const html = renderMarkdown(post.body);
+---
+<Site
+    title={`${post.title} - Saw Thura Zaw`}
+    description={description}
+    bodyClass="post-page"
+    enhance={['/javascript/script.js', '/javascript/post.js', '/javascript/now-playing.js', '/javascript/pjax.js']}
+    styles={['/css/styles.css', '/css/post.css', '/css/legacy.css', '/css/fonts-post.css']}
+>
+    <style is:inline id="post-overrides" slot="head">
+        .main-content { max-width: 720px; padding-left: 40px; padding-right: 40px; }
+        .post-container { padding-left: 0; padding-right: 0; max-width: 100%; }
+        @media (max-width: 768px) {
+            html, body { overflow-x: hidden; }
+            .main-content {
+                max-width: 100vw;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 76px 20px 60px 20px;
+                overflow-x: hidden;
+            }
+            .post-container {
+                padding: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+        <main class="main-content">
+            <div class="post-container">
+                <a href="/writing/" class="back-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                    </svg>
+                    Back to writing
+                </a>
+                <div id="post-content"><article>
+  <header class="post-header">
+    {cover && <img src={cover} alt={post.title} class="post-cover-image">}
+    <h1 class="post-title">{post.title}</h1>
+    <div class="post-meta">
+      <span class="post-date" data-full-date={when} data-iso={post.date}>{when}</span>
+    </div>
+  </header>
+  <div class="post-content" set:html={html}></div>
+</article></div>
+            </div>
+        </main>
+</Site>

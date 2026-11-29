@@ -16,3 +16,11 @@ plan.md
 .vscode/
 *.swp
 *.swo
+
+# Astro build output, local database and installed libraries
+node_modules/
+dist/
+dist-*/
+.astro/
+data/
+

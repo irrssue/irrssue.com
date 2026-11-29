@@ -1,0 +1,52 @@
+
+        (function () {
+            var overlay = document.getElementById('introOverlay');
+            var words = Array.prototype.slice.call(overlay.querySelectorAll('.intro-overlay__word'));
+            var seenKey = 'irrssue-intro-v5';
+            var hasReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            var hasConstrainedConnection = connection &&
+                (connection.saveData || /^(slow-2g|2g|3g)$/.test(connection.effectiveType || ''));
+            var isSeen = false;
+
+            // The curtain is the most animated thing on the site; a browser
+            // that failed the capability gate never plays it.
+            if (!window.SITE_MODERN) {
+                if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+                return;
+            }
+
+            try {
+                isSeen = sessionStorage.getItem(seenKey) === '1';
+                sessionStorage.setItem(seenKey, '1');
+            } catch (error) {
+                // Keep the first-visit sequence available when storage is unavailable.
+            }
+
+            function removeIntro() {
+                document.body.classList.remove('intro-active', 'intro-revealing');
+                if (overlay && overlay.parentNode) overlay.remove();
+            }
+
+            function revealWord(index) {
+                words[index - 1].classList.remove('is-visible');
+                words[index - 1].classList.add('is-past');
+                words[index].classList.add('is-visible');
+            }
+
+            if (isSeen || hasReducedMotion || hasConstrainedConnection) {
+                window.setTimeout(removeIntro, 0);
+                return;
+            }
+
+            document.body.classList.add('intro-active');
+            window.setTimeout(function () { revealWord(1); }, 350);
+            window.setTimeout(function () { revealWord(2); }, 700);
+            window.setTimeout(function () { revealWord(3); }, 1050);
+            window.setTimeout(function () {
+                document.body.classList.add('intro-revealing');
+                overlay.classList.add('intro-overlay--leaving');
+            }, 1400);
+            window.setTimeout(removeIntro, 2400);
+        })();
+    

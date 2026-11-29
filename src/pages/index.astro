@@ -1,0 +1,99 @@
+---
+import { createHash } from 'node:crypto';
+import Site from '../layouts/Site.astro';
+import Hero from '../components/Hero.astro';
+import { MAX_HOME_POSTS, projects, publishedPosts } from '../lib/content.js';
+// The first-visit intro curtain. Its text is allowed by hash in the page's
+// Content-Security-Policy, so it is sent exactly as stored.
+import intro from '../lib/intro.txt?raw';
+
+const introHash = `'sha256-${createHash('sha256').update(intro).digest('base64')}'`;
+const recent = publishedPosts().slice(0, MAX_HOME_POSTS);
+const allProjects = projects();
+const pictured = allProjects.filter((p) => p.image);
+const step = pictured.length ? 360 / pictured.length : 0;
+
+const asset = (src: string) => (/^(https?:)?\//.test(src) ? src : `/${src}`);
+const alt = (p: { name: string; description: string }) => (p.description ? `${p.name} — ${p.description}` : p.name);
+// Same rounding as before: at most three decimals, always at least one.
+const angle = (i: number) => {
+    const value = Math.round(i * step * 1000) / 1000;
+    return Number.isInteger(value) ? value.toFixed(1) : String(value);
+};
+---
+<Site
+    title="Saw Thura Zaw"
+    bodyClass="home"
+    enhance={['/javascript/now-playing.js', '/javascript/script.js', '/javascript/project-ring.js', '/javascript/project-rail.js', '/javascript/home.js', '/javascript/pjax.js']}
+    styles={['/css/styles.css', '/css/legacy.css', '/css/fonts-hero.css']}
+    scriptSources={[introHash]}
+>
+    <Fragment slot="before">
+    <!-- The intro sequence stays outside #pjax-root on purpose: it is a
+         once-per-session first-paint curtain, and its inline script is only
+         allowed on this page. -->
+    <noscript><style is:inline>.intro-overlay { display: none !important; }</style></noscript>
+    <div class="intro-overlay" id="introOverlay" aria-hidden="true">
+        <div class="intro-overlay__word-stage">
+            <span class="intro-overlay__word is-visible">Hello</span>
+            <span class="intro-overlay__word intro-overlay__word--cjk">你好</span>
+            <span class="intro-overlay__word">नमस्ते</span>
+            <span class="intro-overlay__word intro-overlay__word--burmese">မင်္ဂလာပါ</span>
+        </div>
+        <div class="intro-overlay__curtain" aria-hidden="true"></div>
+    </div>
+    <script is:inline set:html={intro}></script>
+    </Fragment>
+
+        <main class="main-content">
+            <Hero />
+
+            <!-- Projects below the ring breakpoint, as a track you swipe. -->
+            <section class="projects-rail" aria-labelledby="projects-rail-heading">
+                <h2 class="projects-rail__heading" id="projects-rail-heading">Projects</h2>
+                <div class="projects-rail__track" id="projectsRail">
+{pictured.map((p) => (
+<a class="prail" href={p.url} target="_blank" rel="noopener noreferrer"><img class="prail__shot" src={asset(p.image)} alt={alt(p)} width="1000" height="625" loading="lazy" decoding="async"><b class="prail__name">{p.name}</b><span class="prail__desc">{p.description}</span></a>
+))}
+                </div>
+            </section>
+
+            <section class="writing-section">
+                <h2 class="writing-heading reveal-item">
+                    <a href="/writing/" class="writing-heading-link">Writing <span class="writing-arrow">›</span></a>
+                </h2>
+                <ul class="writing-list" id="recent-posts-list">
+{recent.map((post) => (
+<li class="writing-post-item reveal-item"><a href={post.url} class="writing-post-link">{post.title}</a></li>
+))}
+                </ul>
+            </section>
+
+            <!-- Projects as plain lines, for browsers that fail the capability
+                 gate; css/styles.css hides this list everywhere else. -->
+            <section class="projects-section">
+                <h2 class="projects-heading reveal-item">Projects</h2>
+                <ul class="projects-list">
+{allProjects.map((p) => (
+<li class="project-item reveal-item">{p.external
+    ? <a href={p.url} class="project-link external" target="_blank" rel="noopener noreferrer"><span class="project-name">{p.name}</span><span class="project-description">{p.description}</span></a>
+    : <a href={p.url} class="project-link"><span class="project-name">{p.name}</span><span class="project-description">{p.description}</span></a>}</li>
+))}
+                </ul>
+            </section>
+        </main>
+
+        <!-- Ring of project screenshots orbiting a point off the right edge.
+             Desktop only. -->
+        <aside class="project-ring" aria-label="Project screenshots">
+            <div class="project-ring__stage">
+                <div class="project-ring__orbit">
+{pictured.map((p, i) => (
+<a class="pcard" href={p.url} target="_blank" rel="noopener noreferrer" style={`--a:${angle(i)}deg`} data-name={p.name} data-desc={p.description}><span class="pcard__frame"><img class="pcard__shot" src={asset(p.image)} alt={alt(p)} width="1000" height="625" loading="lazy" decoding="async"></span></a>
+))}
+                </div>
+                <div class="project-ring__edge" aria-hidden="true"></div>
+            </div>
+            <div class="project-ring__tip" aria-hidden="true"><b></b><span></span></div>
+        </aside>
+</Site>

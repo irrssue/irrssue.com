@@ -1,0 +1,15 @@
+---
+import PostPage from '../../../components/PostPage.astro';
+import { findPublishedPost, postDescription } from '../../../lib/content.js';
+
+const { year, slug } = Astro.params;
+const post = year && slug ? findPublishedPost(year, slug) : null;
+if (!post) {
+    return new Response(null, { status: 404 });
+}
+// One address per post: a differently capitalised slug goes to the real one.
+if (post.slug !== slug) {
+    return Astro.redirect(post.url, 301);
+}
+---
+<PostPage post={post} description={postDescription(post)} />

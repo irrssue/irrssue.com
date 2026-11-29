@@ -1,0 +1,23 @@
+---
+import Site from '../../layouts/Site.astro';
+import YearList from '../../components/YearList.astro';
+import { bookmarks } from '../../lib/content.js';
+
+const entries = bookmarks().map((b) => ({ date: b.date, title: b.title || '(untitled)', url: b.url, src: b.host, external: true }));
+---
+<Site
+    title="Bookmarks - Saw Thura Zaw"
+    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/pjax.js']}
+    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css']}
+>
+        <main class="main-content">
+            <section class="bookmarks-section">
+                <div id="bookmarks-header" class="bk-header">
+<div class="bk-heading">Bookmarks</div><div class="bk-sub">Articles and pages worth keeping. Updated as I find things.</div>
+                </div>
+                <div id="bookmarks-container">
+<YearList entries={entries} noun="link" />
+                </div>
+            </section>
+        </main>
+</Site>

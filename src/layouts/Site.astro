@@ -1,0 +1,68 @@
+---
+// The frame every public page shares: the head, the soft-navigation root
+// (#pjax-root, which javascript/pjax.js swaps between pages), the Menu pill
+// and the hidden YouTube player that keeps music going across pages.
+import SiteNav from '../components/SiteNav.astro';
+
+interface Props {
+    title: string;
+    description?: string;
+    bodyClass?: string;
+    /** Scripts javascript/capability.js loads in capable browsers, in order. */
+    enhance: string[];
+    /** Stylesheets, in order. */
+    styles: string[];
+    /** Extra sources for script-src, such as the hash of an inline script. */
+    scriptSources?: string[];
+}
+
+const { title, description, bodyClass, enhance, styles, scriptSources = [] } = Astro.props;
+
+const csp = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "form-action 'none'",
+    'img-src \'self\' data: https:',
+    "media-src 'self' https:",
+    "connect-src 'self'",
+    "font-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    ["script-src 'self' https://www.youtube.com", ...scriptSources].join(' '),
+    'frame-src https://www.youtube.com',
+    'upgrade-insecure-requests',
+].join('; ');
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content={csp}>
+    <title>{title}</title>
+    {description !== undefined && <meta name="description" content={description}>}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <!-- Decides, before a single rule is applied, whether this browser can run
+         the animated design, and fetches the scripts that drive it only if it
+         can. Browsers that cannot are drawn by css/legacy.css instead. -->
+    <script is:inline id="capability" src="/javascript/capability.js" data-enhance={enhance.join(',')}></script>
+    {styles.map((href) => <link rel="stylesheet" href={href}>)}
+    <slot name="head" />
+    <!-- Applies the saved theme before the first paint -->
+    <script is:inline src="/javascript/theme.js"></script>
+</head>
+<body class={bodyClass}>
+    <slot name="before" />
+    <div id="pjax-root">
+    <div class="grid-container">
+        <slot />
+    </div>
+    </div><!-- #pjax-root -->
+
+    <SiteNav />
+
+    <!-- Invisible YouTube embed for now-playing.js. It lives outside
+         #pjax-root so a soft navigation never rebuilds it. -->
+    <div id="yt-player" style="position:fixed;bottom:0;right:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;" aria-hidden="true"></div>
+</body>
+</html>

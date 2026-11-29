@@ -1,0 +1,24 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
+
+// Every page is rendered on request, so a post saved in the admin is live
+// the moment it is saved. The files in public/ (styles, scripts, fonts,
+// images and the stand-alone pages such as /echoes/) are served as they are.
+export default defineConfig({
+    site: 'https://irrssue.com',
+    output: 'server',
+    adapter: node({ mode: 'standalone' }),
+    // The old GitHub Pages addresses all end in a slash; keep them exactly.
+    trailingSlash: 'always',
+    // The homepage's inline intro script is allowed by a hash in its
+    // Content-Security-Policy, so its text must reach the browser unchanged.
+    compressHTML: false,
+    // Deploys build into a fresh folder and swap it in only once it works.
+    outDir: process.env.ASTRO_OUT_DIR || './dist',
+    server: { host: '127.0.0.1', port: 4321 },
+    devToolbar: { enabled: false },
+    // Forms in the admin are only accepted from this site's own pages.
+    security: { checkOrigin: true },
+    build: { format: 'directory' },
+});
