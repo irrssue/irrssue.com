@@ -35,32 +35,11 @@
     "image": "previews/projects/baremail.webp"
   },
   {
-    "name": "Conflict Map",
-    "url": "https://github.com/irrssue/conflict-map.git",
-    "description": "interactive conflict map",
-    "external": true,
-    "image": "previews/projects/conflict-map.webp"
-  },
-  {
-    "name": "Mood Receipt",
-    "url": "https://irrssue.com/mood-receipt/",
-    "description": "shareable what's up in receipt format",
-    "external": true,
-    "image": "previews/projects/mood-receipt.webp"
-  },
-  {
     "name": "Thadar.com",
     "url": "https://github.com/irrssue/thadar.com",
     "description": "A minimal Student management platform",
     "external": true,
     "image": "previews/projects/thadar.webp"
-  },
-  {
-    "name": "Draw Something",
-    "url": "https://irrssue.com/drawsomething/",
-    "description": "Idk, just draw something, that it.",
-    "external": true,
-    "image": "previews/projects/draw-something.webp"
   },
   {
     "name": "Solar System",
