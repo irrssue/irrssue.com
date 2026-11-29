@@ -1,0 +1,83 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { GEM_FIELDS, allGems, deleteRow, getGem, move, readGemForm, saveGem } from '../../lib/admin.js';
+
+let errors = {};
+let failedId = null;
+let draft = null;
+
+if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData();
+    const op = form.get('op');
+    const id = form.get('id') ? Number(form.get('id')) : null;
+    if (op === 'delete' && id) deleteRow('gems', id);
+    else if ((op === 'up' || op === 'down') && id) move('gems', id, op === 'up' ? -1 : 1);
+    else if (op === 'save') {
+        const read = readGemForm(form, id ? getGem(id) || {} : {});
+        if (Object.keys(read.errors).length) {
+            errors = read.errors;
+            failedId = id ?? 'new';
+            draft = read.gem;
+            Astro.response.status = 400;
+        } else {
+            saveGem(id, read.gem);
+            return Astro.redirect('/admin/gems/?saved=1', 303);
+        }
+    }
+    if (!draft) return Astro.redirect('/admin/gems/', 303);
+}
+
+const gems = allGems();
+const blank = { id: 'new', data: { type: 'photo', orient: 'landscape' } };
+const valueFor = (key, g) => (failedId === g.id && draft ? draft : g.data)[key] ?? '';
+const errFor = (key, g) => (failedId === g.id ? errors[key] : undefined);
+const wide = new Set(['src', 'desc', 'maps', 'title']);
+---
+<Admin title="Gems" section="gems">
+    <div class="page-head">
+        <div>
+            <h1>Gems</h1>
+            <p class="muted">Photos with the story and camera details behind them. They are kept here for a future gallery page.</p>
+        </div>
+    </div>
+    {Astro.url.searchParams.get('saved') && <p class="flash" role="status">Saved.</p>}
+
+    <ul class="rows">
+        {gems.map((g, i) => (
+            <li class="row row--card">
+                {g.data.type !== 'video' && g.data.src && <img class="thumb" src={g.data.src} alt="" loading="lazy">}
+                <details class="row__details" open={failedId === g.id}>
+                    <summary><span class="row__title">{g.data.title}</span><span class="row__meta">{[g.data.place, g.data.camera].filter(Boolean).join(' · ')}</span></summary>
+                    <form method="post" class="grid-form">
+                        <input type="hidden" name="op" value="save"><input type="hidden" name="id" value={g.id}>
+                        {GEM_FIELDS.map(([key, label]) => (
+                            <label class:list={['field', { 'span-2': wide.has(key) }]}><span>{label}</span>
+                                {key === 'desc' ? <textarea name={key} rows="3">{valueFor(key, g)}</textarea> : <input name={key} value={valueFor(key, g)}>}
+                                {errFor(key, g) && <span class="field__error">{errFor(key, g)}</span>}
+                            </label>
+                        ))}
+                        <div class="form-actions"><button class="button button--primary" type="submit">Save</button></div>
+                    </form>
+                </details>
+                <div class="row__tools">
+                    <form method="post"><input type="hidden" name="id" value={g.id}><button class="icon-button" name="op" value="up" disabled={i === 0} aria-label="Move up">↑</button><button class="icon-button" name="op" value="down" disabled={i === gems.length - 1} aria-label="Move down">↓</button></form>
+                    <form method="post" data-confirm={`Delete “${g.data.title}”?`}><input type="hidden" name="id" value={g.id}><button class="icon-button icon-button--danger" name="op" value="delete" aria-label="Delete">✕</button></form>
+                </div>
+            </li>
+        ))}
+    </ul>
+
+    <details class="panel add" open={failedId === 'new'}>
+        <summary>Add a gem</summary>
+        <form method="post" class="grid-form">
+            <input type="hidden" name="op" value="save">
+            {GEM_FIELDS.map(([key, label]) => (
+                <label class:list={['field', { 'span-2': wide.has(key) }]}><span>{label}</span>
+                    {key === 'desc' ? <textarea name={key} rows="3">{valueFor(key, blank)}</textarea> : <input name={key} value={valueFor(key, blank)} data-image-field={key === 'src' ? '' : undefined}>}
+                    {errFor(key, blank) && <span class="field__error">{errFor(key, blank)}</span>}
+                </label>
+            ))}
+            <div class="form-actions"><button class="button button--primary" type="submit">Add gem</button></div>
+        </form>
+    </details>
+</Admin>

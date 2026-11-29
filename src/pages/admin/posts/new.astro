@@ -1,0 +1,24 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import PostForm from '../../../components/PostForm.astro';
+import { createPost, readPostForm, today } from '../../../lib/admin.js';
+
+let post = { title: '', slug: '', date: today(), tag: '', cover: '', body: '' };
+let errors = {};
+
+if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData();
+    const read = readPostForm(form);
+    post = read.post;
+    errors = read.errors;
+    if (!Object.keys(errors).length) {
+        const status = form.get('action') === 'publish' ? 'published' : 'draft';
+        const id = createPost(post, status);
+        return Astro.redirect(`/admin/posts/${id}/?saved=${status}`, 303);
+    }
+    Astro.response.status = 400;
+}
+---
+<Admin title="New post" section="posts" wide>
+    <PostForm post={post} errors={errors} />
+</Admin>

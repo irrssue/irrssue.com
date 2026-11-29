@@ -1,60 +1,59 @@
 # Saw Thura Zaw's playground
 
-My personal portfolio and writing site, built with vanilla HTML, CSS, and JavaScript — no frameworks, no build tools.
-Live at **[irrssue.com](https://irrssue.com)** (hosted on GitHub Pages).
+My personal portfolio and writing site. Live at **[irrssue.com](https://irrssue.com)**, served from my home server.
 
 The whole thing is intentionally minimal: fast to load, easy to read, and simple to extend.
 
 ## What's here
 
-- **Homepage** — intro, projects, and a short writing section, in a minimal single-column layout.
-- **Writing** — blog posts written in Markdown and rendered to HTML through GitHub Actions, listed by year.
+- **Homepage** — intro, music player, writing, and the rotating ring of projects.
+- **Writing** — blog posts, listed by year. Written and published from the admin at `/admin/`.
 - **Bookmarks** — a curated list of links, grouped by year.
-- **Resume** — hosted PDF with an inline viewer and download link.
+- **Resume**, **Echoes** and **Solar System** — stand-alone pages.
 
 ## Tech
 
-- Plain HTML5, CSS3, and vanilla JavaScript — no React, no Tailwind, no npm.
-- GitHub Pages serves the static files directly from `main`.
-- GitHub Actions handles the Markdown-to-HTML pipeline for posts.
-- Self-hosted fonts, zero external requests on load, and no analytics — the site works fully without JavaScript.
+- [Astro](https://astro.build) renders every page on request on the home server (Node 22, PM2), behind a Cloudflare tunnel.
+- One SQLite database holds posts, projects, bookmarks, gems and the admin login, backed up nightly.
+- The pages themselves are still plain HTML, CSS and vanilla JavaScript: no client-side framework, self-hosted fonts, no analytics, and they work without JavaScript.
 
 ## Structure
 
 ```
-index.html        Homepage
-css/styles.css    Shared styles (css/legacy.css for old browsers, plus page-specific sheets)
-html/             Subpages (admin, upload)
-javascript/       Vanilla JS
-posts/            Writing content in Markdown
-writing/          Rendered posts and the writing index (generated)
-bookmarks/        Bookmarks page
-data/             Projects and bookmarks JSON the build renders from
-resume/           Resume PDF + viewer
-.github/workflows/ Content pipeline (Markdown → HTML)
+src/pages/        Public pages and the admin (/admin/)
+src/components/   Shared pieces of markup (menu, hero, post layout, lists)
+src/layouts/      Page frames for the public site and the admin
+src/lib/          Database, Markdown, login and the admin's checks
+public/           Files served as they are: css/, javascript/, fonts/, images/, previews/,
+                  echoes/, solarsystem/, resume/ and the admin's own styles and script
+scripts/          seed (import old content), admin-link (password link), backup
+deploy/           How the home server runs and updates the site
+seed/             The content as it was on GitHub Pages, imported once
+test/             Unit tests (npm test)
 ```
 
 ## Design
 
-Minimal and calm — the current design lives in `css/styles.css`, with `css/legacy.css` as a plain fallback for older browsers.
+Minimal and calm — the current design lives in `public/css/styles.css`, with `public/css/legacy.css` as a plain fallback for older browsers.
 All design tokens (colors, fonts, spacing) live as CSS custom properties in `:root`, and the site supports light and dark themes.
 
 ## Local development
 
-No build step. Serve the files with any static server:
+Needs Node 22.23.4 or newer (22.x).
 
 ```bash
-python3 -m http.server
+npm ci
+SITE_DB=./data/site.db node scripts/seed.mjs   # a local copy of the content
+npm run dev                                     # http://localhost:4321
+npm test
 ```
 
-Then open <http://localhost:8000>.
+For the admin locally, make a password link with `SITE_URL=http://localhost:4321 node scripts/admin-link.mjs`.
 
 ## Writing a post
 
-Add a Markdown file under `posts/`.
-GitHub Actions renders it to HTML and wires up the route automatically on push to `main`.
+Sign in at `/admin/`, choose **New post**, write in Markdown (drop or paste images to upload them), then **Save draft** or **Publish**. A published post is live immediately.
 
-## Archived pages
+## Deploying
 
-Gems is temporarily unpublished while its purpose and design are reconsidered.
-The gallery and its design remain recoverable from Git history; its data and admin editor are retained for a future return. The public `/gems` routes return 404, and navigation omits the page.
+Pushing to `main` is enough: the server checks GitHub every two minutes, tests and builds the new version, and switches to it only if it works. See [deploy/README.md](deploy/README.md).

@@ -1,0 +1,53 @@
+---
+// Frame for every admin page: top bar with the sections, then the page.
+interface Props {
+    title: string;
+    /** Which tab is current. */
+    section?: 'posts' | 'projects' | 'bookmarks' | 'gems';
+    /** Signed-out pages (login, setup) show no tabs. */
+    bare?: boolean;
+    wide?: boolean;
+}
+
+const { title, section, bare = false, wide = false } = Astro.props;
+const tabs = [
+    ['posts', 'Posts', '/admin/'],
+    ['projects', 'Projects', '/admin/projects/'],
+    ['bookmarks', 'Bookmarks', '/admin/bookmarks/'],
+    ['gems', 'Gems', '/admin/gems/'],
+] as const;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{title} · Admin · irrssue.com</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script is:inline src="/javascript/theme.js"></script>
+    <link rel="stylesheet" href="/admin-assets/admin.css">
+    <script is:inline src="/admin-assets/admin.js" defer></script>
+</head>
+<body class:list={['admin', { 'admin--bare': bare }]}>
+    {!bare && (
+        <header class="admin-bar">
+            <a class="admin-bar__brand" href="/admin/">irrssue<span>.com</span> admin</a>
+            <nav class="admin-bar__tabs" aria-label="Sections">
+                {tabs.map(([key, label, href]) => (
+                    <a href={href} aria-current={section === key ? 'page' : undefined}>{label}</a>
+                ))}
+            </nav>
+            <div class="admin-bar__end">
+                <a href="/" target="_blank" rel="noopener">View site ↗</a>
+                <form method="post" action="/admin/logout/">
+                    <button type="submit" class="link-button">Sign out</button>
+                </form>
+            </div>
+        </header>
+    )}
+    <main class:list={['admin-main', { 'admin-main--wide': wide }]}>
+        <slot />
+    </main>
+</body>
+</html>

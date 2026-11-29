@@ -1,72 +1,57 @@
-# Project: irrssue.github.io
+# Project: irrssue.com
 
-Personal portfolio and writing site. Vanilla HTML/CSS/JS — no frameworks, no build tools. Hosted on GitHub Pages from `main` branch. Design philosophy: minimal, fast, stable, and easy to extend.
+Personal portfolio and writing site. An Astro app rendered on request on the owner's home server (Node 22, PM2, Cloudflare tunnel), with one SQLite database for posts, projects, bookmarks, gems and the admin login. Design philosophy: minimal, fast, stable, and easy to extend.
 
 ## Structure
-- `/index.html`: Homepage (front page)
-- `/css/styles.css`: Shared stylesheet for every page — design tokens plus the current design
-- `/css/legacy.css`: The older plain design, served to browsers that can't run the current one
-- `/css/`: Page-specific stylesheets (`post.css`, `bookmarks.css`) and self-hosted font sheets (`fonts-*.css`)
-- `/javascript/`: JS files (`capability.js` loads the enhancement scripts only in capable browsers)
-- `/posts/`: Blog/writing content in Markdown
-- `/writing/`: Rendered posts and the writing index (generated from `/posts/`)
-- `/bookmarks/`: Bookmarks page
-- `/data/`: Projects and bookmarks JSON the build renders from
-- `/html/`: Admin and upload pages
-- `/scripts/`: Site build, font build, and check scripts
-- `.github/workflows/`: GitHub Actions for content pipeline
+- `src/pages/`: public pages (`index.astro`, `writing/`, `bookmarks/`, `404.astro`) and the admin under `src/pages/admin/`
+- `src/layouts/Site.astro`: the frame every public page shares (head, `#pjax-root`, menu, hidden YouTube player); `Admin.astro` for the admin
+- `src/components/`: menu, hero, post layout, the year-grouped list, the post editor form
+- `src/lib/`: `db.js` (SQLite, migrations), `content.js` (what public pages read), `admin.js` (what the admin writes, with checks), `markdown.js` (post rendering and URL safety), `auth.js` (password, sessions, setup links, sign-in limits)
+- `src/middleware.js`: old-address redirects, the admin gate, security headers
+- `public/`: served as-is — `css/`, `javascript/`, `fonts/`, `images/`, `previews/`, the stand-alone pages `echoes/`, `solarsystem/`, `resume/`, and `admin-assets/`
+- `scripts/`: `seed.mjs` (one-time import of `seed/`), `admin-link.mjs` (password link), `backup.mjs`
+- `deploy/`: server update script, PM2 config and the runbook
+- `test/`: unit tests (`npm test`)
 
 ## Tech
-- Plain HTML5, CSS3, vanilla JavaScript — no React, no Tailwind, no npm
-- GitHub Pages serves static files directly from `main`
-- GitHub Actions handles markdown-to-HTML for posts
+- Astro with `@astrojs/node`, `output: 'server'`; Node's built-in `node:sqlite`; `markdown-it` for posts
+- No client-side framework: public pages are plain HTML, CSS and vanilla JavaScript loaded by `public/javascript/capability.js`
+- Pages are rendered on request, so admin changes are live immediately
 
 ## Design Direction
-- The current design lives in `css/styles.css`: minimal and calm, light theme by default with a dark theme, the intro curtain, and the rotating project ring
-- Everything in `css/styles.css` sits inside one `@supports (--gate: 0)` block — never add rules outside it
-- Browsers without CSS custom properties skip that file and get `css/legacy.css` instead (every rule scoped under `html.legacy`) — keep it working when changing markup
+- The current design lives in `public/css/styles.css`: minimal and calm, light theme by default with a dark theme, the intro curtain, and the rotating project ring
+- Everything in `public/css/styles.css` sits inside one `@supports (--gate: 0)` block — never add rules outside it
+- Browsers without CSS custom properties skip that file and get `public/css/legacy.css` instead (every rule scoped under `html.legacy`) — keep it working when changing markup
 
 ## CSS Rules
-- Use CSS custom properties (variables) for all design tokens — they're defined in `:root {}` at the top of `css/styles.css`
-- Themes are two sets of token values, switched by `data-theme` on `<html>` (stamped by `javascript/theme.js`) — never write a second stylesheet for a theme
+- Use CSS custom properties (variables) for all design tokens — they're defined in `:root {}` at the top of `public/css/styles.css`
+- Themes are two sets of token values, switched by `data-theme` on `<html>` (stamped by `public/javascript/theme.js`) — never write a second stylesheet for a theme
 - Reuse existing tokens (`--bg`, `--text`, `--text-muted`, `--surface`, `--border`, …) before adding new ones
 - Reference variables everywhere; never hardcode colors, fonts, or spacing values inline
 - Keep CSS minimal and hand-written; no utility class patterns
-- One shared base stylesheet (`css/styles.css`), page-specific styles in `/css/` only when needed
 - Mobile-responsive: test at 375px and 768px breakpoints
-- Prefer `rem` units for sizing, `em` for component-relative spacing
 
 ## Code Rules
-- No frameworks or libraries unless absolutely necessary
-- Semantic HTML (`<article>`, `<section>`, `<nav>`, `<header>`, `<main>`, `<footer>`)
-- Keep the codebase flat and simple — easy for a future developer (or future me) to read and extend
-- If adding a new page, follow the same HTML structure as existing pages
-- Accessible: proper alt text, sufficient color contrast, keyboard navigable
-- JS should be minimal and progressive — site must work fully without JS enabled
+- In `.astro` files, write `<script is:inline>` and `<style is:inline>`: the site's scripts and styles are served from `public/` unchanged, and the homepage's inline intro script is allowed by a hash in its Content-Security-Policy
+- Every link or image address that comes from the database goes through the checks in `src/lib/markdown.js`
+- Every admin form is checked in `src/lib/admin.js` before it is saved; database access uses prepared statements only
+- Semantic HTML, accessible (alt text, contrast, keyboard), and every public page must work without JavaScript
+- No new dependencies unless truly needed
 
 ## Performance
 - Target sub-1-second load time. No heavy assets.
 - Zero external requests on initial load (no Google Fonts CDN, no analytics scripts, no icon libraries)
-- Use system font stack or self-host fonts if custom fonts are needed (`scripts/build_fonts.py` downloads and subsets them)
 - Optimize all images (compress, use modern formats like WebP) before committing
-- Inline critical CSS if page count stays small; avoid render-blocking resources
-- No JavaScript on pages that don't need it
 
-## Deployment
-- Push to `main` = live on https://irrssue.github.io/
-- No build step for HTML/CSS/JS — files are served as-is
-- GitHub Actions runs `scripts/build_site.py` when `posts/`, `data/projects.json`, `data/bookmarks.json` or the post template change: it renders `/writing/<year>/<slug>/` and rewrites the regions between `<!-- build:X -->` markers in `index.html`, `writing/index.html` and `bookmarks/index.html` — don't hand-edit those regions
-- Test locally with `python3 -m http.server` or Live Server before pushing
+## Testing and Deployment
+- Before pushing: `npm test` and `npm run build` must pass; for page changes, run the built site (`npm start` with `SITE_DB` set) and load the pages
+- Push to `main` = live within about two minutes: the server's `deploy/deploy.sh` pulls, tests, builds into a new folder, swaps it in and puts the old build back if the site does not answer
+- Content (posts, projects, bookmarks, gems) lives in the server's database, not in Git; `seed/` is only the one-time import
 
-## STRICT: Commit & Push After Every Change
-**This is mandatory and non-negotiable.** After every file change — no matter how small — you MUST:
-1. `git add` the changed files
-2. `git commit` with a readable, descriptive message — describe the change in plain English (what behaviour/layout/fix shipped), not the file touched
-3. `git push origin main`
-
-Never finish a task without committing and pushing. Do not wait to be asked. Do not batch changes across multiple tasks. Each task = its own commit = pushed immediately.
+## Commit & Push After Every Change
+After every change: `git add` the changed files, commit with a readable message that says what changed for a visitor (not which file), and push to `main`. Each task is its own commit.
 
 ## Important
-- Never commit .DS_Store files (already in .gitignore)
-- Internal links use root-relative, slash-terminated URLs (e.g., `/writing/`) so GitHub Pages doesn't redirect
-- When editing posts workflow, check `.github/workflows/` for the action config
+- Never commit `.env` files, databases (`data/`), or tokens
+- Internal links use root-relative, slash-terminated URLs (e.g., `/writing/`)
+- Never change the database schema without a new entry in `MIGRATIONS` in `src/lib/db.js`

@@ -1,0 +1,40 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { clientIp, hasPassword, signIn, signInBlocked, startSession } from '../../lib/auth.js';
+
+if (Astro.locals.session) return Astro.redirect('/admin/', 303);
+
+const ip = clientIp(Astro.request, Astro.clientAddress);
+let error = '';
+const ready = hasPassword();
+
+if (Astro.request.method === 'POST' && ready) {
+    const form = await Astro.request.formData();
+    if (await signIn(form.get('password'), ip)) {
+        startSession(Astro.cookies);
+        return Astro.redirect('/admin/', 303);
+    }
+    error = signInBlocked(ip)
+        ? 'Too many wrong tries. Wait 15 minutes, then try again.'
+        : 'That password is not right.';
+    Astro.response.status = 401;
+}
+---
+<Admin title="Sign in" bare>
+    <div class="auth-card">
+        <h1>Admin</h1>
+        {ready ? (
+            <form method="post" class="stack">
+                <label>
+                    <span>Password</span>
+                    <input type="password" name="password" autocomplete="current-password" required autofocus>
+                </label>
+                {error && <p class="form-error" role="alert">{error}</p>}
+                <button type="submit" class="button button--primary">Sign in</button>
+            </form>
+        ) : (
+            <p>No password has been set yet. Ask for a one-time setup link to choose one.</p>
+        )}
+        <p class="muted small"><a href="/">← Back to irrssue.com</a></p>
+    </div>
+</Admin>

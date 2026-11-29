@@ -18,7 +18,15 @@ export default defineConfig({
     outDir: process.env.ASTRO_OUT_DIR || './dist',
     server: { host: '127.0.0.1', port: 4321 },
     devToolbar: { enabled: false },
-    // Forms in the admin are only accepted from this site's own pages.
-    security: { checkOrigin: true },
+    // Forms in the admin are only accepted from this site's own pages. The
+    // Cloudflare tunnel passes the visitor's https address on in
+    // X-Forwarded-* headers, trusted for these names only.
+    security: {
+        checkOrigin: true,
+        allowedDomains: [
+            { hostname: 'irrssue.com', protocol: 'https' },
+            { hostname: 'www.irrssue.com', protocol: 'https' },
+        ],
+    },
     build: { format: 'directory' },
 });

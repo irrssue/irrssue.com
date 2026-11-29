@@ -1,0 +1,146 @@
+// Unit tests for the parts that decide what readers see and who may write:
+// Markdown and link safety, the data checks, and the login.
+//   npm test
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
+
+const dir = mkdtempSync(join(tmpdir(), 'irrssue-test-'));
+process.env.SITE_DB = join(dir, 'site.db');
+
+const md = await import('../src/lib/markdown.js');
+const content = await import('../src/lib/content.js');
+const admin = await import('../src/lib/admin.js');
+const auth = await import('../src/lib/auth.js');
+const { getDb } = await import('../src/lib/db.js');
+
+after(() => {
+    getDb().close();
+    rmSync(dir, { recursive: true, force: true });
+});
+
+const form = (fields) => {
+    const f = new FormData();
+    for (const [k, v] of Object.entries(fields)) f.set(k, v);
+    return f;
+};
+
+describe('markdown', () => {
+    test('HTML in a post is shown as text, never run', () => {
+        const html = md.renderMarkdown('<script>alert(1)</script> <img src=x onerror=alert(1)>');
+        assert.ok(!html.includes('<script>'));
+        assert.ok(!html.includes('<img'));
+    });
+
+    test('script links are dropped and outside links open in a new tab', () => {
+        assert.match(md.renderMarkdown('[x](javascript:alert(1))'), /^<p>\[x\]\(javascript:alert\(1\)\)<\/p>/);
+        assert.match(md.renderMarkdown('[x](https://example.com)'), /href="https:\/\/example.com" target="_blank" rel="noopener noreferrer"/);
+        assert.match(md.renderMarkdown('[x](/writing/)'), /<a href="\/writing\/">x<\/a>/);
+    });
+
+    test('bare addresses become links, as before', () => {
+        assert.match(md.renderMarkdown('see irrssue.com'), /<a href="http:\/\/irrssue.com"/);
+    });
+
+    test('authoring comments are removed outside code only', () => {
+        const body = '<!--\nnote\n-->\ntext\n\n```\n<!-- kept -->\n```';
+        const html = md.renderMarkdown(body);
+        assert.ok(!html.includes('note'));
+        assert.ok(html.includes('&lt;!-- kept --&gt;'));
+    });
+
+    test('excerpt is the first line of prose', () => {
+        assert.equal(md.firstParagraph('# Title\n\n- **Hello** [world](https://x.com)\n'), 'Hello world');
+        assert.equal(md.firstParagraph('x'.repeat(200)).length, 158);
+    });
+
+    test('URL checks', () => {
+        assert.equal(md.safeHttpUrl('https://a.com/x'), 'https://a.com/x');
+        assert.equal(md.safeHttpUrl('https://user:pw@a.com'), null);
+        assert.equal(md.safeHttpUrl('javascript:alert(1)'), null);
+        assert.equal(md.safeRelativeUrl('//evil.com'), null);
+        assert.equal(md.safeRelativeUrl('previews/a.webp'), 'previews/a.webp');
+        assert.equal(md.safeAssetUrl('data:text/html,x'), null);
+    });
+});
+
+describe('posts', () => {
+    test('a draft is hidden until it is published', () => {
+        const { post, errors } = admin.readPostForm(form({ title: 'Hello There', date: '2026-03-04', body: 'Hi' }));
+        assert.deepEqual(errors, {});
+        assert.equal(post.slug, 'hello-there');
+        const id = admin.createPost(post, 'draft');
+        assert.equal(content.publishedPosts().length, 0);
+        assert.equal(content.findPublishedPost('2026', 'hello-there'), null);
+        admin.updatePost(id, post, 'published');
+        assert.equal(content.findPublishedPost('2026', 'hello-there').url, '/writing/2026/hello-there/');
+        assert.equal(content.findPublishedPost('2025', 'hello-there'), null);
+    });
+
+    test('bad input is refused with a reason', () => {
+        const { errors } = admin.readPostForm(form({ title: '', slug: 'bad slug!', date: '2026-02-30', tag: 'two words', cover: 'javascript:x' }));
+        assert.deepEqual(Object.keys(errors).sort(), ['cover', 'date', 'slug', 'tag', 'title']);
+    });
+
+    test('two posts cannot share an address', () => {
+        const { errors } = admin.readPostForm(form({ title: 'Hello There', date: '2026-03-05' }));
+        assert.ok(errors.slug);
+    });
+
+    test('dates print like the old site', () => {
+        assert.equal(content.fullDate('2026-07-30'), 'July 30, 2026');
+        assert.equal(content.shortDate('2026-05-04'), 'May 4');
+    });
+});
+
+describe('lists', () => {
+    test('projects with unsafe links never reach the page', () => {
+        const ok = admin.readProjectForm(form({ name: 'A', url: 'https://a.com', external: 'on' }));
+        assert.deepEqual(ok.errors, {});
+        admin.saveProject(null, ok.project);
+        getDb().prepare(`INSERT INTO projects (position, name, url, external) VALUES (9, 'Bad', 'javascript:x', 1)`).run();
+        assert.deepEqual(content.projects().map((p) => p.name), ['A']);
+    });
+
+    test('bookmarks need a real link', () => {
+        assert.ok(admin.readBookmarkForm(form({ title: 'x', url: 'ftp://x' })).errors.url);
+    });
+});
+
+describe('login', () => {
+    let token;
+    before(() => { token = auth.createSetupToken(); });
+
+    test('a password hash checks out, a wrong password does not', async () => {
+        const hash = await auth.hashPassword('correct horse battery');
+        assert.ok(hash.startsWith('scrypt$'));
+        assert.equal(await auth.checkPassword('correct horse battery', hash), true);
+        assert.equal(await auth.checkPassword('wrong', hash), false);
+    });
+
+    test('a setup link works once', async () => {
+        assert.equal(auth.hasPassword(), false);
+        assert.equal(await auth.setPasswordWithToken(token, 'a-long-test-password'), true);
+        assert.equal(auth.hasPassword(), true);
+        assert.equal(await auth.setPasswordWithToken(token, 'another-password-1'), false);
+    });
+
+    test('sign-in stops after 8 wrong tries from one address', async () => {
+        for (let i = 0; i < 8; i++) assert.equal(await auth.signIn('nope', '10.0.0.1'), false);
+        assert.equal(await auth.signIn('a-long-test-password', '10.0.0.1'), false);
+        assert.equal(await auth.signIn('a-long-test-password', '10.0.0.2'), true);
+    });
+
+    test('sessions are kept only as hashes', () => {
+        const jar = new Map();
+        const cookies = { set: (k, v) => jar.set(k, v), get: (k) => (jar.has(k) ? { value: jar.get(k) } : undefined), delete: (k) => jar.delete(k) };
+        auth.startSession(cookies);
+        const raw = jar.get(auth.COOKIE);
+        assert.ok(auth.currentSession(cookies));
+        assert.equal(getDb().prepare('SELECT count(*) AS n FROM sessions WHERE token_hash = ?').get(raw).n, 0);
+        auth.endSession(cookies);
+        assert.equal(auth.currentSession(cookies), null);
+    });
+});

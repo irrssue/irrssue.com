@@ -1,0 +1,40 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { allPosts, counts } from '../../lib/admin.js';
+import { fullDate, postUrl } from '../../lib/content.js';
+
+const posts = allPosts();
+const total = counts();
+const flash = Astro.url.searchParams.get('welcome') ? 'Password saved. You are signed in.'
+    : Astro.url.searchParams.get('deleted') ? 'Post deleted.' : '';
+---
+<Admin title="Posts" section="posts">
+    <div class="page-head">
+        <div>
+            <h1>Posts</h1>
+            <p class="muted">{total.published} published · {total.drafts} {total.drafts === 1 ? 'draft' : 'drafts'}</p>
+        </div>
+        <a class="button button--primary" href="/admin/posts/new/">New post</a>
+    </div>
+    {flash && <p class="flash" role="status">{flash}</p>}
+    {posts.length ? (
+        <ul class="rows">
+            {posts.map((post) => (
+                <li class="row">
+                    <a class="row__main" href={`/admin/posts/${post.id}/`}>
+                        <span class="row__title">{post.title}</span>
+                        <span class="row__meta">
+                            <span class:list={['badge', { 'badge--draft': post.status === 'draft' }]}>{post.status === 'draft' ? 'Draft' : 'Published'}</span>
+                            {fullDate(post.date)}{post.tag && ` · ${post.tag}`}
+                        </span>
+                    </a>
+                    {post.status === 'published'
+                        ? <a class="row__side" href={postUrl(post)} target="_blank" rel="noopener">View ↗</a>
+                        : <a class="row__side" href={`/admin/posts/${post.id}/preview/`} target="_blank" rel="noopener">Preview ↗</a>}
+                </li>
+            ))}
+        </ul>
+    ) : (
+        <p class="empty">No posts yet. <a href="/admin/posts/new/">Write the first one.</a></p>
+    )}
+</Admin>

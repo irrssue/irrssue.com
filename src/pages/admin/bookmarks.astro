@@ -1,0 +1,78 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { allBookmarks, deleteRow, readBookmarkForm, saveBookmark, today } from '../../lib/admin.js';
+import { fullDate } from '../../lib/content.js';
+
+let errors = {};
+let failedId = null;
+let draft = null;
+
+if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData();
+    const op = form.get('op');
+    const id = form.get('id') ? Number(form.get('id')) : null;
+    if (op === 'delete' && id) deleteRow('bookmarks', id);
+    else if (op === 'save') {
+        const read = readBookmarkForm(form);
+        if (Object.keys(read.errors).length) {
+            errors = read.errors;
+            failedId = id ?? 'new';
+            draft = read.bookmark;
+            Astro.response.status = 400;
+        } else {
+            saveBookmark(id, read.bookmark);
+            return Astro.redirect('/admin/bookmarks/?saved=1', 303);
+        }
+    }
+    if (!draft) return Astro.redirect('/admin/bookmarks/', 303);
+}
+
+const bookmarks = allBookmarks();
+const blank = { title: '', url: '', tag: '', date: today(), note: '' };
+const valueFor = (key, b) => (failedId === (b.id ?? 'new') && draft ? draft : b)[key];
+const errFor = (key, b) => (failedId === (b.id ?? 'new') ? errors[key] : undefined);
+---
+<Admin title="Bookmarks" section="bookmarks">
+    <div class="page-head">
+        <div>
+            <h1>Bookmarks</h1>
+            <p class="muted">Shown on <a href="/bookmarks/" target="_blank" rel="noopener">/bookmarks/</a>, newest first.</p>
+        </div>
+    </div>
+    {Astro.url.searchParams.get('saved') && <p class="flash" role="status">Saved.</p>}
+
+    <section class="panel add">
+        <h2 class="panel__title">Add a bookmark</h2>
+        <form method="post" class="grid-form">
+            <input type="hidden" name="op" value="save">
+            <label class="field span-2"><span>Link</span><input name="url" type="url" value={valueFor('url', blank)} placeholder="https://…" required>{errFor('url', blank) && <span class="field__error">{errFor('url', blank)}</span>}</label>
+            <label class="field span-2"><span>Title</span><input name="title" value={valueFor('title', blank)} required>{errFor('title', blank) && <span class="field__error">{errFor('title', blank)}</span>}</label>
+            <label class="field"><span>Date</span><input name="date" type="date" value={valueFor('date', blank)} required></label>
+            <label class="field"><span>Tag</span><input name="tag" value={valueFor('tag', blank)}></label>
+            <label class="field span-2"><span>Note (only you see it)</span><input name="note" value={valueFor('note', blank)}></label>
+            <div class="form-actions"><button class="button button--primary" type="submit">Add bookmark</button></div>
+        </form>
+    </section>
+
+    <ul class="rows">
+        {bookmarks.map((b) => (
+            <li class="row row--card">
+                <details class="row__details" open={failedId === b.id}>
+                    <summary><span class="row__title">{b.title}</span><span class="row__meta">{fullDate(b.date)} · {b.url}</span></summary>
+                    <form method="post" class="grid-form">
+                        <input type="hidden" name="op" value="save"><input type="hidden" name="id" value={b.id}>
+                        <label class="field span-2"><span>Link</span><input name="url" type="url" value={valueFor('url', b)} required>{errFor('url', b) && <span class="field__error">{errFor('url', b)}</span>}</label>
+                        <label class="field span-2"><span>Title</span><input name="title" value={valueFor('title', b)} required></label>
+                        <label class="field"><span>Date</span><input name="date" type="date" value={valueFor('date', b)} required></label>
+                        <label class="field"><span>Tag</span><input name="tag" value={valueFor('tag', b)}></label>
+                        <label class="field span-2"><span>Note</span><input name="note" value={valueFor('note', b)}></label>
+                        <div class="form-actions"><button class="button button--primary" type="submit">Save</button></div>
+                    </form>
+                </details>
+                <div class="row__tools">
+                    <form method="post" data-confirm={`Delete the bookmark “${b.title}”?`}><input type="hidden" name="id" value={b.id}><button class="icon-button icon-button--danger" name="op" value="delete" aria-label={`Delete ${b.title}`}>✕</button></form>
+                </div>
+            </li>
+        ))}
+    </ul>
+</Admin>

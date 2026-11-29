@@ -32,6 +32,11 @@ const ADMIN_CSP = [
 export const onRequest = defineMiddleware(async (context, next) => {
     const { pathname } = context.url;
 
+    // One address for the site: www.irrssue.com goes to irrssue.com.
+    if (context.url.hostname === 'www.irrssue.com') {
+        return context.redirect(`https://irrssue.com${pathname}${context.url.search}`, 301);
+    }
+
     const moved = MOVED.get(pathname);
     if (moved) return context.redirect(moved, 301);
 

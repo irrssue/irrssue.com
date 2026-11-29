@@ -1,0 +1,80 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { allProjects, deleteRow, move, readProjectForm, saveProject } from '../../lib/admin.js';
+
+let errors = {};
+let failedId = null;
+let draft = null;
+
+if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData();
+    const op = form.get('op');
+    const id = form.get('id') ? Number(form.get('id')) : null;
+    if (op === 'delete' && id) deleteRow('projects', id);
+    else if ((op === 'up' || op === 'down') && id) move('projects', id, op === 'up' ? -1 : 1);
+    else if (op === 'save') {
+        const read = readProjectForm(form);
+        if (Object.keys(read.errors).length) {
+            errors = read.errors;
+            failedId = id ?? 'new';
+            draft = read.project;
+            Astro.response.status = 400;
+        } else {
+            saveProject(id, read.project);
+            return Astro.redirect('/admin/projects/?saved=1', 303);
+        }
+    }
+    if (!draft) return Astro.redirect('/admin/projects/', 303);
+}
+
+const projects = allProjects();
+const blank = { name: '', url: 'https://', description: '', image: '', external: 1 };
+const valueFor = (key, p) => (failedId === (p.id ?? 'new') && draft ? draft : p)[key];
+const errFor = (key, p) => (failedId === (p.id ?? 'new') ? errors[key] : undefined);
+---
+<Admin title="Projects" section="projects">
+    <div class="page-head">
+        <div>
+            <h1>Projects</h1>
+            <p class="muted">The rotating ring and project list on the homepage, in this order.</p>
+        </div>
+    </div>
+    {Astro.url.searchParams.get('saved') && <p class="flash" role="status">Saved.</p>}
+
+    <ul class="rows">
+        {projects.map((p, i) => (
+            <li class="row row--card">
+                {p.image && <img class="thumb" src={p.image.startsWith('http') || p.image.startsWith('/') ? p.image : `/${p.image}`} alt="" loading="lazy">}
+                <details class="row__details" open={failedId === p.id}>
+                    <summary><span class="row__title">{p.name}</span><span class="row__meta">{p.description}</span></summary>
+                    <form method="post" class="grid-form">
+                        <input type="hidden" name="op" value="save"><input type="hidden" name="id" value={p.id}>
+                        <label class="field"><span>Name</span><input name="name" value={valueFor('name', p)} required>{errFor('name', p) && <span class="field__error">{errFor('name', p)}</span>}</label>
+                        <label class="field"><span>Link</span><input name="url" value={valueFor('url', p)} required>{errFor('url', p) && <span class="field__error">{errFor('url', p)}</span>}</label>
+                        <label class="field span-2"><span>Description</span><input name="description" value={valueFor('description', p)}></label>
+                        <label class="field span-2"><span>Screenshot</span><input name="image" value={valueFor('image', p)} placeholder="previews/projects/name.webp or https://…">{errFor('image', p) && <span class="field__error">{errFor('image', p)}</span>}</label>
+                        <label class="check"><input type="checkbox" name="external" checked={Boolean(valueFor('external', p))}> Link goes to another site</label>
+                        <div class="form-actions"><button class="button button--primary" type="submit">Save</button></div>
+                    </form>
+                </details>
+                <div class="row__tools">
+                    <form method="post"><input type="hidden" name="id" value={p.id}><button class="icon-button" name="op" value="up" disabled={i === 0} aria-label={`Move ${p.name} up`}>↑</button><button class="icon-button" name="op" value="down" disabled={i === projects.length - 1} aria-label={`Move ${p.name} down`}>↓</button></form>
+                    <form method="post" data-confirm={`Remove ${p.name} from the homepage?`}><input type="hidden" name="id" value={p.id}><button class="icon-button icon-button--danger" name="op" value="delete" aria-label={`Remove ${p.name}`}>✕</button></form>
+                </div>
+            </li>
+        ))}
+    </ul>
+
+    <details class="panel add" open={failedId === 'new'}>
+        <summary>Add a project</summary>
+        <form method="post" class="grid-form">
+            <input type="hidden" name="op" value="save">
+            <label class="field"><span>Name</span><input name="name" value={valueFor('name', blank)} required>{errFor('name', blank) && <span class="field__error">{errFor('name', blank)}</span>}</label>
+            <label class="field"><span>Link</span><input name="url" value={valueFor('url', blank)} required>{errFor('url', blank) && <span class="field__error">{errFor('url', blank)}</span>}</label>
+            <label class="field span-2"><span>Description</span><input name="description" value={valueFor('description', blank)}></label>
+            <label class="field span-2"><span>Screenshot</span><input name="image" value={valueFor('image', blank)} placeholder="https://… (upload in a post, then paste the link)" data-image-field>{errFor('image', blank) && <span class="field__error">{errFor('image', blank)}</span>}</label>
+            <label class="check"><input type="checkbox" name="external" checked={Boolean(valueFor('external', blank))}> Link goes to another site</label>
+            <div class="form-actions"><button class="button button--primary" type="submit">Add project</button></div>
+        </form>
+    </details>
+</Admin>

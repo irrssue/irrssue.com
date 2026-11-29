@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "start": "node dist/server/entry.mjs",
-    "test": "node --test test/",
+    "test": "node --no-warnings --test",
     "check": "astro check",
     "seed": "node scripts/seed.mjs",
     "admin-link": "node scripts/admin-link.mjs",

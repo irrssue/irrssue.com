@@ -1,0 +1,47 @@
+---
+// Choose (or reset) the admin password with a one-time link from
+// scripts/admin-link.mjs. The link stops working once it is used, or after
+// an hour.
+import Admin from '../../layouts/Admin.astro';
+import { MIN_PASSWORD, setPasswordWithToken, setupTokenValid, startSession } from '../../lib/auth.js';
+
+const token = Astro.url.searchParams.get('token') || '';
+let error = '';
+
+if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData();
+    const password = String(form.get('password') || '');
+    const again = String(form.get('again') || '');
+    if (password.length < MIN_PASSWORD) error = `Use at least ${MIN_PASSWORD} characters.`;
+    else if (password.length > 1024) error = 'That is too long.';
+    else if (password !== again) error = 'The two passwords are different.';
+    else if (await setPasswordWithToken(token, password)) {
+        startSession(Astro.cookies);
+        return Astro.redirect('/admin/?welcome=1', 303);
+    } else error = 'This link has expired or was already used. Ask for a new one.';
+    Astro.response.status = 400;
+}
+const valid = setupTokenValid(token);
+---
+<Admin title="Choose a password" bare>
+    <div class="auth-card">
+        <h1>Choose a password</h1>
+        {valid ? (
+            <form method="post" class="stack">
+                <p class="muted">At least {MIN_PASSWORD} characters. A password manager can make one.</p>
+                <label>
+                    <span>New password</span>
+                    <input type="password" name="password" autocomplete="new-password" minlength={MIN_PASSWORD} required autofocus>
+                </label>
+                <label>
+                    <span>Same password again</span>
+                    <input type="password" name="again" autocomplete="new-password" minlength={MIN_PASSWORD} required>
+                </label>
+                {error && <p class="form-error" role="alert">{error}</p>}
+                <button type="submit" class="button button--primary">Save and sign in</button>
+            </form>
+        ) : (
+            <p>{error || 'This link has expired or was already used. Ask for a new one.'}</p>
+        )}
+    </div>
+</Admin>

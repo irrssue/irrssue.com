@@ -1,0 +1,35 @@
+---
+import Admin from '../../../../layouts/Admin.astro';
+import PostForm from '../../../../components/PostForm.astro';
+import { deletePost, getPost, readPostForm, updatePost } from '../../../../lib/admin.js';
+import { postUrl } from '../../../../lib/content.js';
+
+const saved = getPost(Astro.params.id);
+if (!saved) return new Response(null, { status: 404 });
+
+let post = saved;
+let errors = {};
+
+if (Astro.request.method === 'POST') {
+    const form = await Astro.request.formData();
+    const action = form.get('action');
+    if (action === 'delete') {
+        deletePost(saved.id);
+        return Astro.redirect('/admin/?deleted=1', 303);
+    }
+    const read = readPostForm(form, saved.id);
+    errors = read.errors;
+    const status = action === 'publish' ? 'published' : 'draft';
+    if (!Object.keys(errors).length) {
+        updatePost(saved.id, read.post, status);
+        return Astro.redirect(`/admin/posts/${saved.id}/?saved=${status}`, 303);
+    }
+    post = { ...saved, ...read.post };
+    Astro.response.status = 400;
+}
+
+const flash = { published: 'Published.', draft: 'Saved as a draft.' }[Astro.url.searchParams.get('saved') || ''];
+---
+<Admin title={post.title || 'Post'} section="posts" wide>
+    <PostForm post={post} errors={errors} flash={flash} url={saved.status === 'published' ? postUrl(saved) : undefined} />
+</Admin>

@@ -1,0 +1,103 @@
+---
+// The post editor. Works as a plain form; admin-assets/admin.js adds the
+// live preview, image uploads, the automatic address and Ctrl+S.
+interface Props {
+    post: { id?: number; title: string; slug: string; date: string; tag: string; cover: string; body: string; status?: string };
+    errors?: Record<string, string>;
+    flash?: string;
+    url?: string;
+}
+
+const { post, errors = {}, flash, url } = Astro.props;
+const isNew = !post.id;
+const published = post.status === 'published';
+const year = post.date ? post.date.slice(0, 4) : 'YYYY';
+---
+<form method="post" class="editor" data-editor data-new={isNew ? '' : undefined}>
+    <div class="editor__main">
+        <div class="editor__top">
+            <a href="/admin/" class="muted small">← All posts</a>
+            {flash && <span class="flash flash--inline" role="status">{flash}</span>}
+        </div>
+        <label class="field field--title">
+            <span class="sr-only">Title</span>
+            <input name="title" value={post.title} placeholder="Title" required maxlength="200" autocomplete="off" data-title>
+            {errors.title && <span class="field__error">{errors.title}</span>}
+        </label>
+
+        <div class="tabs" role="tablist" hidden data-tabs>
+            <button type="button" role="tab" aria-selected="true" data-tab="write">Write</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="preview">Preview</button>
+            <span class="tabs__tools">
+                <button type="button" class="link-button" data-upload="body">Add image</button>
+                <span class="muted small" data-upload-status></span>
+            </span>
+        </div>
+        <label class="field">
+            <span class="sr-only">Post text (Markdown)</span>
+            <textarea name="body" rows="24" placeholder="Write in Markdown. Drop or paste images here." data-body>{post.body}</textarea>
+            {errors.body && <span class="field__error">{errors.body}</span>}
+        </label>
+        <div class="preview post-content" hidden data-preview></div>
+        <p class="muted small">Markdown: <code>## Heading</code>, <code>**bold**</code>, <code>[link](https://…)</code>, <code>![image](https://…)</code>, <code>```</code> for code.</p>
+    </div>
+
+    <aside class="editor__side">
+        <section class="panel">
+            <p class="panel__status">
+                <span class:list={['badge', { 'badge--draft': !published }]}>{isNew ? 'New' : published ? 'Published' : 'Draft'}</span>
+                {published && url && <a href={url} target="_blank" rel="noopener" class="small">View ↗</a>}
+                {!isNew && !published && <a href={`/admin/posts/${post.id}/preview/`} target="_blank" rel="noopener" class="small">Preview ↗</a>}
+            </p>
+            <div class="panel__actions">
+                {published ? (
+                    <>
+                        <button type="submit" name="action" value="publish" class="button button--primary" data-primary>Update</button>
+                        <button type="submit" name="action" value="draft" class="button">Move to drafts</button>
+                    </>
+                ) : (
+                    <>
+                        {/* Save draft comes first so pressing Enter never publishes. */}
+                        <button type="submit" name="action" value="draft" class="button" data-primary>Save draft</button>
+                        <button type="submit" name="action" value="publish" class="button button--primary">Publish</button>
+                    </>
+                )}
+            </div>
+            <p class="muted small">Ctrl+S (⌘S) saves.</p>
+        </section>
+
+        <section class="panel stack">
+            <label class="field">
+                <span>Date</span>
+                <input type="date" name="date" value={post.date} required>
+                {errors.date && <span class="field__error">{errors.date}</span>}
+            </label>
+            <label class="field">
+                <span>Address</span>
+                <span class="slug"><span class="muted">/writing/{year}/</span><input name="slug" value={post.slug} pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" maxlength="100" placeholder="made-from-the-title" data-slug></span>
+                {errors.slug && <span class="field__error">{errors.slug}</span>}
+                {published && <span class="muted small">Changing this breaks old links to the post.</span>}
+            </label>
+            <label class="field">
+                <span>Tag</span>
+                <input name="tag" value={post.tag} maxlength="40" placeholder="One word, like Tech">
+                {errors.tag && <span class="field__error">{errors.tag}</span>}
+            </label>
+            <label class="field">
+                <span>Cover image (optional)</span>
+                <input name="cover" value={post.cover} maxlength="1000" placeholder="https://…" data-cover>
+                <button type="button" class="link-button small" data-upload="cover" hidden>Upload a cover</button>
+                {errors.cover && <span class="field__error">{errors.cover}</span>}
+            </label>
+        </section>
+
+        {!isNew && (
+            <details class="panel danger">
+                <summary>Delete this post</summary>
+                <p class="small">This removes the post for good.</p>
+                <button type="submit" name="action" value="delete" formnovalidate class="button button--danger">Delete for good</button>
+            </details>
+        )}
+    </aside>
+    <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden data-file>
+</form>
