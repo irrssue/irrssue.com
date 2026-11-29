@@ -326,6 +326,13 @@
         loadPageScripts(doc, url);
     }
 
+    // Which deploy a page came from: the fingerprint of all its stylesheets
+    // and scripts, written by the server on the capability tag.
+    function buildOf(doc) {
+        var tag = doc.getElementById('capability');
+        return (tag && tag.getAttribute('data-build')) || '';
+    }
+
     function navigate(url, push) {
         // Stamp the entry we're leaving with where the visitor was reading,
         // so landing back on it later (via Back) restores that spot instead
@@ -348,6 +355,14 @@
         }).then(function (page) {
             if (token !== requestToken) return; // superseded by a later click
             var doc = new DOMParser().parseFromString(page.html, 'text/html');
+            // A page from a newer deploy needs that deploy's stylesheets and
+            // scripts, and the ones already running here (this file, the menu,
+            // the player) are the old ones; a real load is the only clean way
+            // across.
+            if (buildOf(doc) !== buildOf(document)) {
+                location.href = page.url;
+                return;
+            }
             return stageStylesheets(doc, page.url).then(function () {
                 if (token !== requestToken) return;
                 var perform = function () { applySwap(doc, page.url, push, restoreY); };

@@ -1,5 +1,7 @@
 ---
 // Frame for every admin page: top bar with the sections, then the page.
+import { asset } from '../lib/assets.js';
+
 interface Props {
     title: string;
     /** Which tab is current. */
@@ -25,9 +27,9 @@ const tabs = [
     <meta name="robots" content="noindex, nofollow">
     <title>{title} · Admin · irrssue.com</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <script is:inline src="/javascript/theme.js"></script>
-    <link rel="stylesheet" href="/admin-assets/admin.css">
-    <script is:inline src="/admin-assets/admin.js" defer></script>
+    <script is:inline src={asset('/javascript/theme.js')}></script>
+    <link rel="stylesheet" href={asset('/admin-assets/admin.css')}>
+    <script is:inline src={asset('/admin-assets/admin.js')} defer></script>
 </head>
 <body class:list={['admin', { 'admin--bare': bare }]}>
     {!bare && (

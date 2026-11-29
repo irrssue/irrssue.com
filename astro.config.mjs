@@ -1,6 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
+import { fileURLToPath } from 'node:url';
+import { assetVersions, buildId } from './scripts/asset-versions.mjs';
+
+// Fingerprints of every stylesheet and script in public/, taken when the
+// build starts and baked into the pages (src/lib/assets.js).
+const versions = assetVersions(fileURLToPath(new URL('./public/', import.meta.url)));
 
 // Every page is rendered on request, so a post saved in the admin is live
 // the moment it is saved. The files in public/ (styles, scripts, fonts,
@@ -29,4 +35,10 @@ export default defineConfig({
         ],
     },
     build: { format: 'directory' },
+    vite: {
+        define: {
+            __ASSET_VERSIONS__: JSON.stringify(versions),
+            __BUILD_ID__: JSON.stringify(buildId(versions)),
+        },
+    },
 });

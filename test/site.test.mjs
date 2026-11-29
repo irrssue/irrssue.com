@@ -2,7 +2,7 @@
 // Markdown and link safety, the data checks, and the login.
 //   npm test
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -15,6 +15,8 @@ const content = await import('../src/lib/content.js');
 const admin = await import('../src/lib/admin.js');
 const auth = await import('../src/lib/auth.js');
 const { getDb } = await import('../src/lib/db.js');
+const { assetVersions, buildId } = await import('../scripts/asset-versions.mjs');
+const { asset } = await import('../src/lib/assets.js');
 
 after(() => {
     getDb().close();
@@ -142,5 +144,31 @@ describe('login', () => {
         assert.equal(getDb().prepare('SELECT count(*) AS n FROM sessions WHERE token_hash = ?').get(raw).n, 0);
         auth.endSession(cookies);
         assert.equal(auth.currentSession(cookies), null);
+    });
+});
+
+describe('asset versions', () => {
+    test('a stylesheet gets a new address when its content changes, and only then', () => {
+        const pub = join(dir, 'public');
+        mkdirSync(join(pub, 'css'), { recursive: true });
+        mkdirSync(join(pub, 'javascript'), { recursive: true });
+        writeFileSync(join(pub, 'css', 'styles.css'), 'a { color: red }');
+        writeFileSync(join(pub, 'javascript', 'theme.js'), 'theme();');
+        writeFileSync(join(pub, 'css', 'notes.txt'), 'not an asset');
+        const first = assetVersions(pub);
+        assert.deepEqual(Object.keys(first), ['/css/styles.css', '/javascript/theme.js']);
+        assert.match(asset('/css/styles.css', first), /^\/css\/styles\.css\?v=[0-9a-f]{10}$/);
+
+        writeFileSync(join(pub, 'css', 'styles.css'), 'a { color: blue }');
+        const second = assetVersions(pub);
+        assert.notEqual(asset('/css/styles.css', second), asset('/css/styles.css', first));
+        assert.equal(asset('/javascript/theme.js', second), asset('/javascript/theme.js', first));
+        assert.notEqual(buildId(second), buildId(first));
+        assert.equal(buildId(assetVersions(pub)), buildId(second));
+    });
+
+    test('unknown files keep their plain address', () => {
+        assert.equal(asset('/css/missing.css', {}), '/css/missing.css');
+        assert.equal(asset('/images/profile.webp'), '/images/profile.webp');
     });
 });

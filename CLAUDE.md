@@ -33,6 +33,7 @@ Personal portfolio and writing site. An Astro app rendered on request on the own
 
 ## Code Rules
 - In `.astro` files, write `<script is:inline>` and `<style is:inline>`: the site's scripts and styles are served from `public/` unchanged, and the homepage's inline intro script is allowed by a hash in its Content-Security-Policy
+- Link the site's own stylesheets and scripts through `asset()` in `src/lib/assets.js` (the layouts already do): it adds a content fingerprint (`?v=`) so a deploy never meets an old cached copy
 - Every link or image address that comes from the database goes through the checks in `src/lib/markdown.js`
 - Every admin form is checked in `src/lib/admin.js` before it is saved; database access uses prepared statements only
 - Semantic HTML, accessible (alt text, contrast, keyboard), and every public page must work without JavaScript
