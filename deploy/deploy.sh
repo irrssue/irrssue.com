@@ -30,7 +30,7 @@ git merge -q --ff-only "origin/$BRANCH"
 if [ ! -d node_modules ] || ! git diff --quiet "$OLD" "$NEW" -- package-lock.json; then
     npm ci --no-audit --no-fund --loglevel=error
 fi
-npm test --silent
+npm test --silent >/dev/null
 rm -rf dist-next
 ASTRO_OUT_DIR=./dist-next npm run build --silent >/dev/null
 
@@ -41,7 +41,7 @@ pm2 reload irrssue --update-env >/dev/null
 
 healthy() {
     for _ in $(seq 1 15); do
-        curl -fsS -o /dev/null "http://127.0.0.1:$PORT/" && curl -fsS -o /dev/null "http://127.0.0.1:$PORT/writing/" && return 0
+        curl -fs -o /dev/null "http://127.0.0.1:$PORT/" && curl -fs -o /dev/null "http://127.0.0.1:$PORT/writing/" && return 0
         sleep 1
     done
     return 1
