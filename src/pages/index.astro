@@ -11,20 +11,32 @@ const introHash = `'sha256-${createHash('sha256').update(intro).digest('base64')
 const recent = publishedPosts().slice(0, MAX_HOME_POSTS);
 const allProjects = projects();
 const pictured = allProjects.filter((p) => p.image);
-const step = pictured.length ? 360 / pictured.length : 0;
 
 const asset = (src: string) => (/^(https?:)?\//.test(src) ? src : `/${src}`);
 const alt = (p: { name: string; description: string }) => (p.description ? `${p.name} — ${p.description}` : p.name);
-// Same rounding as before: at most three decimals, always at least one.
-const angle = (i: number) => {
-    const value = Math.round(i * step * 1000) / 1000;
-    return Number.isInteger(value) ? value.toFixed(1) : String(value);
+
+/* Where each satellite sits before javascript/small-world.js takes over (and
+   where it stays without scripting): evenly spaced round the orbit, in the
+   640 x 700 scene the design was drawn on. The script uses the same numbers. */
+const ORBIT = { cx: 312, cy: 355, rx: 252, ry: 92, tilt: -0.25, w: 640, h: 700, cardW: 140, cardH: 88 };
+const round = (n: number) => Math.round(n * 1000) / 1000;
+const satStyle = (i: number) => {
+    const a = (i * 2 * Math.PI) / pictured.length;
+    const x = ORBIT.rx * Math.cos(a);
+    const y = ORBIT.ry * Math.sin(a);
+    const c = Math.cos(ORBIT.tilt);
+    const s = Math.sin(ORBIT.tilt);
+    const left = ORBIT.cx + x * c - y * s - ORBIT.cardW / 2;
+    const top = ORBIT.cy + x * s + y * c - ORBIT.cardH / 2;
+    const d = Math.sin(a);
+    return `left:${round((left / ORBIT.w) * 100)}%;top:${round((top / ORBIT.h) * 100)}%;` +
+        `scale:${round(0.72 + 0.2 * d)};z-index:${d > 0 ? 60 : 20};opacity:${round(0.75 + 0.25 * d)}`;
 };
 ---
 <Site
     title="Saw Thura Zaw"
     bodyClass="home"
-    enhance={['/javascript/now-playing.js', '/javascript/script.js', '/javascript/project-ring.js', '/javascript/project-rail.js', '/javascript/home.js', '/javascript/pjax.js']}
+    enhance={['/javascript/now-playing.js', '/javascript/script.js', '/javascript/small-world.js','/javascript/project-rail.js', '/javascript/home.js', '/javascript/pjax.js']}
     styles={['/css/styles.css', '/css/legacy.css', '/css/fonts-hero.css']}
     scriptSources={[introHash]}
 >
@@ -45,8 +57,19 @@ const angle = (i: number) => {
     <script is:inline set:html={intro}></script>
     </Fragment>
 
+        <!-- Star dust behind the whole page; drawn by javascript/small-world.js. -->
+        <canvas class="star-dust" aria-hidden="true"></canvas>
+
         <main class="main-content">
             <Hero />
+
+            <!-- The globe again below the two-column breakpoint: smaller, with
+                 its greeting pins and no satellites. Shown only once the
+                 script has drawn it. -->
+            <div class="small-world-mini" aria-hidden="true">
+                <canvas class="small-world-mini__globe"></canvas>
+                <p class="small-world-mini__caption">Drag the globe to spin it</p>
+            </div>
 
             <!-- Projects below the ring breakpoint, as a track you swipe. -->
             <section class="projects-rail" aria-labelledby="projects-rail-heading">
@@ -83,17 +106,19 @@ const angle = (i: number) => {
             </section>
         </main>
 
-        <!-- Ring of project screenshots orbiting a point off the right edge.
-             Desktop only. -->
-        <aside class="project-ring" aria-label="Project screenshots">
-            <div class="project-ring__stage">
-                <div class="project-ring__orbit">
+        <!-- "Small World": a dotted globe you can spin, greeting pins, and the
+             project screenshots circling it as satellites. Desktop only; the
+             satellites are ordinary links, laid out round the orbit by the
+             stylesheet alone and set moving by javascript/small-world.js. -->
+        <aside class="small-world" aria-label="Projects">
+            <div class="small-world__sticky">
+                <div class="small-world__stage">
+                    <canvas class="small-world__globe" aria-hidden="true"></canvas>
 {pictured.map((p, i) => (
-<a class="pcard" href={p.url} target="_blank" rel="noopener noreferrer" style={`--a:${angle(i)}deg`} data-name={p.name} data-desc={p.description}><span class="pcard__frame"><img class="pcard__shot" src={asset(p.image)} alt={alt(p)} width="1000" height="625" loading="lazy" decoding="async"></span></a>
+<a class="small-world__sat" href={p.url} target="_blank" rel="noopener noreferrer" style={satStyle(i)} data-name={p.name}><img src={asset(p.image)} alt={alt(p)} width="1000" height="625" loading="lazy" decoding="async"></a>
 ))}
+                    <p class="small-world__caption" aria-hidden="true">Drag the globe to spin it</p>
                 </div>
-                <div class="project-ring__edge" aria-hidden="true"></div>
             </div>
-            <div class="project-ring__tip" aria-hidden="true"><b></b><span></span></div>
         </aside>
 </Site>

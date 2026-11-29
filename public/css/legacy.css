@@ -66,7 +66,9 @@ html.legacy img {
 /* The markup for these is still in the page — it is the new design's, and
    the build writes it from the same data. Here it is simply not shown. */
 html.legacy .intro-overlay,
-html.legacy .project-ring,
+html.legacy .small-world,
+html.legacy .small-world-mini,
+html.legacy .star-dust,
 html.legacy .projects-rail,
 html.legacy .now-playing,
 html.legacy .navbar,
@@ -651,7 +653,9 @@ html.legacy .legacy-only {
     .site-nav__socials svg { width: 24px; height: 24px; fill: currentColor; }
 
     .intro-overlay,
-    .project-ring,
+    .small-world,
+    .small-world-mini,
+    .star-dust,
     .projects-rail,
     .now-playing,
     .site-nav__toggle,

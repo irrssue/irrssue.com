@@ -43,7 +43,7 @@
     // file is in the same boat as those two, for the same reason: it's
     // listed in every page's data-enhance so a real load fetches it, but
     // re-injecting it on its own swap would bind a second click/popstate
-    // listener right here. Every other enhancement script (project-ring.js,
+    // listener right here. Every other enhancement script (small-world.js,
     // project-rail.js, home.js, post.js) is cheap to run fresh each time
     // it's needed, and unhooks itself once its markup is swapped out --
     // `pjax:swap`, dispatched on document after every swap, is their cue.
@@ -211,7 +211,7 @@
     }
 
     // Enhancement scripts that only matter on the page just swapped in --
-    // the project ring/rail on the homepage, the date logic on a post.
+    // the globe and project rail on the homepage, the date logic on a post.
     // Read straight from the fetched page's own capability tag, so this
     // list can never drift from what that page actually declares.
     function loadPageScripts(doc, baseUrl) {

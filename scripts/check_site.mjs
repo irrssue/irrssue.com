@@ -39,16 +39,16 @@ for (const p of ['/', '/writing', '/bookmarks',
 console.log('\n--- content rendered ---');
 {
   const { page, ctx } = await open('/');
-  // Projects appear twice: the ring beside the column above 1080px, the swipe
+  // Projects appear twice: the globe's satellites beside the column above 1080px, the swipe
   // rail below it. Both are written from data/projects.json, so a mismatch
   // means the build wrote one block and not the other.
-  const ring = await page.locator('.pcard').count();
+  const ring = await page.locator('.small-world__sat').count();
   const rail = await page.locator('.prail').count();
   const posts = await page.locator('.writing-post-item').count();
   const track = await page.locator('#npTitle').textContent();
-  console.log(`homepage: ${ring} ring cards, ${rail} rail slides, ${posts} recent posts, now-playing = "${track}"`);
-  if (ring === 0) fail('no project ring cards');
-  if (ring !== rail) fail(`ring has ${ring} projects, rail has ${rail}`);
+  console.log(`homepage: ${ring} satellites, ${rail} rail slides, ${posts} recent posts, now-playing = "${track}"`);
+  if (ring === 0) fail('no project satellites');
+  if (ring !== rail) fail(`globe has ${ring} projects, rail has ${rail}`);
   if (posts !== 3) fail(`expected 3 recent posts, got ${posts}`);
   if (!track || track === '—') fail('now-playing title not shown without the YT API');
   await ctx.close();
@@ -83,12 +83,12 @@ console.log('\n--- no-JS: content still there ---');
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   // Both project blocks are laid out by the stylesheet alone, so they have to
-  // survive with scripting off — the ring stops turning and the rail loses its
+  // survive with scripting off — the satellites stop moving and the rail loses its
   // dots, and that is the whole difference.
   const projectCount = JSON.parse(
     readFileSync(new URL('../data/projects.json', import.meta.url), 'utf8')
   ).filter(p => p.image).length;
-  for (const [p, sel, min] of [['/', '.pcard', projectCount],
+  for (const [p, sel, min] of [['/', '.small-world__sat', projectCount],
                                ['/', '.prail', projectCount],
                                ['/writing', '.bk-item', 7],
                                ['/bookmarks', '.bk-item', 4],

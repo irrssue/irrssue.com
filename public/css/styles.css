@@ -89,30 +89,16 @@
     --motion-play-icon: 220ms;
     --motion-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-    /* Depth on the project ring and the hover preview */
-    --card-shadow: 0 18px 50px -16px rgba(0, 0, 0, 0.9);
-    --card-shadow-active: 0 32px 80px -16px rgba(0, 0, 0, 1);
+    /* The hover preview's depth */
     --preview-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 1px 4px rgba(0, 0, 0, 0.3);
-    /* Ring cards fade into the page rather than off a hard window edge.
-       A straight two-stop ramp turns on with a sudden change of slope, and
-       the eye reads that as a line drawn down the cards. These stops trace a
-       smootherstep curve instead: a flat toe where the fade is still nothing,
-       an S through the middle, and full cover well before the window edge, so
-       the veil has no beginning you can point at. */
-    --edge-fade: linear-gradient(to right,
-        rgba(0, 0, 0, 0) 0%,
-        rgba(0, 0, 0, 0) 30%,
-        rgba(0, 0, 0, 0.009) 36%,
-        rgba(0, 0, 0, 0.058) 42%,
-        rgba(0, 0, 0, 0.163) 48%,
-        rgba(0, 0, 0, 0.317) 54%,
-        rgba(0, 0, 0, 0.5) 60%,
-        rgba(0, 0, 0, 0.683) 66%,
-        rgba(0, 0, 0, 0.837) 72%,
-        rgba(0, 0, 0, 0.942) 78%,
-        rgba(0, 0, 0, 0.991) 84%,
-        rgba(0, 0, 0, 1) 90%,
-        rgba(0, 0, 0, 1) 100%);
+
+    /* Homepage "Small World": the greeting pins, and the satellites' drop
+       shadow and edge. The edge keeps a dark screenshot from vanishing into
+       the black page; the light theme has none. */
+    --pin: #e8663d;
+    --pin-ink: #ffffff;
+    --sat-shadow: rgba(0, 0, 0, 0.333);
+    --sat-edge: rgba(255, 255, 255, 0.14);
 
     /* Post pages */
     --post-title: #e2e2e1;
@@ -177,23 +163,8 @@
     --nav-ink-strong: #100f0e;
     --nav-shadow: 0 6px 24px rgba(28, 27, 25, 0.12), 0 2px 6px rgba(28, 27, 25, 0.08);
 
-    --card-shadow: 0 18px 50px -18px rgba(28, 27, 25, 0.4);
-    --card-shadow-active: 0 32px 80px -20px rgba(28, 27, 25, 0.45);
     --preview-shadow: 0 4px 24px rgba(28, 27, 25, 0.18), 0 1px 4px rgba(28, 27, 25, 0.1);
-    --edge-fade: linear-gradient(to right,
-        rgba(250, 249, 247, 0) 0%,
-        rgba(250, 249, 247, 0) 30%,
-        rgba(250, 249, 247, 0.009) 36%,
-        rgba(250, 249, 247, 0.058) 42%,
-        rgba(250, 249, 247, 0.163) 48%,
-        rgba(250, 249, 247, 0.317) 54%,
-        rgba(250, 249, 247, 0.5) 60%,
-        rgba(250, 249, 247, 0.683) 66%,
-        rgba(250, 249, 247, 0.837) 72%,
-        rgba(250, 249, 247, 0.942) 78%,
-        rgba(250, 249, 247, 0.991) 84%,
-        rgba(250, 249, 247, 1) 90%,
-        rgba(250, 249, 247, 1) 100%);
+    --sat-edge: transparent;
 
     --post-title: #1b1a18;
     --post-body: #3b3934;
@@ -2256,189 +2227,170 @@ body::-webkit-scrollbar,
     }
 }
 
-/* ── Homepage project ring ────────────────────────────────────────────────
-   A ring of project screenshots orbiting a point just off the right edge of
-   the page. It turns on its own, eases to a stop when you point at a card, and
-   a pill that follows the cursor names the project under it. Desktop only:
-   below 1080px the ring would crowd the text.
+/* ── Homepage "Small World" ───────────────────────────────────────────────
+   A dotted globe beside the column, greeting pins on it, the project
+   screenshots circling it as satellites, and star dust behind the page.
+   javascript/small-world.js draws the globe and the dust and sets the
+   satellites moving; the stylesheet alone lays the satellites round the
+   orbit (from each one's inline left/top), so with scripting off they are
+   still there to click.
 
-   The stylesheet lays the ring out statically from each card's own --a angle,
-   so with scripting off you still get an evenly spaced ring of screenshots;
-   javascript/project-ring.js then rewrites the same transform every frame. */
+   The scene was designed on a 640 x 700 stage. The stage keeps that shape
+   and is scaled to fit the column and the window; sizes inside it are
+   written as fractions of its width (cqw), with a pixel value first for
+   browsers without container units. */
 
-.project-ring {
+.star-dust,
+.small-world,
+.small-world-mini {
     display: none;
 }
 
-@media (min-width: 1080px) {
-    /* Two columns: the existing content column on the left, the ring on the
-       right. `1fr 0.9fr` keeps the reading column the wider of the two.
+/* Fixed to the window and behind everything; it never takes a click. */
+.star-dust {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
 
-       The far side of the ring runs off the right edge of the window. The
-       body's overflow-x: hidden only stops the visitor scrolling there, not
-       the browser: tabbing to a card past the edge scrolled the whole page
-       sideways with no way back. `clip` cuts the overhang off here without
-       making this a scroll container, so there is nothing to scroll to and
-       the sticky stage still sticks to the window. */
+@media (min-width: 1080px) {
+    /* Two columns: the reading column on the left, the globe on the right.
+       `clip` keeps a satellite near the edge from making the page scroll
+       sideways without turning this into a scroll container, so the sticky
+       stage still sticks to the window. */
     body.home .grid-container {
         grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
         overflow-x: clip;
     }
 
-    body.home .project-ring {
+    body.home .small-world {
         display: block;
         grid-column: 2;
         position: relative;
     }
 
-    /* Sticky so the ring stays alongside the whole column — hero and writing
-       — rather than scrolling away after the first screen. */
-    .project-ring__stage {
+    /* Sticky so the globe stays beside the whole column. */
+    .small-world__sticky {
         position: sticky;
         top: 0;
         height: 100vh;
-        /* Cards deliberately overrun this box on both sides; the page already
-           hides horizontal overflow, so nothing here may clip them. Clicks
-           pass straight through except on the cards themselves. */
         pointer-events: none;
-        /* The script recomputes both from the measured box. These defaults are
-           what the ring falls back to when the script never runs. */
-        --ring-radius: 320px;
-        --card-w: 336px;
     }
 
-    /* The point everything orbits: just inside the right edge, centred
-       vertically, so the near side of the ring sweeps across the column. */
-    .project-ring__orbit {
+    .small-world__stage {
         position: absolute;
+        left: 50%;
         top: 50%;
-        right: 8%;
+        width: min(100%, calc(100vh * 640 / 700));
+        aspect-ratio: 640 / 700;
+        transform: translate(-50%, -50%);
+        container-type: inline-size;
     }
 
-    .pcard {
+    .small-world__globe {
         position: absolute;
         left: 0;
         top: 0;
-        width: var(--card-w);
+        width: 100%;
+        height: 100%;
+        z-index: 40;
+        pointer-events: none;
+    }
+
+    /* Only once there is a globe to turn does it take the pointer; until
+       then every satellite stays clickable. A vertical swipe on a touch
+       screen still scrolls the page. */
+    .small-world.is-live .small-world__globe {
         pointer-events: auto;
-        transform-style: preserve-3d;
-        will-change: transform;
-        /* Static ring position, starting at the near (left) point so the
-           unscripted layout matches where the animation begins. The script
-           replaces this every frame with the tilted version. */
-        transform: translate(-50%, -50%)
-                   rotate(calc(180deg + var(--a, 0deg)))
-                   translateX(var(--ring-radius))
-                   rotate(calc(-180deg - var(--a, 0deg)))
-                   perspective(1100px);
+        cursor: grab;
+        touch-action: pan-y;
     }
 
-    .pcard:focus-visible {
-        outline: none;
-    }
-
-    /* The frame is what reacts to the pointer: the ring transform stays on the
-       card so the two never fight over one transform property. */
-    .pcard__frame {
-        display: block;
+    .small-world__sat {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: calc(140 / 640 * 100%);
+        aspect-ratio: 16 / 10;
         overflow: hidden;
         border-radius: 12px;
+        border-radius: calc(9cqw * 100 / 640);
         background-color: var(--bg-soft);
-        box-shadow: var(--card-shadow);
-        transition: transform 0.5s ease-out, filter 0.5s ease-out,
-                    box-shadow 0.5s ease-out;
+        box-shadow: 0 0 0 1px var(--sat-edge), 0 18px 44px var(--sat-shadow);
+        box-shadow: 0 0 0 1px var(--sat-edge),
+                    0 calc(14cqw * 100 / 640) calc(34cqw * 100 / 640) var(--sat-shadow);
+        pointer-events: auto;
     }
 
-    .pcard__shot {
+    /* The script clears the inline stand-still layout and places each one
+       with a transform instead. */
+    .small-world.is-live .small-world__sat {
+        will-change: transform, opacity;
+    }
+
+    .small-world__sat img {
         display: block;
         width: 100%;
-        height: auto;
-        aspect-ratio: 16 / 10;
+        height: 100%;
         object-fit: cover;
         object-position: top center;
     }
 
-    /* Pointing at one card dims every other so the one under the cursor is
-       unmistakable; it lifts toward the reader out of the ring's plane. */
-    .project-ring.is-holding .pcard__frame {
-        filter: brightness(0.55);
-    }
-
-    .project-ring .pcard.is-active .pcard__frame {
-        filter: none;
-        transform: translateZ(64px) scale(1.06);
-        box-shadow: var(--card-shadow-active);
-    }
-
-    .pcard:focus-visible .pcard__frame {
+    .small-world__sat:focus-visible {
         outline: 2px solid var(--text-strong);
-        outline-offset: 4px;
+        outline-offset: 3px;
     }
 
-    /* Cards swinging round the far side fade into the page instead of being
-       cut off on the window's hard edge. Wider than the fade itself looks:
-       the first third of this box is the gradient's flat toe, there only to
-       give the veil room to arrive from nothing. */
-    .project-ring__edge {
+    /* Names the satellite under the pointer; otherwise says what to do. */
+    .small-world__caption {
         position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: clamp(100px, 11vw, 160px);
-        z-index: 150;
-        pointer-events: none;
-        background: var(--edge-fade);
-    }
-
-    /* Names the card under the cursor, and follows it. Fixed rather than
-       anchored to the card so it stays upright while the ring is tilted. */
-    .project-ring__tip {
-        position: fixed;
         left: 0;
-        top: 0;
-        z-index: 200;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 14px;
-        border: 1px solid var(--nav-edge);
-        border-radius: 999px;
-        background-color: var(--nav-surface-open);
-        -webkit-backdrop-filter: blur(6px);
-        backdrop-filter: blur(6px);
-        box-shadow: var(--nav-shadow);
-        color: var(--nav-ink-dim);
-        font-size: 0.75rem;
-        line-height: 1.2;
+        top: calc(655 / 700 * 100%);
+        width: calc(660 / 640 * 100%);
+        z-index: 99;
+        color: var(--text);
+        font-size: 18px;
+        font-size: calc(14cqw * 100 / 640);
+        line-height: 1.45;
+        text-align: center;
         white-space: nowrap;
-        opacity: 0;
         pointer-events: none;
-        transition: opacity 0.18s ease;
+        visibility: hidden;
     }
 
-    .project-ring__tip b {
-        color: var(--nav-ink-strong);
-        font-weight: 500;
-    }
-
-    .project-ring__tip span:empty {
-        display: none;
-    }
-
-    .project-ring__tip.is-visible {
-        opacity: 1;
+    .small-world.is-live .small-world__caption {
+        visibility: visible;
     }
 }
 
-/* The script holds the ring still for anyone who has asked motion to stop; the
-   cards still answer the pointer, just without the easing. */
-@media (prefers-reduced-motion: reduce) {
-    .pcard__frame {
-        transition-duration: 0.01ms !important;
+/* Below the two columns: a smaller globe under the hero, pins and all, but
+   no satellites; the swipe rail below carries the projects here. */
+@media (max-width: 1079px) {
+    .small-world-mini.is-live {
+        display: block;
+        width: min(100%, 400px);
+        /* Pulled up into the hero's bottom margin, which was sized for the
+           rail that used to follow straight on. */
+        margin: -28px auto 56px;
     }
 
-    .project-ring__tip {
-        transition-duration: 0.01ms !important;
+    .small-world-mini__globe {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        cursor: grab;
+        /* Sideways drags spin the globe; up and down still scroll the page. */
+        touch-action: pan-y;
+    }
+
+    .small-world-mini__caption {
+        color: var(--text);
+        font-size: 13px;
+        text-align: center;
     }
 }
 } /* end capability gate — see the note at the top of the file */

@@ -19,7 +19,7 @@ Personal portfolio and writing site. An Astro app rendered on request on the own
 - Pages are rendered on request, so admin changes are live immediately
 
 ## Design Direction
-- The current design lives in `public/css/styles.css`: minimal and calm, light theme by default with a dark theme, the intro curtain, and the rotating project ring
+- The current design lives in `public/css/styles.css`: minimal and calm, light theme by default with a dark theme, the intro curtain, and the "Small World" globe with project satellites (`public/javascript/small-world.js`)
 - Everything in `public/css/styles.css` sits inside one `@supports (--gate: 0)` block — never add rules outside it
 - Browsers without CSS custom properties skip that file and get `public/css/legacy.css` instead (every rule scoped under `html.legacy`) — keep it working when changing markup
 
