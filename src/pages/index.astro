@@ -115,7 +115,7 @@ const satStyle = (i: number) => {
                 <div class="small-world__stage">
                     <canvas class="small-world__globe" aria-hidden="true"></canvas>
 {pictured.map((p, i) => (
-<a class="small-world__sat" href={p.url} target="_blank" rel="noopener noreferrer" style={satStyle(i)} data-name={p.name}><img src={asset(p.image)} alt={alt(p)} width="1000" height="625" loading="lazy" decoding="async"></a>
+<a class="small-world__sat" href={p.url} target="_blank" rel="noopener noreferrer" draggable="false" style={satStyle(i)} data-name={p.name}><img draggable="false" src={asset(p.image)} alt={alt(p)} width="1000" height="625" loading="lazy" decoding="async"></a>
 ))}
                     <p class="small-world__caption" aria-hidden="true">Drag the globe to spin it</p>
                 </div>

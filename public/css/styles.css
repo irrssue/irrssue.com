@@ -975,6 +975,44 @@ a {
     height: 100%;
 }
 
+/* The intro line, the icons and the globe are things to tap, not text to
+   copy: a long press on a phone selected them all in one blue block and
+   opened the copy menu, and dragging the globe could start a selection.
+   The hero itself is held unselectable so the gaps between them never
+   paint a selection either; only the name and the track keep theirs. The
+   links still open, and the callout rule stops iOS offering its long-press
+   link menu on them. */
+.content-section,
+.hero-intro,
+.hero-social,
+.small-world,
+.small-world-mini,
+/* Safari reports `auto` on what sits inside rather than taking the parent's
+   value outright, so everything inside is named as well. */
+.hero-intro *,
+.hero-social *,
+.small-world *,
+.small-world-mini * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.content-section .hero-name,
+.content-section .np-track {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* Pulling an icon or a screenshot drags the page's own picture of it in
+   desktop browsers; these are links to click, so nothing comes loose. */
+.social-icon,
+.social-icon svg,
+.small-world__sat,
+.small-world__sat img {
+    -webkit-user-drag: none;
+}
+
 .content-section-intro {
     margin-top: 40px;
     text-decoration: none;
