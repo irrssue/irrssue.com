@@ -1,21 +1,32 @@
 ---
+// Every published post, newest first. The sculpture beside the list takes the
+// shape and colour of the post under the pointer.
 import Site from '../../layouts/Site.astro';
-import Goodbye from '../../components/Goodbye.astro';
+import Sculpture from '../../components/Sculpture.astro';
 import { publishedPosts } from '../../lib/content.js';
+import { SHAPE, topicSculpture } from '../../lib/sculptures.js';
 
 const posts = publishedPosts();
-const shapeFor = (topic: string) => ({ AI: 8, MacOS: 9, Homelab: 2, Personal: 4 }[topic] ?? 3);
 ---
-<Site title="Writing - Saw Thura Zaw" bodyClass="writing-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
-    <main class="liquid-page">
-        <figure class="liquid-side-sculpture" aria-hidden="true"><canvas data-shape="books"></canvas><figcaption>Writing</figcaption></figure>
-        <h1 class="liquid-heading">All <em>writing</em></h1>
-        <p class="liquid-sub">Things I found in life as in blog format</p>
-        <ol class="liquid-list">
-            {posts.map((post) => <li><a class="liquid-row" href={post.url} data-topic={post.topic} data-shape={shapeFor(post.topic)}>
-                <small>{post.dateLabel}<br>{post.topic || 'Notes'}</small><b>{post.title}</b><span class="liquid-row__shape"><canvas data-shape={shapeFor(post.topic)} aria-hidden="true"></canvas></span>
-            </a></li>)}
+<Site title="Writing - Saw Thura Zaw" description="Things I found in life, in blog format." bodyClass="writing-page" active="Writing">
+    <main class="lq-page">
+        <div class="lq-head">
+            <h1 class="lq-title">All <em>writing</em></h1>
+            <Sculpture shape={SHAPE.books} morph record caption class="lq-side" aria-hidden="true" />
+        </div>
+        <ol class="lq-list">
+            {posts.map((post) => {
+                const look = topicSculpture(post.topic);
+                return (
+                    <li>
+                        <a class="lq-row" href={post.url} data-aim={look.shape} data-aim-hue={look.hue}>
+                            <small><span>{post.dateLabel}</span> {post.topic && <span>{post.topic}</span>}</small>
+                            <b>{post.title}</b>
+                            <em aria-hidden="true">↗</em>
+                        </a>
+                    </li>
+                );
+            })}
         </ol>
     </main>
-    <Goodbye />
 </Site>

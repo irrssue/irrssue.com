@@ -1,32 +1,37 @@
 ---
+// The homepage: exactly one screen. The intro, and five sculptures that are
+// each a real link or button.
 import Site from '../layouts/Site.astro';
+import Sculpture from '../components/Sculpture.astro';
+import { SHAPE } from '../lib/sculptures.js';
 import { asset } from '../lib/assets.js';
 
-const greetings = ['Hello', '你好', 'नमस्ते', 'မင်္ဂလာပါ'];
+const videos = 'https://www.youtube.com/@irrssue';
 const social = [
     ['YouTube', 'https://youtube.com/@liamrolert', '<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.5 15.6V8.4l6.3 3.6-6.3 3.6Z"/>'],
     ['GitHub', 'https://github.com/irrssue', '<path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0Z"/>'],
     ['Instagram', 'https://www.instagram.com/irrssue', '<path d="M7.1 0h9.8A7.1 7.1 0 0 1 24 7.1v9.8a7.1 7.1 0 0 1-7.1 7.1H7.1A7.1 7.1 0 0 1 0 16.9V7.1A7.1 7.1 0 0 1 7.1 0Zm-.2 2.4a4.5 4.5 0 0 0-4.5 4.5v10.2a4.5 4.5 0 0 0 4.5 4.5h10.2a4.5 4.5 0 0 0 4.5-4.5V6.9a4.5 4.5 0 0 0-4.5-4.5H6.9ZM12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 2.4A3.6 3.6 0 1 0 12 15.6 3.6 3.6 0 0 0 12 8.4Zm6.2-3.8a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z"/>'],
 ];
 ---
-<Site title="Saw Thura Zaw" bodyClass="home-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
-    <main class="liquid-home" data-liquid-unselectable>
-        <div class="liquid-opener" id="liquidOpener" aria-hidden="true"><b>Hello</b><span>0</span></div>
-        <section class="liquid-intro">
-            <img class="liquid-intro__photo" src={asset('/images/profile.webp')} alt="Thura Zaw" width="120" height="120" draggable="false">
+<Site title="Saw Thura Zaw" bodyClass="home-page" active="Home">
+    <!-- Shown only when javascript/theme.js asks for it. -->
+    <div slot="before" class="lq-opener" id="lqOpener" aria-hidden="true" data-unselectable><b>Hello</b><i>0</i></div>
+    <main class="lq-home">
+        <div class="lq-intro">
+            <img class="lq-photo" src={asset('/images/profile.webp')} alt="Thura Zaw" width="72" height="72" draggable="false" data-unselectable>
             <h1>Thura <em>Zaw</em></h1>
-            <p>There's so much to explore in this world and I want to be a part of it.</p>
-            <small>I make videos on <a href="https://youtube.com/@irrssue" target="_blank" rel="noopener noreferrer">YouTube</a> and I'm building <a href="https://snapsher.com" target="_blank" rel="noopener noreferrer">snapsher.com</a>.</small>
-            <div class="liquid-social" aria-label="Social media">
-                {social.map(([label, href, path]) => <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={path}></svg></a>)}
+            <p class="lq-line" data-unselectable>There's so much to explore in this world and I want to be a part of it.</p>
+            <p class="lq-doing" data-unselectable>I make videos on <a href={videos} target="_blank" rel="noopener noreferrer" draggable="false">YouTube</a> and I'm building <a href="https://snapsher.com" target="_blank" rel="noopener noreferrer" draggable="false">snapsher.com</a>.</p>
+            <div class="lq-social" data-unselectable>
+                {social.map(([label, href, path]) => <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={path}></svg></a>)}
             </div>
-        </section>
-        <section class="artefacts" aria-label="Explore">
-            <a class="artefact artefact--camera" href="https://www.youtube.com/@irrssue" target="_blank" rel="noopener noreferrer" aria-label="Watch my videos"><canvas data-shape="camera" aria-hidden="true"></canvas><span class="artefact__label">Watch my videos</span></a>
-            <button class="artefact artefact--record" type="button" data-play-music aria-label="Play music"><canvas data-shape="record" aria-hidden="true"></canvas><span class="artefact__label">Play music</span></button>
-            <a class="artefact artefact--folder" href="/work/" aria-label="See my projects"><canvas data-shape="folder" aria-hidden="true"></canvas><span class="artefact__label">See my projects</span></a>
-            <a class="artefact artefact--books" href="/writing/" aria-label="Read my writing"><canvas data-shape="books" aria-hidden="true"></canvas><span class="artefact__label">Read my writing</span></a>
-            <button class="artefact artefact--world" type="button" aria-label="Say hello"><canvas data-shape="world" aria-hidden="true"></canvas><span class="artefact__label">Say hello</span></button>
-        </section>
+        </div>
+        <nav class="lq-objects" aria-label="Explore">
+            <Sculpture as="a" shape={SHAPE.camera} hue={0.62} class="lq-obj lq-obj--camera" data-name="camera" href={videos} target="_blank" rel="noopener noreferrer"><span class="lq-label">Watch my videos</span></Sculpture>
+            <Sculpture as="button" shape={SHAPE.record} hue={0.86} record class="lq-obj lq-obj--record" data-name="record" data-play="" type="button"><span class="lq-label">Play music</span></Sculpture>
+            <Sculpture as="a" shape={SHAPE.folder} hue={0.42} class="lq-obj lq-obj--folder" data-name="folder" data-pitch="0.24" href="/work/"><span class="lq-label">See my projects</span></Sculpture>
+            <Sculpture as="a" shape={SHAPE.books} hue={0.1} class="lq-obj lq-obj--books" data-name="books" data-pitch="0.38" href="/writing/"><span class="lq-label">Read my writing</span></Sculpture>
+            <Sculpture as="button" shape={SHAPE.globe} hue={0.55} class="lq-obj lq-obj--world" data-name="world" data-greet="" type="button"><span class="lq-label" aria-live="polite">Say hello</span></Sculpture>
+        </nav>
     </main>
 </Site>

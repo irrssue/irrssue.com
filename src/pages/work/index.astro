@@ -1,28 +1,39 @@
 ---
+// Every project from the database on a ring that can be dragged, with the
+// sculpture of the project in front. Without scripts the cards are a grid.
 import Site from '../../layouts/Site.astro';
+import Sculpture from '../../components/Sculpture.astro';
 import { projects } from '../../lib/content.js';
-import { asset } from '../../lib/assets.js';
+import { projectShape } from '../../lib/sculptures.js';
 
-const allProjects = projects();
-const shapeFor = (name: string) => ({ Snapsher: 8, 'Minimal HackerNews': 11, Homelab: 2, 'Thura Zaw': 4, Baremail: 7, 'Thadar.com': 12, 'Solar System': 10 }[name] ?? 13);
-const hrefFor = (p: { url: string; external: boolean }) => p.external ? p.url : p.url;
-const imageFor = (src: string) => asset(src.startsWith('/') ? src : `/${src}`);
+const all = projects().map((p) => ({
+    ...p,
+    shape: projectShape(p.name),
+    src: p.image && !/^(https?:)?\//.test(p.image) ? `/${p.image}` : p.image,
+}));
+const first = all[0];
+const away = (p: { external: boolean }) => (p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
-<Site title="Selected work - Saw Thura Zaw" bodyClass="work-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
-    <main class="liquid-page liquid-work-layout">
-        <header>
-            <h1 class="liquid-heading">Selected <em>work</em></h1>
-            <p class="liquid-sub">Drag to browse. The sculpture follows the project in front.</p>
+<Site title="Selected work - Saw Thura Zaw" description="Projects by Thura Zaw." bodyClass="work-page" active="Work">
+    <main class="lq-work">
+        <header class="lq-work__head">
+            <h1 class="lq-title">Selected <em>work</em></h1>
+            <p>Drag to browse. The sculpture follows the project in front.</p>
         </header>
-        <div class="work-carousel" tabindex="0" aria-label="Selected projects carousel">
-            <div class="work-carousel__track">
-                {allProjects.map((project) => <a class="work-card" href={hrefFor(project)} target={project.external ? '_blank' : undefined} rel={project.external ? 'noopener noreferrer' : undefined}>
-                    {project.image ? <img src={imageFor(project.image)} alt="" width="1000" height="625" loading="lazy" decoding="async" /> : <div class="work-card__blank" aria-hidden="true" />}
-                    <b>{project.name}</b><span>{project.description}</span>
-                    <canvas class="work-card__shape" data-shape={shapeFor(project.name)} aria-hidden="true"></canvas>
-                </a>)}
+        <div class="lq-ring">
+            <div class="lq-spin">
+                {all.map((p) => (
+                    <a class="lq-card" href={p.url} {...away(p)} data-title={p.name} data-aim={p.shape} draggable="false">
+                        {p.src
+                            ? <img src={p.src} alt="" width="1000" height="625" decoding="async" draggable="false">
+                            : <i class="lq-card__text" aria-hidden="true">{p.name}</i>}
+                        <b>{p.name}</b><span>{p.description}</span>
+                    </a>
+                ))}
             </div>
         </div>
-        <noscript><ul class="liquid-list">{allProjects.map((project) => <li><a class="liquid-row" href={hrefFor(project)} target={project.external ? '_blank' : undefined}><b>{project.name}</b><small>{project.description}</small></a></li>)}</ul></noscript>
+        {first && (
+            <Sculpture as="a" shape={first.shape} morph caption class="lq-big" href={first.url} {...away(first)} aria-label={`Open ${first.name}`} />
+        )}
     </main>
 </Site>

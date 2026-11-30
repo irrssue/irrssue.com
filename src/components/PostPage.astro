@@ -1,25 +1,35 @@
 ---
+// One post. Used by the public post address and by the admin's preview of a
+// draft.
 import Site from '../layouts/Site.astro';
-import Goodbye from './Goodbye.astro';
-import { fullDate, readingMinutes, topicName } from '../lib/content.js';
+import Sculpture from './Sculpture.astro';
+import { longDate, readingMinutes, topicName } from '../lib/content.js';
 import { renderMarkdown, safeAssetUrl } from '../lib/markdown.js';
+import { topicSculpture } from '../lib/sculptures.js';
 
-interface Props { post: { title: string; date: string; cover: string; body: string; tag?: string }; description: string; }
+interface Props {
+    post: { title: string; date: string; cover: string; body: string; tag?: string };
+    description: string;
+}
+
 const { post, description } = Astro.props;
 const cover = safeAssetUrl(post.cover);
 const topic = topicName(post.tag);
+const look = topicSculpture(topic);
+const chip = [topic, `${readingMinutes(post.body)} min`].filter(Boolean).join(' · ');
 const html = renderMarkdown(post.body);
 ---
-<Site title={`${post.title} - Saw Thura Zaw`} description={description} bodyClass="post-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
-    <main class="liquid-page liquid-post">
-        <a class="liquid-post__back" href="/writing/">← Back to writing</a>
-        <article>
-            {cover && <img class="liquid-post__cover" src={cover} alt={post.title} width="1200" height="700">}
-            <span class="liquid-chip">{topic || 'Note'} · {readingMinutes(post.body)} min</span>
-            <h1>{post.title}</h1>
-            <p class="liquid-post__meta">{fullDate(post.date)}</p>
+<Site title={`${post.title} - Saw Thura Zaw`} description={description} bodyClass="post-page" active="Writing">
+    <main class="lq-page lq-post">
+        <Sculpture shape={look.shape} hue={look.hue} morph record caption class="lq-side" aria-hidden="true" />
+        <article class="lq-article">
+            <header>
+                <span class="lq-chip">{chip}</span>
+                <h1>{post.title}</h1>
+                <p class="lq-date"><time datetime={post.date}>{longDate(post.date)}</time></p>
+            </header>
+            {cover && <img class="lq-cover" src={cover} alt="" decoding="async">}
             <div class="post-content" set:html={html}></div>
         </article>
     </main>
-    <Goodbye />
 </Site>

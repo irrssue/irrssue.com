@@ -273,6 +273,12 @@
             events: {
                 onReady: function () {
                     playerReady = true;
+                    // The invisible frame is not a stop for the keyboard.
+                    var frame = player.getIframe && player.getIframe();
+                    if (frame) {
+                        frame.setAttribute('tabindex', '-1');
+                        frame.setAttribute('aria-hidden', 'true');
+                    }
                     if (trackPending) {
                         trackPending = false;
                         putTrack();
@@ -348,8 +354,11 @@
         updateDisplay();
         setPlaying(playing);
 
+        // The music bar now lives outside #pjax-root and survives a swap, so
+        // it must be bound only once: a second listener would undo the first.
         var btn = document.getElementById('npPlayBtn');
-        if (btn) {
+        if (btn && !btn.getAttribute('data-bound')) {
+            btn.setAttribute('data-bound', 'true');
             btn.addEventListener('click', function () {
                 if (playing) {
                     userWantsPlay = false;

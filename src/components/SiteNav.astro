@@ -1,12 +1,16 @@
 ---
+// The top bar of every public page. The theme button needs scripts, so the
+// stylesheet shows it only when they run.
+interface Props { active?: 'Home' | 'Work' | 'Writing' | 'Bookmarks'; }
+const { active } = Astro.props;
+const links = [['Home', '/'], ['Work', '/work/'], ['Writing', '/writing/'], ['Bookmarks', '/bookmarks/']];
 ---
-<header class="liquid-nav" data-liquid-unselectable>
-    <a class="liquid-brand" href="/" aria-label="Home">tz.</a>
-    <nav aria-label="Primary navigation">
-        <a href="/" data-nav="Home">Home</a>
-        <a href="/work/" data-nav="Work">Work</a>
-        <a href="/writing/" data-nav="Writing">Writing</a>
-        <a href="/bookmarks/" data-nav="Bookmarks">Bookmarks</a>
-    </nav>
-    <button type="button" class="liquid-theme" id="themeToggle" aria-label="Switch theme" title="Switch theme">◐</button>
+<header class="lq-nav" data-unselectable>
+    <a class="lq-brand" href="/" aria-label="Home" draggable="false">tz.</a>
+    <div class="lq-pill">
+        <nav aria-label="Primary">
+            {links.map(([name, href]) => <a href={href} aria-current={active === name ? 'page' : undefined} draggable="false">{name}</a>)}
+        </nav>
+        <button type="button" class="lq-theme" id="themeToggle" aria-label="Switch light or dark theme">◐</button>
+    </div>
 </header>

@@ -1,8 +1,17 @@
 ---
+// "Nothing here", one screen. Served with status 404.
 import Site from '../layouts/Site.astro';
+import Sculpture from '../components/Sculpture.astro';
+import { SHAPE } from '../lib/sculptures.js';
 ---
-<Site title="Not found - Saw Thura Zaw" bodyClass="lost-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
-    <main class="liquid-missing">
-        <div><canvas data-shape="planet" width="320" height="220" aria-hidden="true"></canvas><h1>Nothing <em>here.</em></h1><p>This page drifted out of orbit.</p><div class="liquid-missing__actions"><a class="liquid-pill liquid-pill--primary" href="/">Take me home</a><a class="liquid-pill" href="/writing/">Read the writing</a></div></div>
+<Site title="Not found - Saw Thura Zaw" bodyClass="lost-page">
+    <main class="lq-lost">
+        <Sculpture shape={SHAPE.planet} class="lq-planet" aria-hidden="true" />
+        <h1 class="lq-title">Nothing <em>here.</em></h1>
+        <p>This page drifted out of orbit.</p>
+        <div class="lq-actions">
+            <a class="lq-button lq-button--main" href="/">Take me home</a>
+            <a class="lq-button" href="/writing/">Read the writing</a>
+        </div>
     </main>
 </Site>

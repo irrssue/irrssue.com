@@ -680,6 +680,121 @@ html.legacy .lost__title {
     color: rgb(250, 250, 250);
 }
 
+/* ── The current markup (css/liquid.css draws it elsewhere) ── */
+/* Nothing that needs the new engine is shown: no sculptures, opener or music
+   bar. What is left is one column of text and plain links. */
+html.legacy .lq-opener,
+html.legacy .lq-dock,
+html.legacy .lq-theme,
+html.legacy .lq-art,
+html.legacy .lq-big,
+html.legacy .lq-planet,
+html.legacy .lq-side {
+    display: none;
+}
+
+html.legacy .lq-nav,
+html.legacy .lq-home,
+html.legacy .lq-work,
+html.legacy .lq-page,
+html.legacy .lq-lost {
+    display: block;
+    max-width: 686px;
+    margin: 0 auto;
+    padding: 24px 24px 8px 24px;
+}
+
+html.legacy .lq-brand,
+html.legacy .lq-pill,
+html.legacy .lq-pill nav {
+    display: inline;
+}
+
+html.legacy .lq-brand,
+html.legacy .lq-pill a {
+    margin-right: 16px;
+}
+
+html.legacy .lq-photo {
+    float: right;
+    width: 104px;
+    height: 104px;
+    margin: 0 0 14px 22px;
+}
+
+html.legacy .lq-intro h1,
+html.legacy .lq-page h1,
+html.legacy .lq-work h1,
+html.legacy .lq-lost h1 {
+    font-size: 32px;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+html.legacy .lq-doing a {
+    text-decoration: underline;
+}
+
+html.legacy .lq-social a {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    margin: 0 18px 0 0;
+}
+
+html.legacy .lq-social svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+html.legacy .lq-obj {
+    display: block;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: rgb(250, 250, 250);
+}
+
+/* These two only do something with scripts. */
+html.legacy .lq-obj--record,
+html.legacy .lq-obj--world {
+    display: none;
+}
+
+html.legacy .lq-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+html.legacy .lq-row,
+html.legacy .lq-card {
+    display: block;
+    padding: 10px 0;
+    border-top: 1px solid #333333;
+}
+
+html.legacy .lq-row small,
+html.legacy .lq-row b,
+html.legacy .lq-card b,
+html.legacy .lq-card span {
+    display: block;
+}
+
+html.legacy .lq-row em,
+html.legacy .lq-card img,
+html.legacy .lq-card__text {
+    display: none;
+}
+
+html.legacy .lq-actions a {
+    display: inline-block;
+    margin-right: 16px;
+}
+
 /* ------------------------------------------------------------------
    IE 10/11 with scripting turned off
 
@@ -736,5 +851,12 @@ html.legacy .lost__title {
     .projects-rail,
     .now-playing,
     .site-nav__toggle,
+    .lq-opener,
+    .lq-dock,
+    .lq-theme,
+    .lq-art,
     #yt-player { display: none; }
+
+    .lq-social svg { width: 24px; height: 24px; fill: currentColor; }
+    .lq-photo { width: 104px; height: 104px; }
 }

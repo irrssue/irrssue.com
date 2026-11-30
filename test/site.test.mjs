@@ -2,7 +2,7 @@
 // Markdown and link safety, the data checks, and the login.
 //   npm test
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -17,6 +17,7 @@ const auth = await import('../src/lib/auth.js');
 const { getDb } = await import('../src/lib/db.js');
 const { assetVersions, buildId } = await import('../scripts/asset-versions.mjs');
 const { asset } = await import('../src/lib/assets.js');
+const { SHAPE, SHAPE_NAMES, projectShape, topicSculpture } = await import('../src/lib/sculptures.js');
 
 after(() => {
     getDb().close();
@@ -170,6 +171,30 @@ describe('asset versions', () => {
     test('unknown files keep their plain address', () => {
         assert.equal(asset('/css/missing.css', {}), '/css/missing.css');
         assert.equal(asset('/images/profile.webp'), '/images/profile.webp');
+    });
+});
+
+describe('sculptures', () => {
+    test('a topic picks its shape and colour in any letter case; others get the books', () => {
+        assert.deepEqual(topicSculpture('ai'), { shape: 8, hue: 0.72 });
+        assert.deepEqual(topicSculpture('MACOS'), { shape: 9, hue: 0.08 });
+        assert.deepEqual(topicSculpture('homelab'), { shape: 2, hue: 0.42 });
+        assert.deepEqual(topicSculpture('Personal'), { shape: 4, hue: 0.9 });
+        for (const other of ['', undefined, 'cooking']) assert.deepEqual(topicSculpture(other), { shape: 3, hue: 0.62 });
+    });
+
+    test('a project picks its shape by name; any other project gets the folder', () => {
+        const names = ['Snapsher', 'minimal hackernews', 'Homelab', 'Thura Zaw', 'Baremail', 'Thadar.com', 'Solar System', 'Something new'];
+        assert.deepEqual(names.map(projectShape), [8, 11, 2, 4, 7, 12, 10, 13]);
+    });
+
+    test('the server and the engine give every shape the same caption and can draw it', () => {
+        const engine = readFileSync(new URL('../public/javascript/sculpt.js', import.meta.url), 'utf8');
+        for (const [shape, name] of Object.entries(SHAPE_NAMES)) assert.ok(engine.includes(`${shape}: '${name}'`), name);
+        for (const shape of Object.values(SHAPE)) {
+            assert.match(engine, new RegExp(`\\n        ${shape}: '(d=|float|vec3)`), `shape ${shape} has code`);
+            assert.ok(existsSync(new URL(`../public/images/sculpt/${shape}.webp`, import.meta.url)), `shape ${shape} has a still picture`);
+        }
     });
 });
 

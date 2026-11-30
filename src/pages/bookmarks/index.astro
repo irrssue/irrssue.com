@@ -1,18 +1,28 @@
 ---
+// Saved articles and pages, newest first.
 import Site from '../../layouts/Site.astro';
-import Goodbye from '../../components/Goodbye.astro';
-import { bookmarks } from '../../lib/content.js';
+import Sculpture from '../../components/Sculpture.astro';
+import { bookmarks, longDate } from '../../lib/content.js';
+import { SHAPE } from '../../lib/sculptures.js';
 
 const entries = bookmarks();
 ---
-<Site title="Bookmarks - Saw Thura Zaw" bodyClass="bookmarks-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
-    <main class="liquid-page">
-        <figure class="liquid-side-sculpture" aria-hidden="true"><canvas data-shape="ribbon"></canvas><figcaption>Saved things</figcaption></figure>
-        <h1 class="liquid-heading">Saved <em>things</em></h1>
-        <p class="liquid-sub">Articles and pages worth keeping. Updated as I find things.</p>
-        <ul class="liquid-list">
-            {entries.map((entry) => <li><a class="liquid-row" href={entry.url} target="_blank" rel="noopener noreferrer"><small>{entry.date}<br>{entry.host}</small><b>{entry.title || '(untitled)'}</b><span class="liquid-row__shape"><canvas data-shape="ribbon" aria-hidden="true"></canvas></span></a></li>)}
+<Site title="Bookmarks - Saw Thura Zaw" description="Articles and pages worth keeping." bodyClass="bookmarks-page" active="Bookmarks">
+    <main class="lq-page">
+        <div class="lq-head">
+            <h1 class="lq-title">Saved <em>things</em></h1>
+            <Sculpture shape={SHAPE.ribbon} morph record caption class="lq-side" aria-hidden="true" />
+        </div>
+        <ul class="lq-list">
+            {entries.map((entry) => (
+                <li>
+                    <a class="lq-row" href={entry.url} target="_blank" rel="noopener noreferrer">
+                        <small><span>{longDate(entry.date)}</span> <span>{entry.host}</span></small>
+                        <b>{entry.title || '(untitled)'}</b>
+                        <em aria-hidden="true">↗</em>
+                    </a>
+                </li>
+            ))}
         </ul>
     </main>
-    <Goodbye />
 </Site>

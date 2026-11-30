@@ -36,18 +36,13 @@
     // deliberately left alone -- different CSP, no #yt-player, or both.
     var ROUTE_RE = /^\/(?:work(?:\/.*)?|writing(?:\/.*)?|bookmarks)?\/?$/;
 
-    // script.js and now-playing.js set up state (nav listeners, the YouTube
-    // player) that must only ever run once per real page load -- re-running
-    // them on a soft navigation would double the nav's click handlers and
-    // spin up a second player on top of whatever's already playing. This
-    // file is in the same boat as those two, for the same reason: it's
-    // listed in every page's data-enhance so a real load fetches it, but
-    // re-injecting it on its own swap would bind a second click/popstate
-    // listener right here. Every other enhancement script (small-world.js,
-    // project-rail.js, home.js, post.js) is cheap to run fresh each time
-    // it's needed, and unhooks itself once its markup is swapped out --
-    // `pjax:swap`, dispatched on document after every swap, is their cue.
-    var PERSISTENT_SCRIPTS = ['/javascript/script.js', '/javascript/now-playing.js', '/javascript/pjax.js'];
+    // These set up state that must exist once per real page load -- the
+    // YouTube player, the sculptures' canvas and its one drawing loop, the
+    // page behaviour that cleans up after itself, and this file's own
+    // listeners. They are listed in every page's data-enhance so a real load
+    // fetches them, and never run again on a soft navigation; `pjax:swap`,
+    // dispatched on document after every swap, is their cue.
+    var PERSISTENT_SCRIPTS = ['/javascript/now-playing.js', '/javascript/sculpt.js', '/javascript/liquid.js', '/javascript/pjax.js'];
 
     var ALWAYS_ON_STYLES = ['/css/liquid.css', '/css/legacy.css'];
 
