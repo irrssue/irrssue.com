@@ -1,0 +1,15 @@
+---
+// The goodbye footer under Writing, Bookmarks and every post: rotating
+// goodbyes over the top of a large globe rising from the bottom edge, the
+// email address and a way back up. javascript/ends.js turns the words and
+// launches the dot; javascript/globe.js draws the globe. Without scripting
+// it is the first goodbye and two plain links.
+---
+<footer class="goodbye" data-globe-host>
+    <p class="goodbye__words" aria-live="off"><span class="goodbye__word" data-goodbyes="See you around|再见|अलविदा|ပြန်တွေ့မယ်">See you around</span></p>
+    <div class="goodbye__actions">
+        <a class="goodbye__button" href="mailto:liam@irrssue.com">liam@irrssue.com</a>
+        <a class="goodbye__button" href="#" data-back-to-top>↑ Back to top</a>
+    </div>
+    <canvas class="goodbye__globe" data-globe aria-hidden="true"></canvas>
+</footer>

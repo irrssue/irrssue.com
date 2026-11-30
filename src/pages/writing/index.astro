@@ -1,23 +1,30 @@
 ---
 import Site from '../../layouts/Site.astro';
-import YearList from '../../components/YearList.astro';
+import Goodbye from '../../components/Goodbye.astro';
 import { publishedPosts } from '../../lib/content.js';
 
 const posts = publishedPosts();
 ---
 <Site
     title="Writing - Saw Thura Zaw"
-    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/pjax.js']}
-    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css']}
+    bodyClass="writing-page"
+    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/globe.js', '/javascript/notes.js', '/javascript/ends.js', '/javascript/pjax.js']}
+    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css', '/css/fonts-display.css']}
 >
         <main class="main-content">
             <section class="bookmarks-section">
                 <div id="writing-header" class="bk-header">
 <div class="bk-heading">Writing.</div><div class="bk-sub">Things I found in life as in blog format</div>
                 </div>
-                <div id="posts-container">
-<YearList entries={posts} noun="essay" />
-                </div>
+                <!-- The flight path: newest first, stops on alternating sides
+                     of a dotted path that javascript/notes.js draws through
+                     the dots, with a traveller that follows the scroll. -->
+                <ol class="flight" id="posts-container">
+{posts.map((post) => (
+<li class="flight__stop" data-peek-label={post.peekLabel} data-peek-text={post.peekText}><span class="flight__dot" aria-hidden="true"></span><span class="flight__meta">{post.dateLabel}{post.topic && ` · ${post.topic}`}</span><a class="flight__title" href={post.url} data-flight>{post.title}</a></li>
+))}
+                </ol>
             </section>
         </main>
+        <Goodbye />
 </Site>

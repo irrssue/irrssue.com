@@ -90,7 +90,7 @@ console.log('\n--- no-JS: content still there ---');
   ).filter(p => p.image).length;
   for (const [p, sel, min] of [['/', '.small-world__sat', projectCount],
                                ['/', '.prail', projectCount],
-                               ['/writing', '.bk-item', 7],
+                               ['/writing', '.flight__title', 7],
                                ['/bookmarks', '.bk-item', 4],
                                ['/writing/2026/4-hour-of-ci-rabbit-hole', '.post-content p', 3]]) {
     await page.goto(BASE + p, { waitUntil: 'load' });

@@ -100,6 +100,11 @@
     --sat-shadow: rgba(0, 0, 0, 0.333);
     --sat-edge: rgba(255, 255, 255, 0.14);
 
+    /* Display serif for the goodbye footer and the 404 (css/fonts-display.css),
+       and the lift under the peek card. */
+    --font-display: 'DM Serif Display Text', Georgia, serif;
+    --peek-shadow: 0 22px 50px rgba(0, 0, 0, 0.27);
+
     /* Post pages */
     --post-title: #e2e2e1;
     --post-body: #d4d4d3;
@@ -2429,6 +2434,570 @@ body::-webkit-scrollbar,
         color: var(--text);
         font-size: 13px;
         text-align: center;
+    }
+}
+/* ── Phase 2: field notes and the ends of pages ──────────────────────────
+   F1 route list and F2 peek card (homepage Writing list, Writing page),
+   F3 flight-path archive (Writing page), G5 corner globe (posts), H3
+   goodbye footer (Writing, Bookmarks, posts), H4 404. The scripts are
+   javascript/notes.js, javascript/ends.js and javascript/globe.js. */
+
+/* F1: the homepage list as a route, one orange stop per post joined by a
+   dotted line, the date under each title. The desktop column is zoomed to
+   70%, so lengths are written in --route-u: 1px at real size, 1/0.7 there. */
+.route-list {
+    --route-u: 1px;
+    gap: 0;
+}
+
+@media (min-width: 1080px) {
+    body.home .route-list {
+        --route-u: calc(1px / 0.7);
+    }
+}
+
+.route-stop {
+    position: relative;
+    padding: calc(6 * var(--route-u)) 0 calc(6 * var(--route-u)) calc(26 * var(--route-u));
+}
+
+.route-stop::after {
+    content: "";
+    position: absolute;
+    left: calc(7 * var(--route-u));
+    top: calc(24 * var(--route-u));
+    bottom: calc(-12 * var(--route-u));
+    border-left: calc(2 * var(--route-u)) dotted var(--text);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.route-stop:last-child::after {
+    display: none;
+}
+
+.route-dot {
+    position: absolute;
+    left: calc(3 * var(--route-u));
+    top: calc(13 * var(--route-u));
+    width: calc(9 * var(--route-u));
+    height: calc(9 * var(--route-u));
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--pin);
+    transition: scale 0.25s var(--motion-spring);
+}
+
+.route-stop:hover .route-dot,
+.route-stop:focus-within .route-dot {
+    scale: 1.7;
+}
+
+body.home .route-list .writing-post-link,
+.route-list .writing-post-link {
+    display: inline;
+    padding: 0;
+    margin-left: 0;
+    border-radius: 0;
+}
+
+.route-list .writing-post-link:hover {
+    background-color: transparent;
+}
+
+.writing-post-date {
+    display: block;
+    margin-top: calc(2 * var(--route-u));
+    font-size: calc(12 * var(--route-u));
+    line-height: 1.4;
+    color: var(--text);
+}
+
+/* The dots turn into buttons for touch: the 9px dot keeps its look and a
+   44px circle around it takes the tap. */
+.peek-toggle {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.peek-toggle::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.peek-toggle:focus-visible {
+    outline: 2px solid var(--text-strong);
+    outline-offset: 3px;
+}
+
+/* F2: the peek card. Fixed to the window, placed by the script so it never
+   leaves the screen; it never takes a click. */
+.peek {
+    position: fixed;
+    z-index: 400;
+    left: 0;
+    top: 0;
+    width: min(330px, calc(100vw - 40px));
+    padding: 16px;
+    border: 1px solid var(--nav-edge);
+    border-radius: 16px;
+    background-color: var(--surface);
+    box-shadow: var(--peek-shadow);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    pointer-events: none;
+}
+
+.peek[hidden] {
+    display: none;
+}
+
+.peek.is-entering {
+    animation: peek-rise 0.25s var(--motion-spring);
+}
+
+@keyframes peek-rise {
+    from {
+        opacity: 0;
+        translate: 0 10px;
+    }
+}
+
+.peek__label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--pin);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.peek__text {
+    display: block;
+}
+
+/* F3: the flight-path archive. Stops alternate either side of a 120px lane;
+   each stop's dot sits 28px into the lane, where the path passes. With
+   scripting off a straight dotted line runs down the lane instead. */
+@media (min-width: 769px) {
+    body.writing-page .main-content {
+        max-width: 940px;
+    }
+}
+
+.flight {
+    position: relative;
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.flight::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    border-left: 2px dotted var(--text);
+    opacity: 0.5;
+}
+
+.flight.is-live::before {
+    display: none;
+}
+
+.flight__path {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.flight__path path {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+    stroke-dasharray: 2 8;
+    stroke-linecap: round;
+}
+
+.flight__traveller {
+    fill: var(--pin);
+}
+
+.flight__stop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: calc(50% - 60px);
+    min-height: 92px;
+    padding: 12px 0;
+    text-align: right;
+}
+
+.flight__stop:nth-of-type(even) {
+    margin-left: calc(50% + 60px);
+    text-align: left;
+}
+
+.flight__dot {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 28px);
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 2px solid var(--text-strong);
+    border-radius: 50%;
+    background-color: var(--bg);
+    transform: translate(-50%, -50%);
+}
+
+.flight__stop:nth-of-type(even) .flight__dot {
+    left: -28px;
+}
+
+.flight__meta {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--text);
+}
+
+.flight__title {
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 500;
+    color: var(--text-title);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.flight__title:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+}
+
+@media (max-width: 768px) {
+    .flight::before {
+        left: 21px;
+    }
+
+    .flight__stop,
+    .flight__stop:nth-of-type(even) {
+        width: auto;
+        margin-left: 44px;
+        text-align: left;
+    }
+
+    .flight__stop .flight__dot {
+        left: -28px;
+    }
+
+    .flight__stop:nth-of-type(even) .flight__dot {
+        left: -18px;
+    }
+
+    .flight__title {
+        font-size: 15px;
+    }
+}
+
+/* G5: the corner globe on posts, a way home. Shown once the script draws it. */
+.corner-globe {
+    display: none;
+}
+
+.corner-globe.is-live {
+    display: block;
+    position: fixed;
+    z-index: 90;
+    top: 12px;
+    right: 22px;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    transform-origin: 50% 50%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.corner-globe canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.corner-globe:focus-visible {
+    outline: 2px solid var(--text-strong);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .corner-globe.is-live {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: 10px;
+        width: 52px;
+        height: 52px;
+    }
+}
+
+/* H3: the goodbye footer. A fixed height, so the turning words never move
+   anything; the top of a large globe rises from its bottom edge. */
+.goodbye {
+    position: relative;
+    grid-column: 1 / -1;
+    height: 430px;
+    margin-top: 70px;
+    overflow: hidden;
+    border-top: 1px solid var(--hairline);
+    text-align: center;
+}
+
+.goodbye:not(.is-live) {
+    height: auto;
+    padding-bottom: 60px;
+}
+
+.goodbye__words {
+    height: 1.2em;
+    margin: 38px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(38px, 11vw, 62px);
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--text-strong);
+}
+
+.goodbye__word {
+    display: inline-block;
+    transition: opacity 0.35s ease;
+}
+
+.goodbye__word.is-leaving {
+    opacity: 0;
+}
+
+.goodbye__actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 14px;
+    padding: 0 20px;
+}
+
+.goodbye__button {
+    padding: 6px 13px;
+    border: 1px solid var(--nav-edge);
+    border-radius: 999px;
+    background-color: var(--surface);
+    color: var(--text-strong);
+    font-size: 14px;
+    line-height: 1.45;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.goodbye__button:hover {
+    background-color: var(--surface-raised);
+}
+
+.goodbye__button:focus-visible {
+    outline: 2px solid var(--text-strong);
+    outline-offset: 2px;
+}
+
+.goodbye__globe {
+    display: none;
+}
+
+.goodbye.is-live .goodbye__globe {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 215px;
+    width: 620px;
+    height: 620px;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.goodbye__launch {
+    position: fixed;
+    z-index: 600;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--pin);
+    pointer-events: none;
+    transform: translate(-50%, 0);
+}
+
+/* H4: the 404, with a globe for its zero and screenshots drifting behind. */
+body.lost-page .main-content.lost {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    max-width: none;
+    min-height: 100vh;
+    padding: 96px 20px 60px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.lost > :not(.lost__drift) {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+}
+
+.lost__drift {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.lost__shot {
+    position: absolute;
+    width: 150px;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 9px;
+    outline: 1px solid var(--nav-edge);
+    box-shadow: 0 14px 34px var(--sat-shadow);
+    opacity: 0.8;
+    transform: translate(-50%, -50%);
+}
+
+.lost__four {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 220px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text-strong);
+}
+
+.lost__zero.is-live {
+    width: 240px;
+    height: 240px;
+}
+
+.lost__zero canvas {
+    display: none;
+}
+
+.lost__zero.is-live canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.lost__zero.is-live .lost__zero-text {
+    display: none;
+}
+
+.lost__title {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.2;
+    color: var(--text-strong);
+}
+
+.lost__sub {
+    color: var(--text);
+}
+
+.lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.lost__button {
+    padding: 6px 13px;
+    border: 1px solid var(--nav-edge);
+    border-radius: 999px;
+    color: var(--text-strong);
+    font-size: 14px;
+    line-height: 1.45;
+    text-decoration: none;
+}
+
+.lost__button--home {
+    border-color: var(--pin);
+    background-color: var(--pin);
+    color: var(--pin-ink);
+}
+
+.lost__button:focus-visible {
+    outline: 2px solid var(--text-strong);
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .lost__four {
+        font-size: 110px;
+    }
+
+    .lost__zero.is-live {
+        width: 130px;
+        height: 130px;
+    }
+
+    .lost__shot {
+        width: 90px;
+    }
+}
+
+/* Like the homepage globe: none of these globes or pictures can be selected
+   or dragged out, and iOS shows no long-press menu on them. */
+.corner-globe,
+.corner-globe *,
+.goodbye__globe,
+.lost__zero,
+.lost__zero *,
+.lost__drift,
+.lost__drift * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .peek.is-entering {
+        animation: none;
+    }
+
+    .route-dot,
+    .goodbye__word {
+        transition: none;
     }
 }
 } /* end capability gate — see the note at the top of the file */

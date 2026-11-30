@@ -2,6 +2,7 @@
 // One post, laid out the way the old static post pages were. Used by the
 // public post address and by the admin's preview of a draft.
 import Site from '../layouts/Site.astro';
+import Goodbye from './Goodbye.astro';
 import { fullDate } from '../lib/content.js';
 import { renderMarkdown, safeAssetUrl } from '../lib/markdown.js';
 
@@ -19,8 +20,8 @@ const html = renderMarkdown(post.body);
     title={`${post.title} - Saw Thura Zaw`}
     description={description}
     bodyClass="post-page"
-    enhance={['/javascript/script.js', '/javascript/post.js', '/javascript/now-playing.js', '/javascript/pjax.js']}
-    styles={['/css/styles.css', '/css/post.css', '/css/legacy.css', '/css/fonts-post.css']}
+    enhance={['/javascript/script.js', '/javascript/post.js', '/javascript/now-playing.js', '/javascript/globe.js', '/javascript/ends.js', '/javascript/pjax.js']}
+    styles={['/css/styles.css', '/css/post.css', '/css/legacy.css', '/css/fonts-post.css', '/css/fonts-display.css']}
 >
     <style is:inline id="post-overrides" slot="head">
         .main-content { max-width: 720px; padding-left: 40px; padding-right: 40px; }
@@ -40,6 +41,9 @@ const html = renderMarkdown(post.body);
             }
         }
     </style>
+        <!-- The globe in the corner: a way home from any post. Drawn and shown by
+             javascript/globe.js; without scripting the back link does the job. -->
+        <a class="corner-globe" href="/" aria-label="Home" title="Home" draggable="false" data-globe-host><canvas data-globe="corner" aria-hidden="true"></canvas></a>
         <main class="main-content">
             <div class="post-container">
                 <a href="/writing/" class="back-link">
@@ -60,4 +64,5 @@ const html = renderMarkdown(post.body);
 </article></div>
             </div>
         </main>
+        <Goodbye />
 </Site>

@@ -1,14 +1,15 @@
 ---
 import Site from '../../layouts/Site.astro';
 import YearList from '../../components/YearList.astro';
+import Goodbye from '../../components/Goodbye.astro';
 import { bookmarks } from '../../lib/content.js';
 
 const entries = bookmarks().map((b) => ({ date: b.date, title: b.title || '(untitled)', url: b.url, src: b.host, external: true }));
 ---
 <Site
     title="Bookmarks - Saw Thura Zaw"
-    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/pjax.js']}
-    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css']}
+    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/globe.js', '/javascript/ends.js', '/javascript/pjax.js']}
+    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css', '/css/fonts-display.css']}
 >
         <main class="main-content">
             <section class="bookmarks-section">
@@ -20,4 +21,5 @@ const entries = bookmarks().map((b) => ({ date: b.date, title: b.title || '(unti
                 </div>
             </section>
         </main>
+        <Goodbye />
 </Site>

@@ -23,9 +23,6 @@
     if (!anchor) return;
 
     var root = document.documentElement;
-    var TAU = Math.PI * 2;
-    var RAD = Math.PI / 180;
-
     // The scene, in the design's own units.
     var CX = 312;
     var CY = 355;
@@ -49,47 +46,14 @@
 
     var DEFAULT_CAPTION = 'Drag the globe to spin it';
 
-    // Rough continents: ellipses in latitude/longitude (centre, half-height,
-    // half-width, all in degrees). Deliberately not a real map.
-    var LAND = [[50, -105, 22, 38], [32, -100, 13, 20], [66, -150, 8, 18], [73, -40, 10, 18],
-        [17, -92, 8, 10], [-6, -60, 17, 21], [-30, -65, 22, 9], [14, 8, 19, 26], [-8, 24, 24, 15],
-        [8, 42, 8, 9], [50, 18, 12, 24], [64, 15, 9, 11], [58, 90, 17, 60], [37, 92, 15, 32],
-        [22, 79, 14, 9], [17, 100, 11, 7], [27, 46, 12, 13], [37, 138, 8, 4], [0, 113, 5, 15],
-        [-25, 134, 12, 20]];
-
     // Greeting, latitude, longitude and stem length (negative hangs below).
     var PINS = [['Hello', 40.7, -74, 30], ['你好', 39.9, 116.4, 58],
         ['नमस्ते', 28.6, 77.2, 34], ['မင်္ဂလာပါ', 16.8, 96.2, -18]];
 
-    // 3800 points spread evenly over the sphere (a Fibonacci lattice).
-    var DOTS = 3800;
-    var cosLat = new Float32Array(DOTS);
-    var sinLat = new Float32Array(DOTS);
-    var lon = new Float32Array(DOTS);
-    var isLand = new Uint8Array(DOTS);
-    (function () {
-        for (var i = 0; i < DOTS; i++) {
-            var y = 1 - 2 * (i + 0.5) / DOTS;
-            var la = Math.asin(y);
-            var lo = ((i * 2.39996) % TAU) - Math.PI;
-            cosLat[i] = Math.cos(la);
-            sinLat[i] = y;
-            lon[i] = lo;
-            for (var j = 0; j < LAND.length; j++) {
-                var b = LAND[j];
-                var u = (la / RAD - b[0]) / b[2];
-                var v = (lo / RAD - b[1]) / b[3];
-                if (u * u + v * v < 1) {
-                    isLand[i] = 1;
-                    break;
-                }
-            }
-        }
-    }());
-
-    // Dots are filled in batches of near-equal brightness rather than one
-    // by one: a few dozen fills a frame instead of nearly two thousand.
-    var LEVELS = 32;
+    var G = window.SiteGlobe;
+    if (!G) return;
+    var TAU = G.TAU;
+    var RAD = G.RAD;
 
     var wide = window.matchMedia('(min-width: 1080px)');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -146,16 +110,7 @@
     }
 
     function readColors() {
-        var style = getComputedStyle(root);
-        var read = function (name, fallback) {
-            return style.getPropertyValue(name).trim() || fallback;
-        };
-        colors = {
-            ink: read('--text-strong', '#171614'),
-            bg: read('--bg', '#faf9f7'),
-            pin: read('--pin', '#e8663d'),
-            pinInk: read('--pin-ink', '#ffffff')
-        };
+        colors = G.colors();
     }
 
     /* ---- Views: the desktop scene and the small one under the hero ---- */
@@ -199,28 +154,7 @@
     }
 
     function rotate(cl, sl, lo, out) {
-        var l = lo + yaw;
-        var x = cl * Math.sin(l);
-        var z = cl * Math.cos(l);
-        var cp = Math.cos(pitch);
-        var sp = Math.sin(pitch);
-        out[0] = x;
-        out[1] = sl * cp - z * sp;
-        out[2] = sl * sp + z * cp;
-        return out;
-    }
-
-    function pill(ctx, x, y, w, h, r) {
-        if (ctx.roundRect) {
-            ctx.roundRect(x, y, w, h, r);
-            return;
-        }
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
+        return G.rotate(cl, sl, lo, yaw, pitch, out);
     }
 
     function orbitLine(ctx, from, to) {
@@ -248,45 +182,7 @@
         if (view.withOrbit) orbitLine(ctx, Math.PI, TAU);
 
         // The disk hides that far half and the dots on the back.
-        ctx.fillStyle = colors.bg;
-        ctx.beginPath();
-        ctx.arc(CX, CY, R + 4, 0, TAU);
-        ctx.fill();
-        ctx.strokeStyle = colors.ink;
-        ctx.globalAlpha = 0.2;
-        ctx.stroke();
-
-        var land = [];
-        var sea = [];
-        for (var b = 0; b < LEVELS; b++) {
-            land.push(null);
-            sea.push(null);
-        }
-        for (var i = 0; i < DOTS; i++) {
-            rotate(cosLat[i], sinLat[i], lon[i], point);
-            var z = point[2];
-            if (z < 0) continue;
-            var level = Math.round(z * (LEVELS - 1));
-            var list = isLand[i] ? land : sea;
-            var path = list[level] || (list[level] = new Path2D());
-            var r = isLand[i] ? 2.3 : 1.2;
-            var x = CX + point[0] * R;
-            var y = CY - point[1] * R;
-            path.moveTo(x + r, y);
-            path.arc(x, y, r, 0, TAU);
-        }
-        ctx.fillStyle = colors.ink;
-        for (var k = 0; k < LEVELS; k++) {
-            var shade = 0.35 + 0.65 * (k / (LEVELS - 1));
-            if (sea[k]) {
-                ctx.globalAlpha = 0.13 * shade;
-                ctx.fill(sea[k]);
-            }
-            if (land[k]) {
-                ctx.globalAlpha = 0.85 * shade;
-                ctx.fill(land[k]);
-            }
-        }
+        G.draw(ctx, { cx: CX, cy: CY, r: R, yaw: yaw, pitch: pitch, colors: colors });
 
         // The near half of the orbit passes in front of it.
         if (view.withOrbit) orbitLine(ctx, 0, Math.PI);
@@ -312,7 +208,7 @@
             ctx.arc(X, Y, 5, 0, TAU);
             ctx.fill();
             ctx.beginPath();
-            pill(ctx, X - w / 2, Y - up - 26, w, 28, 14);
+            G.pill(ctx, X - w / 2, Y - up - 26, w, 28, 14);
             ctx.fill();
             ctx.fillStyle = colors.pinInk;
             ctx.fillText(pin[0], X, Y - up - 7);

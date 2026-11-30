@@ -1,16 +1,32 @@
 ---
 import Site from '../layouts/Site.astro';
+import { lostProjects } from '../lib/content.js';
+
+// Up to three project screenshots drift slowly behind the page. These are
+// where they rest before javascript/ends.js sets them moving (and where
+// they stay without scripting or with reduced motion).
+const asset = (src: string) => (/^(https?:)?\//.test(src) ? src : `/${src}`);
+const drifters = lostProjects().map((p, i) => {
+    const a = i * 2.1;
+    const left = 50 + Math.cos(a) * 39;
+    const top = 50 + Math.sin(a * 1.3) * 36;
+    const turn = Math.sin(a * 2) * 18;
+    return { src: asset(p.image), style: `left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;rotate:${turn.toFixed(2)}deg` };
+});
 ---
 <Site
     title="Not found - Saw Thura Zaw"
-    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/pjax.js']}
-    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css']}
+    bodyClass="lost-page"
+    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/globe.js', '/javascript/ends.js', '/javascript/pjax.js']}
+    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css', '/css/fonts-display.css']}
 >
-        <main class="main-content">
-            <section class="bookmarks-section">
-                <div class="bk-header">
-<div class="bk-heading">Not found.</div><div class="bk-sub">There is nothing at this address. <a href="/">Go home</a> or read the <a href="/writing/">writing</a>.</div>
-                </div>
-            </section>
+        <main class="main-content lost">
+            <div class="lost__drift" aria-hidden="true">
+{drifters.map((d) => <img class="lost__shot" src={d.src} alt="" width="1000" height="625" draggable="false" decoding="async" style={d.style}>)}
+            </div>
+            <h1 class="lost__four" aria-label="404"><span aria-hidden="true">4</span><span class="lost__zero" data-globe-host aria-hidden="true"><canvas data-globe="lost" data-globe-drag></canvas><span class="lost__zero-text">0</span></span><span aria-hidden="true">4</span></h1>
+            <p class="lost__title">Lost in orbit.</p>
+            <p class="lost__sub">There is nothing at this address.</p>
+            <p class="lost__actions"><a class="lost__button lost__button--home" href="/">Take me home</a><a class="lost__button" href="/writing/">Read the writing</a></p>
         </main>
 </Site>

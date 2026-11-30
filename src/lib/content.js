@@ -1,8 +1,10 @@
 // Read side of the site: what the public pages show.
 import { getDb } from './db.js';
-import { firstParagraph, safeAssetUrl, safeHttpUrl, safeRelativeUrl } from './markdown.js';
+import { firstParagraph, safeAssetUrl, safeHttpUrl, safeRelativeUrl, stripComments } from './markdown.js';
 
 export const MAX_HOME_POSTS = 3;
+export const WORDS_PER_MINUTE = 220;
+export const PEEK_LIMIT = 200;
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -24,12 +26,108 @@ export function shortDate(iso) {
     return `${MONTHS[month - 1].slice(0, 3)} ${day}`;
 }
 
+/** "2026-07-30" -> "Jul 30, 2026" */
+export function longDate(iso) {
+    const { year } = parts(iso);
+    return `${shortDate(iso)}, ${year}`;
+}
+
 export function postUrl(post) {
     return `/writing/${parts(post.date).year}/${post.slug}/`;
 }
 
+const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})/;
+
+/** Markdown down to the words a reader sees: no code blocks, link targets,
+    images, markup characters or stray tags. */
+function plainText(markdown) {
+    const lines = [];
+    let fence = '';
+    for (const line of stripComments(String(markdown ?? '').replace(/\r\n?/g, '\n')).split('\n')) {
+        const opener = FENCE_LINE.exec(line);
+        if (fence) {
+            if (opener && opener[1][0] === fence[0] && opener[1].length >= fence.length) fence = '';
+            continue;
+        }
+        if (opener) {
+            fence = opener[1];
+            continue;
+        }
+        lines.push(line);
+    }
+    return lines.join('\n')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/<[^>]+>/g, ' ');
+}
+
+function cleanLine(line) {
+    return line
+        .replace(/^ {0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d{1,9}[.)]\s+)/, '')
+        .replace(/[*_`~]/g, '')
+        .trim();
+}
+
+/** About how many minutes a post takes to read: 220 words a minute, code
+    blocks not counted, never less than one. */
+export function readingMinutes(body) {
+    const words = plainText(body).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+    return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+}
+
+/** The opening of a post as plain text: its first paragraph of prose, and
+    the ones after it while that is still short, cut at a word near `limit`
+    characters. A heading or other non-prose line after the start ends it. */
+export function openingText(body, limit = PEEK_LIMIT) {
+    const words = [];
+    let started = false;
+    const length = () => words.join(' ').length;
+    for (const line of plainText(body).split('\n')) {
+        const t = line.trim();
+        if (!t) {
+            if (started && length() >= limit * 0.6) break;
+            continue;
+        }
+        if (/^(#|!|---|\||<)/.test(t)) {
+            if (started) break;
+            continue;
+        }
+        const clean = cleanLine(t);
+        if (clean) {
+            words.push(clean);
+            started = true;
+        }
+    }
+    const text = words.join(' ').replace(/\s+/g, ' ').trim();
+    if (text.length <= limit) return text;
+    const cut = text.slice(0, limit - 1);
+    const space = cut.lastIndexOf(' ');
+    return `${(space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-–—]+$/, '')}…`;
+}
+
+/** A post's tag as a topic name: "homelab" reads "Homelab"; "MacOS" stays. */
+export function topicName(tag) {
+    const t = String(tag ?? '').trim();
+    if (!t) return '';
+    return t === t.toLowerCase() ? t[0].toUpperCase() + t.slice(1) : t;
+}
+
+/** "AI · about 12 min read", or just the reading time for a post without a tag. */
+export function peekLabel(post) {
+    const minutes = `about ${readingMinutes(post.body)} min read`;
+    const topic = topicName(post.tag);
+    return topic ? `${topic} · ${minutes}` : minutes;
+}
+
 function withUrl(post) {
-    return { ...post, url: postUrl(post) };
+    return {
+        ...post,
+        url: postUrl(post),
+        dateLabel: longDate(post.date),
+        topic: topicName(post.tag),
+        peekLabel: peekLabel(post),
+        peekText: openingText(post.body),
+    };
 }
 
 /** Published posts, newest first. */
@@ -66,6 +164,18 @@ export function projects() {
             if (p.image && !image) return [];
             return [{ ...p, url, image, external }];
         });
+}
+
+/** The screenshots that drift behind the 404 page, in this order, skipping
+    any project that is gone or has no picture. */
+export const LOST_PROJECTS = ['snapsher', 'solar-system', 'homelab'];
+
+export function lostProjects() {
+    const pictured = projects().filter((p) => p.image);
+    return LOST_PROJECTS.flatMap((name) => {
+        const match = pictured.find((p) => p.image.split('/').pop().replace(/\.[a-z0-9]+$/i, '') === name);
+        return match ? [match] : [];
+    });
 }
 
 /** Bookmarks with a valid date and address, newest first. */

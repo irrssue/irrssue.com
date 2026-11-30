@@ -172,3 +172,32 @@ describe('asset versions', () => {
         assert.equal(asset('/images/profile.webp'), '/images/profile.webp');
     });
 });
+
+describe('peek card data', () => {
+    test('reading time counts prose at 220 words a minute, never under one, code not counted', () => {
+        const words = (n) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
+        assert.equal(content.readingMinutes('Hi.'), 1);
+        assert.equal(content.readingMinutes(words(660)), 3);
+        const code = '```\n' + words(2200) + '\n```';
+        assert.equal(content.readingMinutes(`${words(440)}\n\n${code}`), 2);
+    });
+
+    test('the opening is plain text from the first paragraphs, cut near 200 characters', () => {
+        const body = '# Title\n\n![cover](https://x.test/a.png)\n\nShort start with a [link](https://x.test) and **bold**.\n\nThen <b>more</b> prose follows here.\n\n## Later\nNot this.';
+        assert.equal(content.openingText(body), 'Short start with a link and bold. Then more prose follows here.');
+        const long = Array.from({ length: 80 }, () => 'lorem').join(' ');
+        const cut = content.openingText(long);
+        assert.ok(cut.length <= 200 && cut.endsWith('…'), cut);
+        assert.ok(!cut.includes('<') && !cut.includes('**'));
+        assert.equal(content.openingText('```\ncode only\n```'), '');
+    });
+
+    test('topic, label and date', () => {
+        assert.equal(content.topicName('homelab'), 'Homelab');
+        assert.equal(content.topicName('MacOS'), 'MacOS');
+        assert.equal(content.topicName(''), '');
+        assert.equal(content.peekLabel({ tag: 'AI', body: 'one two' }), 'AI · about 1 min read');
+        assert.equal(content.peekLabel({ tag: '', body: 'one two' }), 'about 1 min read');
+        assert.equal(content.longDate('2026-07-30'), 'Jul 30, 2026');
+    });
+});
