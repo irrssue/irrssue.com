@@ -4,27 +4,18 @@ import Goodbye from '../../components/Goodbye.astro';
 import { publishedPosts } from '../../lib/content.js';
 
 const posts = publishedPosts();
+const shapeFor = (topic: string) => ({ AI: 8, MacOS: 9, Homelab: 2, Personal: 4 }[topic] ?? 3);
 ---
-<Site
-    title="Writing - Saw Thura Zaw"
-    bodyClass="writing-page"
-    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/globe.js', '/javascript/notes.js', '/javascript/ends.js', '/javascript/pjax.js']}
-    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css', '/css/fonts-display.css']}
->
-        <main class="main-content">
-            <section class="bookmarks-section">
-                <div id="writing-header" class="bk-header">
-<div class="bk-heading">Writing.</div><div class="bk-sub">Things I found in life as in blog format</div>
-                </div>
-                <!-- The flight path: newest first, stops on alternating sides
-                     of a dotted path that javascript/notes.js draws through
-                     the dots, with a traveller that follows the scroll. -->
-                <ol class="flight" id="posts-container">
-{posts.map((post) => (
-<li class="flight__stop" data-peek-label={post.peekLabel} data-peek-text={post.peekText}><span class="flight__dot" aria-hidden="true"></span><span class="flight__meta">{post.dateLabel}{post.topic && ` · ${post.topic}`}</span><a class="flight__title" href={post.url} data-flight>{post.title}</a></li>
-))}
-                </ol>
-            </section>
-        </main>
-        <Goodbye />
+<Site title="Writing - Saw Thura Zaw" bodyClass="writing-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
+    <main class="liquid-page">
+        <figure class="liquid-side-sculpture" aria-hidden="true"><canvas data-shape="books"></canvas><figcaption>Writing</figcaption></figure>
+        <h1 class="liquid-heading">All <em>writing</em></h1>
+        <p class="liquid-sub">Things I found in life as in blog format</p>
+        <ol class="liquid-list">
+            {posts.map((post) => <li><a class="liquid-row" href={post.url} data-topic={post.topic} data-shape={shapeFor(post.topic)}>
+                <small>{post.dateLabel}<br>{post.topic || 'Notes'}</small><b>{post.title}</b><span class="liquid-row__shape"><canvas data-shape={shapeFor(post.topic)} aria-hidden="true"></canvas></span>
+            </a></li>)}
+        </ol>
+    </main>
+    <Goodbye />
 </Site>

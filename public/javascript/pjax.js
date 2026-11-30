@@ -34,7 +34,7 @@
     // "/writing" prefix, and bookmarks is "/bookmarks". Gems and everything
     // else (resume, solarsystem, echoes, the admin/upload pages) are
     // deliberately left alone -- different CSP, no #yt-player, or both.
-    var ROUTE_RE = /^\/(?:writing(?:\/.*)?|bookmarks)?\/?$/;
+    var ROUTE_RE = /^\/(?:work(?:\/.*)?|writing(?:\/.*)?|bookmarks)?\/?$/;
 
     // script.js and now-playing.js set up state (nav listeners, the YouTube
     // player) that must only ever run once per real page load -- re-running
@@ -49,7 +49,7 @@
     // `pjax:swap`, dispatched on document after every swap, is their cue.
     var PERSISTENT_SCRIPTS = ['/javascript/script.js', '/javascript/now-playing.js', '/javascript/pjax.js'];
 
-    var ALWAYS_ON_STYLES = ['/css/styles.css', '/css/legacy.css'];
+    var ALWAYS_ON_STYLES = ['/css/liquid.css', '/css/legacy.css'];
 
     var requestToken = 0;
 
@@ -365,20 +365,9 @@
             }
             return stageStylesheets(doc, page.url).then(function () {
                 if (token !== requestToken) return;
-                var perform = function () { applySwap(doc, page.url, push, restoreY); };
-                if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    var transition = document.startViewTransition(perform);
-                    // The browser is free to skip a transition it can't run
-                    // cleanly (e.g. another one is still finishing); perform()
-                    // has already applied the swap either way, so there's
-                    // nothing to do here besides not letting that show up as
-                    // an unhandled rejection.
-                    var noop = function () {};
-                    transition.ready.catch(noop);
-                    transition.finished.catch(noop);
-                } else {
-                    perform();
-                }
+                /* A direct swap is deliberate: WebKit can crash when a
+                   startViewTransition snapshot spans a tall incoming page. */
+                applySwap(doc, page.url, push, restoreY);
             });
         }).catch(function () {
             if (token === requestToken) location.href = url;

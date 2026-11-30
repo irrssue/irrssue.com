@@ -1,25 +1,18 @@
 ---
 import Site from '../../layouts/Site.astro';
-import YearList from '../../components/YearList.astro';
 import Goodbye from '../../components/Goodbye.astro';
 import { bookmarks } from '../../lib/content.js';
 
-const entries = bookmarks().map((b) => ({ date: b.date, title: b.title || '(untitled)', url: b.url, src: b.host, external: true }));
+const entries = bookmarks();
 ---
-<Site
-    title="Bookmarks - Saw Thura Zaw"
-    enhance={['/javascript/script.js', '/javascript/now-playing.js', '/javascript/globe.js', '/javascript/ends.js', '/javascript/pjax.js']}
-    styles={['/css/styles.css', '/css/legacy.css', '/css/bookmarks.css', '/css/fonts-display.css']}
->
-        <main class="main-content">
-            <section class="bookmarks-section">
-                <div id="bookmarks-header" class="bk-header">
-<div class="bk-heading">Bookmarks</div><div class="bk-sub">Articles and pages worth keeping. Updated as I find things.</div>
-                </div>
-                <div id="bookmarks-container">
-<YearList entries={entries} noun="link" />
-                </div>
-            </section>
-        </main>
-        <Goodbye />
+<Site title="Bookmarks - Saw Thura Zaw" bodyClass="bookmarks-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
+    <main class="liquid-page">
+        <figure class="liquid-side-sculpture" aria-hidden="true"><canvas data-shape="ribbon"></canvas><figcaption>Saved things</figcaption></figure>
+        <h1 class="liquid-heading">Saved <em>things</em></h1>
+        <p class="liquid-sub">Articles and pages worth keeping. Updated as I find things.</p>
+        <ul class="liquid-list">
+            {entries.map((entry) => <li><a class="liquid-row" href={entry.url} target="_blank" rel="noopener noreferrer"><small>{entry.date}<br>{entry.host}</small><b>{entry.title || '(untitled)'}</b><span class="liquid-row__shape"><canvas data-shape="ribbon" aria-hidden="true"></canvas></span></a></li>)}
+        </ul>
+    </main>
+    <Goodbye />
 </Site>

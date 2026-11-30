@@ -1,0 +1,28 @@
+---
+import Site from '../../layouts/Site.astro';
+import { projects } from '../../lib/content.js';
+import { asset } from '../../lib/assets.js';
+
+const allProjects = projects();
+const shapeFor = (name: string) => ({ Snapsher: 8, 'Minimal HackerNews': 11, Homelab: 2, 'Thura Zaw': 4, Baremail: 7, 'Thadar.com': 12, 'Solar System': 10 }[name] ?? 13);
+const hrefFor = (p: { url: string; external: boolean }) => p.external ? p.url : p.url;
+const imageFor = (src: string) => asset(src.startsWith('/') ? src : `/${src}`);
+---
+<Site title="Selected work - Saw Thura Zaw" bodyClass="work-page" enhance={['/javascript/now-playing.js', '/javascript/liquid.js', '/javascript/pjax.js']} styles={['/css/liquid.css', '/css/legacy.css']}>
+    <main class="liquid-page liquid-work-layout">
+        <header>
+            <h1 class="liquid-heading">Selected <em>work</em></h1>
+            <p class="liquid-sub">Drag to browse. The sculpture follows the project in front.</p>
+        </header>
+        <div class="work-carousel" tabindex="0" aria-label="Selected projects carousel">
+            <div class="work-carousel__track">
+                {allProjects.map((project) => <a class="work-card" href={hrefFor(project)} target={project.external ? '_blank' : undefined} rel={project.external ? 'noopener noreferrer' : undefined}>
+                    {project.image ? <img src={imageFor(project.image)} alt="" width="1000" height="625" loading="lazy" decoding="async" /> : <div class="work-card__blank" aria-hidden="true" />}
+                    <b>{project.name}</b><span>{project.description}</span>
+                    <canvas class="work-card__shape" data-shape={shapeFor(project.name)} aria-hidden="true"></canvas>
+                </a>)}
+            </div>
+        </div>
+        <noscript><ul class="liquid-list">{allProjects.map((project) => <li><a class="liquid-row" href={hrefFor(project)} target={project.external ? '_blank' : undefined}><b>{project.name}</b><small>{project.description}</small></a></li>)}</ul></noscript>
+    </main>
+</Site>

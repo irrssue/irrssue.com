@@ -1,7 +1,4 @@
 ---
-// The frame every public page shares: the head, the soft-navigation root
-// (#pjax-root, which javascript/pjax.js swaps between pages), the Menu pill
-// and the hidden YouTube player that keeps music going across pages.
 import SiteNav from '../components/SiteNav.astro';
 import { BUILD_ID, asset } from '../lib/assets.js';
 
@@ -9,61 +6,53 @@ interface Props {
     title: string;
     description?: string;
     bodyClass?: string;
-    /** Scripts javascript/capability.js loads in capable browsers, in order. */
     enhance: string[];
-    /** Stylesheets, in order. */
     styles: string[];
-    /** Extra sources for script-src, such as the hash of an inline script. */
     scriptSources?: string[];
 }
 
 const { title, description, bodyClass, enhance, styles, scriptSources = [] } = Astro.props;
-
 const csp = [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "form-action 'none'",
-    'img-src \'self\' data: https:',
+    "img-src 'self' data: https:",
     "media-src 'self' https:",
     "connect-src 'self'",
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     ["script-src 'self' https://www.youtube.com", ...scriptSources].join(' '),
-    'frame-src https://www.youtube.com',
-    'upgrade-insecure-requests',
+    "frame-src https://www.youtube.com",
+    "upgrade-insecure-requests",
 ].join('; ');
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Content-Security-Policy" content={csp}>
     <title>{title}</title>
     {description !== undefined && <meta name="description" content={description}>}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <!-- Decides, before a single rule is applied, whether this browser can run
-         the animated design, and fetches the scripts that drive it only if it
-         can. Browsers that cannot are drawn by css/legacy.css instead. -->
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')}>
     <script is:inline id="capability" src={asset('/javascript/capability.js')} data-enhance={enhance.map((src) => asset(src)).join(',')} data-build={BUILD_ID}></script>
     {styles.map((href) => <link rel="stylesheet" href={asset(href)}>)}
-    <slot name="head" />
-    <!-- Applies the saved theme before the first paint -->
     <script is:inline src={asset('/javascript/theme.js')}></script>
 </head>
-<body class={bodyClass}>
+<body class:list={['liquid-site', bodyClass]}>
     <slot name="before" />
-    <div id="pjax-root">
-    <div class="grid-container">
-        <slot />
+    <div id="pjax-root" tabindex="-1">
+        <div class="liquid-shell">
+            <SiteNav />
+            <slot />
+        </div>
     </div>
-    </div><!-- #pjax-root -->
-
-    <SiteNav />
-
-    <!-- Invisible YouTube embed for now-playing.js. It lives outside
-         #pjax-root so a soft navigation never rebuilds it. -->
-    <div id="yt-player" style="position:fixed;bottom:0;right:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;" aria-hidden="true"></div>
+    <div class="liquid-player" id="liquidPlayer" data-liquid-unselectable>
+        <button type="button" class="liquid-player__button" id="npPlayBtn" aria-label="Play" aria-pressed="false">▶</button>
+        <div class="liquid-player__copy"><b id="npTitle">—</b><small id="npArtist"></small></div>
+        <span class="liquid-wave" aria-hidden="true">{Array.from({ length: 14 }).map(() => <i />)}</span>
+    </div>
+    <div id="yt-player" aria-hidden="true"></div>
 </body>
 </html>
