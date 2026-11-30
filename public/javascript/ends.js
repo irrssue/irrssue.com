@@ -44,9 +44,56 @@
 
     listen(document, 'pjax:swap', whileMounted(function () {}));
 
+    /* ---- The footer's email address ----
+
+       Cloudflare hides email addresses from scrapers: the page arrives with
+       the address encoded and its own script decodes it, but only on a full
+       page load. A footer swapped in by javascript/pjax.js would keep showing
+       "[email protected]", so it is decoded here the same way. The address
+       never appears in this file or in the page as sent. */
+
+    // Cloudflare's encoding: hex pairs, the first is a key XORed with each
+    // of the others, which together are the address's UTF-8 bytes.
+    function decodeProtected(hex) {
+        if (typeof hex !== 'string' || !/^(?:[0-9a-f]{2}){3,}$/i.test(hex)) return null;
+        var key = parseInt(hex.substr(0, 2), 16);
+        var bytes = '';
+        for (var i = 2; i < hex.length; i += 2) {
+            var code = parseInt(hex.substr(i, 2), 16) ^ key;
+            bytes += '%' + (code < 16 ? '0' : '') + code.toString(16);
+        }
+        var text;
+        try {
+            text = decodeURIComponent(bytes);
+        } catch (error) {
+            return null;
+        }
+        // Only ever an ordinary address; anything else is left as it came.
+        return /^[^\s@<>"'()\\,;:]+@[^\s@<>"'()\\,;:]+\.[^\s@<>"'()\\,;:.]+$/.test(text) ? text : null;
+    }
+
+    function revealEmail(scope) {
+        var links = scope.querySelectorAll('a[href*="/cdn-cgi/l/email-protection"]');
+        for (var i = 0; i < links.length; i++) {
+            var link = links[i];
+            var hash = (link.getAttribute('href') || '').split('#')[1];
+            var hidden = link.querySelector('[data-cfemail]');
+            var address = decodeProtected(hash) || (hidden && decodeProtected(hidden.getAttribute('data-cfemail')));
+            if (!address) continue;
+            link.setAttribute('href', 'mailto:' + address);
+            if (hidden) hidden.parentNode.replaceChild(document.createTextNode(address), hidden);
+        }
+        var loose = scope.querySelectorAll('.__cf_email__[data-cfemail]');
+        for (var j = 0; j < loose.length; j++) {
+            var text = decodeProtected(loose[j].getAttribute('data-cfemail'));
+            if (text) loose[j].parentNode.replaceChild(document.createTextNode(text), loose[j]);
+        }
+    }
+
     /* ---- Goodbye footer ---- */
 
     if (footer) {
+        revealEmail(footer);
         var word = footer.querySelector('.goodbye__word');
         var words = (word && word.getAttribute('data-goodbyes') || '').split('|').filter(Boolean);
         var index = 0;
