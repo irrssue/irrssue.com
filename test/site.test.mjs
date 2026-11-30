@@ -18,7 +18,7 @@ const auth = await import('../src/lib/auth.js');
 const { getDb } = await import('../src/lib/db.js');
 const { assetVersions, buildId } = await import('../scripts/asset-versions.mjs');
 const { asset } = await import('../src/lib/assets.js');
-const { SHAPE, SHAPE_NAMES, projectShape, topicSculpture } = await import('../src/lib/sculptures.js');
+const { countWord, topicColumns, topicLook, workSubline } = await import('../src/lib/design.js');
 
 after(() => {
     getDb().close();
@@ -175,37 +175,50 @@ describe('asset versions', () => {
     });
 });
 
-describe('sculptures', () => {
-    test('a topic picks its shape and colour in any letter case; others get the books', () => {
-        assert.deepEqual(topicSculpture('ai'), { shape: 8, hue: 0.72 });
-        assert.deepEqual(topicSculpture('MACOS'), { shape: 9, hue: 0.08 });
-        assert.deepEqual(topicSculpture('homelab'), { shape: 2, hue: 0.42 });
-        assert.deepEqual(topicSculpture('Personal'), { shape: 4, hue: 0.9 });
-        for (const other of ['', undefined, 'cooking']) assert.deepEqual(topicSculpture(other), { shape: 3, hue: 0.62 });
+describe('design', () => {
+    test('a topic picks its drawing and colour in any letter case; others get the books', () => {
+        assert.deepEqual(topicLook('ai'), { art: 'spiral', colour: 'clay' });
+        assert.deepEqual(topicLook('MACOS'), { art: 'window', colour: 'sky' });
+        assert.deepEqual(topicLook('homelab'), { art: 'rack', colour: 'sage' });
+        assert.deepEqual(topicLook(' Personal '), { art: 'sprout', colour: 'heather' });
+        for (const other of ['', undefined, 'cooking', 'constructor']) assert.deepEqual(topicLook(other), { art: 'books', colour: 'oat' });
     });
 
-    test('a project picks its shape by name; any other project gets the folder', () => {
-        const names = ['Snapsher', 'minimal hackernews', 'Homelab', 'Thura Zaw', 'Baremail', 'Thadar.com', 'Solar System', 'Something new'];
-        assert.deepEqual(names.map(projectShape), [8, 11, 2, 4, 7, 12, 10, 13]);
+    test('only topics with posts get a column, counted in any letter case, the drawn four first', () => {
+        const posts = ['Cooking', 'personal', '', 'AI', 'Personal', 'cooking'].map((topic) => ({ topic }));
+        assert.deepEqual(topicColumns(posts).map((c) => [c.id, c.name, c.count, c.art]), [
+            ['ai', 'AI', 1, 'spiral'], ['personal', 'personal', 2, 'sprout'], ['cooking', 'Cooking', 2, 'books'],
+        ]);
+        assert.deepEqual(topicColumns([]), []);
     });
 
-    test('the server and the engine give every shape the same caption and can draw it', () => {
-        const engine = readFileSync(new URL('../public/javascript/sculpt.js', import.meta.url), 'utf8');
-        for (const [shape, name] of Object.entries(SHAPE_NAMES)) assert.ok(engine.includes(`${shape}: '${name}'`), name);
-        for (const shape of Object.values(SHAPE)) {
-            assert.match(engine, new RegExp(`\\n        ${shape}: '(d=|float|vec3)`), `shape ${shape} has code`);
-            assert.ok(existsSync(new URL(`../public/images/sculpt/${shape}.webp`, import.meta.url)), `shape ${shape} has a still picture`);
-        }
+    test('Work counts its projects in words up to twelve, and counts stones only while each has one', () => {
+        assert.equal(workSubline(7), 'Seven stones, seven projects.');
+        assert.equal(workSubline(1), 'One stone, one project.');
+        assert.equal(workSubline(9), 'Nine stones, nine projects.');
+        assert.equal(workSubline(10), 'Ten projects.');
+        assert.equal(workSubline(12), 'Twelve projects.');
+        assert.equal(workSubline(13), '13 projects.');
+        assert.equal(workSubline(0), 'No projects here yet.');
+        assert.equal(countWord(13), '13');
+    });
+
+    test('every drawing the topics name exists, and so does every still picture of the stones', () => {
+        const ink = readFileSync(new URL('../src/components/Ink.astro', import.meta.url), 'utf8');
+        for (const art of ['spiral', 'window', 'rack', 'sprout', 'books', 'ribbon']) assert.match(ink, new RegExp(`\\n    ${art}: \\[`), art);
+        const css = readFileSync(new URL('../public/css/stillness.css', import.meta.url), 'utf8');
+        const stills = [...css.matchAll(/url\('(\/images\/stones\/[^']+)'\)/g)].map((m) => m[1]);
+        assert.equal(new Set(stills).size, 11);
+        for (const path of stills) assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), path);
     });
 });
-
 describe('email link', () => {
     // What Cloudflare puts in place of a mailto link: a key byte, then every
     // byte of the address XORed with it.
     const protect = (address, key = 0x51) => [key, ...Buffer.from(address).map((b) => b ^ key)].map((b) => b.toString(16).padStart(2, '0')).join('');
     const hidden = (hex) => `/cdn-cgi/l/email-protection#${hex}`;
 
-    // Runs javascript/liquid.js against a page that has nothing but one link,
+    // Runs javascript/site.js against a page that has nothing but one link,
     // then swaps in another link the way a soft navigation does.
     function visit(first, afterSwap) {
         const link = (href) => ({ href, getAttribute() { return this.href; }, setAttribute(_, value) { this.href = value; } });
@@ -213,13 +226,12 @@ describe('email link', () => {
         const swaps = [];
         const window = { matchMedia: () => ({ matches: false }) };
         const document = {
-            documentElement: { classList: { add() {}, contains: () => false } },
             getElementById: () => null,
             querySelector: () => null,
             querySelectorAll: (selector) => (selector.includes('email-protection') ? links.filter((a) => a.href.includes('/cdn-cgi/l/email-protection#')) : []),
             addEventListener: (type, handler) => { if (type === 'pjax:swap') swaps.push(handler); },
         };
-        runInNewContext(readFileSync(new URL('../public/javascript/liquid.js', import.meta.url), 'utf8'), { window, document });
+        runInNewContext(readFileSync(new URL('../public/javascript/site.js', import.meta.url), 'utf8'), { window, document });
         const seen = [links[0].href];
         links[0] = link(afterSwap);
         swaps.forEach((handler) => handler());

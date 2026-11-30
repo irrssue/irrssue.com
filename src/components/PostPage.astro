@@ -2,10 +2,12 @@
 // One post. Used by the public post address and by the admin's preview of a
 // draft.
 import Site from '../layouts/Site.astro';
-import Sculpture from './Sculpture.astro';
+import Ink from './Ink.astro';
+import Music from './Music.astro';
+import Social from './Social.astro';
 import { longDate, readingMinutes, topicName } from '../lib/content.js';
+import { topicLook } from '../lib/design.js';
 import { renderMarkdown, safeAssetUrl } from '../lib/markdown.js';
-import { topicSculpture } from '../lib/sculptures.js';
 
 interface Props {
     post: { title: string; date: string; cover: string; body: string; tag?: string };
@@ -15,21 +17,26 @@ interface Props {
 const { post, description } = Astro.props;
 const cover = safeAssetUrl(post.cover);
 const topic = topicName(post.tag);
-const look = topicSculpture(topic);
-const chip = [topic, `${readingMinutes(post.body)} min`].filter(Boolean).join(' · ');
+const look = topicLook(topic);
 const html = renderMarkdown(post.body);
 ---
-<Site title={`${post.title} - Saw Thura Zaw`} description={description} bodyClass="post-page" active="Writing">
-    <main class="lq-page lq-post">
-        <Sculpture shape={look.shape} hue={look.hue} morph record caption class="lq-side" aria-hidden="true" />
-        <article class="lq-article">
+<Site title={`${post.title} - Saw Thura Zaw`} description={description} bodyClass="read-page post-page" active="Writing">
+    <main class="read read--post">
+        <div class:list={['band', `b-${look.colour}`, cover && 'band--cover']} data-unselectable>
+            {cover
+                ? <img src={cover} alt="" decoding="async" draggable="false">
+                : <Ink name={look.art} id="band" delay={.2} />}
+        </div>
+        <article class="post">
             <header>
-                <span class="lq-chip">{chip}</span>
+                <p class="post__meta">{topic && <span>{topic} · </span>}<time datetime={post.date}>{longDate(post.date)}</time> · {readingMinutes(post.body)} min read</p>
                 <h1>{post.title}</h1>
-                <p class="lq-date"><time datetime={post.date}>{longDate(post.date)}</time></p>
             </header>
-            {cover && <img class="lq-cover" src={cover} alt="" decoding="async">}
             <div class="post-content" set:html={html}></div>
         </article>
     </main>
+    <footer class="end">
+        <Music />
+        <Social />
+    </footer>
 </Site>

@@ -1,32 +1,46 @@
 ---
-// Every published post, newest first. The sculpture beside the list takes the
-// shape and colour of the post under the pointer.
+// Every published post, newest first, under a column for each topic that has
+// posts. javascript/site.js filters the list when a column is chosen.
 import Site from '../../layouts/Site.astro';
-import Sculpture from '../../components/Sculpture.astro';
+import Ink from '../../components/Ink.astro';
+import Music from '../../components/Music.astro';
+import Social from '../../components/Social.astro';
 import { publishedPosts } from '../../lib/content.js';
-import { SHAPE, topicSculpture } from '../../lib/sculptures.js';
+import { topicColumns, topicKey } from '../../lib/design.js';
 
 const posts = publishedPosts();
+const columns = topicColumns(posts);
 ---
-<Site title="Writing - Saw Thura Zaw" description="Things I found in life, in blog format." bodyClass="writing-page" active="Writing">
-    <main class="lq-page">
-        <div class="lq-head">
-            <h1 class="lq-title">All <em>writing</em></h1>
-            <Sculpture shape={SHAPE.books} morph record caption class="lq-side" aria-hidden="true" />
-        </div>
-        <ol class="lq-list">
-            {posts.map((post) => {
-                const look = topicSculpture(post.topic);
-                return (
-                    <li>
-                        <a class="lq-row" href={post.url} data-aim={look.shape} data-aim-hue={look.hue}>
-                            <small><span>{post.dateLabel}</span> {post.topic && <span>{post.topic}</span>}</small>
-                            <b>{post.title}</b>
-                            <em aria-hidden="true">↗</em>
-                        </a>
-                    </li>
-                );
-            })}
+<Site title="Writing - Saw Thura Zaw" description="Things I found in life, in blog format." bodyClass="read-page writing-page" active="Writing">
+    <main class="read">
+        <h1 class="headline"><b>Things I found in life,</b> written down so I can find them again.</h1>
+        {columns.length > 0 && (
+            <div class="topics" role="group" aria-label="Show one topic" data-unselectable>
+                {columns.map((column, i) => (
+                    <button type="button" class:list={['topic', column.name.length > 8 && 'topic--long']} data-topic={column.id} aria-pressed="false">
+                        <span class={`mini b-${column.colour}`}><Ink name={column.art} id={`topic-${i}`} delay={Math.min(i * .2, 1.2)} /></span>
+                        <span class="topic__text"><b>{column.name}</b> <small>{column.count} post{column.count > 1 ? 's' : ''}</small></span>
+                    </button>
+                ))}
+            </div>
+        )}
+        <p class="sr-only" data-filter-status aria-live="polite"></p>
+        <ol class="rows">
+            {posts.map((post) => (
+                <li data-topic={topicKey(post.topic)}>
+                    <a class="row" href={post.url}>
+                        <time class="row__meta" datetime={post.date}>{post.dateLabel}</time>
+                        <span class="row__meta row__topic">{post.topic}</span>
+                        <span class="row__title">{post.title}</span>
+                        <span class="row__arrow" aria-hidden="true">→</span>
+                    </a>
+                </li>
+            ))}
         </ol>
+        {!posts.length && <p class="empty">Nothing written yet.</p>}
     </main>
+    <footer class="end">
+        <Music />
+        <Social />
+    </footer>
 </Site>

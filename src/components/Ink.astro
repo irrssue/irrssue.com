@@ -1,0 +1,36 @@
+---
+// One hand-drawn ink drawing: a paper blob and a few strokes, roughened by a
+// small noise filter. javascript/site.js makes the lines tremble on hover.
+
+const BLOB = 'M52 46C88 22 150 30 166 76C182 122 152 172 100 169C52 167 20 136 28 96C32 74 38 55 52 46Z';
+
+const STROKES: Record<string, string[]> = {
+    spiral: ['M100 101C108 96 116 108 106 115C92 125 74 108 84 90C96 68 134 74 138 102C142 138 100 158 72 138C38 112 52 58 94 48C128 40 160 58 166 86'],
+    window: ['M36 52C70 46 132 48 164 52C170 80 168 124 163 148C128 153 70 152 37 148C32 120 31 80 36 52Z', 'M35 76C76 72 128 78 167 74', 'M62 98L80 112L62 126', 'M92 128L122 128', 'M50 63L51 63', 'M66 63L67 63'],
+    rack: ['M52 48L148 46C154 70 153 130 149 154L53 155C47 128 47 74 52 48Z', 'M51 84L151 82', 'M50 119L151 118', 'M68 66L70 66', 'M68 101L70 101', 'M68 137L70 137', 'M106 66L132 65', 'M106 101L132 100', 'M106 137L132 136'],
+    sprout: ['M98 164C104 130 98 108 101 76', 'M101 104C70 108 46 90 44 62C76 54 102 74 101 104Z', 'M101 82C102 52 126 34 158 36C158 68 134 88 101 82Z', 'M70 165C90 160 116 162 136 165'],
+    books: ['M42 130L152 126C160 126 161 131 160 138L160 148C160 154 155 156 149 156L46 158C38 158 37 151 38 144C38 135 39 130 42 130Z', 'M50 144L150 141', 'M55 100L143 103C150 103 151 108 150 114L149 123C148 128 144 128 138 128L55 126C48 126 48 120 48 113C48 105 50 100 55 100Z', 'M60 63L137 49C144 48 146 52 147 58L149 70C150 76 146 78 140 79L64 93C57 94 55 89 54 83C53 73 54 65 60 63Z', 'M66 78L141 64'],
+    ribbon: ['M68 40C90 37 112 38 134 40C132 80 134 122 131 162L101 136L70 163C72 120 66 80 68 40Z', 'M86 66L116 65', 'M86 84L116 83'],
+};
+
+interface Props {
+    name: string;
+    /** Names the filter, so it must differ for every drawing on a page. */
+    id: string;
+    /** Seconds before the first line starts to draw. */
+    delay?: number;
+}
+
+const { name, id, delay = 0 } = Astro.props;
+const strokes = STROKES[name] ?? STROKES.books;
+---
+<svg class="art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <filter id={`ink-${id}`} x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" scale="4"></feDisplacementMap>
+    </filter>
+    <g filter={`url(#ink-${id})`}>
+        <path class="art__paper" d={BLOB}></path>
+        {strokes.map((d, i) => <path class="art__ink" pathLength="1" style={`--d:${(delay + i * .12).toFixed(2)}s`} d={d}></path>)}
+    </g>
+</svg>

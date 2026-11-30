@@ -3,9 +3,9 @@
 Personal portfolio and writing site. An Astro app rendered on request on the owner's home server (Node 22, PM2, Cloudflare tunnel), with one SQLite database for posts, projects, bookmarks, gems and the admin login. Design philosophy: minimal, fast, stable, and easy to extend.
 
 ## Structure
-- `src/pages/`: public pages (`index.astro`, `writing/`, `bookmarks/`, `404.astro`) and the admin under `src/pages/admin/`
-- `src/layouts/Site.astro`: the frame every public page shares (head, `#pjax-root`, menu, hidden YouTube player); `Admin.astro` for the admin
-- `src/components/`: menu, hero, post layout, the year-grouped list, the post editor form
+- `src/pages/`: public pages (`index.astro`, `work/`, `writing/`, `bookmarks/`, `404.astro`) and the admin under `src/pages/admin/`
+- `src/layouts/Site.astro`: the frame every public page shares (head, `#pjax-root`, header, hidden YouTube player); `Admin.astro` for the admin
+- `src/components/`: header, post layout, ink drawing, social links, music control, the post editor form
 - `src/lib/`: `db.js` (SQLite, migrations), `content.js` (what public pages read), `admin.js` (what the admin writes, with checks), `markdown.js` (post rendering and URL safety), `auth.js` (password, sessions, setup links, sign-in limits)
 - `src/middleware.js`: old-address redirects, the admin gate, security headers
 - `public/`: served as-is — `css/`, `javascript/`, `fonts/`, `images/`, `previews/`, the stand-alone pages `echoes/`, `solarsystem/`, `resume/`, and `admin-assets/`
@@ -19,20 +19,20 @@ Personal portfolio and writing site. An Astro app rendered on request on the own
 - Pages are rendered on request, so admin changes are live immediately
 
 ## Design Direction
-- The current design lives in `public/css/styles.css`: minimal and calm, light theme by default with a dark theme, the intro curtain, and the "Small World" globe with project satellites (`public/javascript/small-world.js`). Phase 2 adds the route list and peek card (`notes.js`), the flight-path Writing archive, the corner globe on posts, the goodbye footer and the 404 globe (`globe.js` draws every globe, `ends.js` runs the footer and 404)
-- Everything in `public/css/styles.css` sits inside one `@supports (--gate: 0)` block — never add rules outside it
+- The current design lives in `public/css/stillness.css`: paper, EB Garamond and Instrument Sans, light by default with a dark theme. Home, Work and the 404 page are quiet 3D stones (`public/javascript/stone.js`, one WebGL shader, still pictures in `public/images/stones/` without WebGL or scripts). Writing, posts and Bookmarks are colour blocks and hand-drawn ink (`src/components/Ink.astro`). `site.js` runs the page behaviour, `now-playing.js` the music
+- Everything in `public/css/stillness.css` except the fonts sits inside one `@supports (--gate: 0)` block — never add rules outside it
 - Browsers without CSS custom properties skip that file and get `public/css/legacy.css` instead (every rule scoped under `html.legacy`) — keep it working when changing markup
 
 ## CSS Rules
-- Use CSS custom properties (variables) for all design tokens — they're defined in `:root {}` at the top of `public/css/styles.css`
+- Use CSS custom properties (variables) for all design tokens — they're defined in `:root {}` at the top of `public/css/stillness.css`
 - Themes are two sets of token values, switched by `data-theme` on `<html>` (stamped by `public/javascript/theme.js`) — never write a second stylesheet for a theme
-- Reuse existing tokens (`--bg`, `--text`, `--text-muted`, `--surface`, `--border`, …) before adding new ones
+- Reuse existing tokens (`--paper`, `--ink`, `--muted`, `--line`, `--soft`, `--clay`, …) before adding new ones
 - Reference variables everywhere; never hardcode colors, fonts, or spacing values inline
 - Keep CSS minimal and hand-written; no utility class patterns
 - Mobile-responsive: test at 375px and 768px breakpoints
 
 ## Code Rules
-- In `.astro` files, write `<script is:inline>` and `<style is:inline>`: the site's scripts and styles are served from `public/` unchanged, and the homepage's inline intro script is allowed by a hash in its Content-Security-Policy
+- In `.astro` files, write `<script is:inline>` and `<style is:inline>`: the site's scripts and styles are served from `public/` unchanged
 - Link the site's own stylesheets and scripts through `asset()` in `src/lib/assets.js` (the layouts already do): it adds a content fingerprint (`?v=`) so a deploy never meets an old cached copy
 - Every link or image address that comes from the database goes through the checks in `src/lib/markdown.js`
 - Every admin form is checked in `src/lib/admin.js` before it is saved; database access uses prepared statements only

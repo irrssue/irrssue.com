@@ -37,14 +37,14 @@
     var ROUTE_RE = /^\/(?:work(?:\/.*)?|writing(?:\/.*)?|bookmarks)?\/?$/;
 
     // These set up state that must exist once per real page load -- the
-    // YouTube player, the sculptures' canvas and its one drawing loop, the
-    // page behaviour that cleans up after itself, and this file's own
-    // listeners. They are listed in every page's data-enhance so a real load
-    // fetches them, and never run again on a soft navigation; `pjax:swap`,
+    // YouTube player, the stones' canvas and its one drawing loop, the page
+    // behaviour that cleans up after itself, and this file's own listeners.
+    // They are listed in every page's data-enhance so a real load fetches
+    // them, and never run again on a soft navigation; `pjax:swap`,
     // dispatched on document after every swap, is their cue.
-    var PERSISTENT_SCRIPTS = ['/javascript/now-playing.js', '/javascript/sculpt.js', '/javascript/liquid.js', '/javascript/pjax.js'];
+    var PERSISTENT_SCRIPTS = ['/javascript/now-playing.js', '/javascript/stone.js', '/javascript/site.js', '/javascript/pjax.js'];
 
-    var ALWAYS_ON_STYLES = ['/css/liquid.css', '/css/legacy.css'];
+    var ALWAYS_ON_STYLES = ['/css/stillness.css', '/css/legacy.css'];
 
     var requestToken = 0;
 
@@ -309,11 +309,10 @@
         imported.focus({ preventScroll: true });
 
         if (window.updateNavCurrent) window.updateNavCurrent();
-        // The now-playing widget's title/artist/buttons live inside
-        // #pjax-root (only the player itself lives outside it), so every
-        // swap just replaced them with fresh, un-synced markup -- repaint
-        // and rebind them from now-playing.js's in-memory playback state.
-        // A no-op on pages without the widget (writing, bookmarks).
+        // The music control lives inside #pjax-root (only the player itself
+        // lives outside it), so every swap just replaced it with fresh,
+        // un-synced markup -- repaint and rebind it from now-playing.js's
+        // in-memory playback state.
         if (window.npSyncControls) window.npSyncControls();
         // Lets scripts bound to the page just replaced notice they are
         // detached and unhook from window/document (see the header note).

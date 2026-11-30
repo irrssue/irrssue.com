@@ -1,28 +1,31 @@
 ---
-// Saved articles and pages, newest first.
+// Saved articles and pages, newest first. Each card is its link.
 import Site from '../../layouts/Site.astro';
-import Sculpture from '../../components/Sculpture.astro';
+import Ink from '../../components/Ink.astro';
+import Music from '../../components/Music.astro';
+import Social from '../../components/Social.astro';
 import { bookmarks, longDate } from '../../lib/content.js';
-import { SHAPE } from '../../lib/sculptures.js';
+import { MARK_COLOURS } from '../../lib/design.js';
 
 const entries = bookmarks();
 ---
-<Site title="Bookmarks - Saw Thura Zaw" description="Articles and pages worth keeping." bodyClass="bookmarks-page" active="Bookmarks">
-    <main class="lq-page">
-        <div class="lq-head">
-            <h1 class="lq-title">Saved <em>things</em></h1>
-            <Sculpture shape={SHAPE.ribbon} morph record caption class="lq-side" aria-hidden="true" />
-        </div>
-        <ul class="lq-list">
-            {entries.map((entry) => (
+<Site title="Bookmarks - Saw Thura Zaw" description="Articles and pages worth keeping." bodyClass="read-page bookmarks-page" active="Bookmarks">
+    <main class="read">
+        <h1 class="headline"><b>Worth keeping.</b> Pages other people wrote that I return to.</h1>
+        <ul class="marks">
+            {entries.map((entry, i) => (
                 <li>
-                    <a class="lq-row" href={entry.url} target="_blank" rel="noopener noreferrer">
-                        <small><span>{longDate(entry.date)}</span> <span>{entry.host}</span></small>
-                        <b>{entry.title || '(untitled)'}</b>
-                        <em aria-hidden="true">↗</em>
+                    <a class="mark" href={entry.url} target="_blank" rel="noopener noreferrer">
+                        <span class={`mini b-${MARK_COLOURS[i % MARK_COLOURS.length]}`} data-unselectable><Ink name="ribbon" id={`mark-${i}`} delay={Math.min(i * .15, 1.2)} /></span>
+                        <span class="mark__text"><b>{entry.title || '(untitled)'}</b> <small>{entry.host} · {longDate(entry.date)}</small></span>
                     </a>
                 </li>
             ))}
         </ul>
+        {!entries.length && <p class="empty">Nothing kept yet.</p>}
     </main>
+    <footer class="end">
+        <Music />
+        <Social />
+    </footer>
 </Site>

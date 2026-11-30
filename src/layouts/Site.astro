@@ -1,8 +1,7 @@
 ---
 // The frame every public page shares: the head, the soft-navigation root
-// (#pjax-root, which javascript/pjax.js swaps between pages), the music bar
-// and the hidden YouTube player. The last two, and the sculptures' canvas that
-// javascript/sculpt.js adds, stay put from page to page.
+// (#pjax-root, which javascript/pjax.js swaps between pages) and the hidden
+// YouTube player, which stays put from page to page.
 import SiteNav from '../components/SiteNav.astro';
 import { BUILD_ID, asset } from '../lib/assets.js';
 
@@ -10,15 +9,15 @@ interface Props {
     title: string;
     description?: string;
     bodyClass?: string;
-    /** The top-bar link of this page, if it has one. */
-    active?: 'Home' | 'Work' | 'Writing' | 'Bookmarks';
+    /** The header link of this page, if it has one. */
+    active?: 'Work' | 'Writing' | 'Bookmarks';
 }
 
 const { title, description, bodyClass, active } = Astro.props;
 /** Loaded by javascript/capability.js in capable browsers, in this order. */
-const enhance = ['/javascript/now-playing.js', '/javascript/sculpt.js', '/javascript/liquid.js', '/javascript/pjax.js'];
-const styles = ['/css/liquid.css', '/css/legacy.css'];
-const fonts = ['/fonts/space-grotesk-latin.woff2', '/fonts/instrument-serif-italic-latin.woff2'];
+const enhance = ['/javascript/now-playing.js', '/javascript/stone.js', '/javascript/site.js', '/javascript/pjax.js'];
+const styles = ['/css/stillness.css', '/css/legacy.css'];
+const fonts = ['/fonts/eb-garamond-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
 
 const csp = [
     "default-src 'self'",
@@ -49,29 +48,16 @@ const csp = [
          can. Browsers that cannot are drawn by css/legacy.css instead. -->
     <script is:inline id="capability" src={asset('/javascript/capability.js')} data-enhance={enhance.map((src) => asset(src)).join(',')} data-build={BUILD_ID}></script>
     {styles.map((href) => <link rel="stylesheet" href={asset(href)}>)}
-    <!-- The same addresses as the @font-face rules in css/liquid.css. -->
+    <!-- The same addresses as the @font-face rules in css/stillness.css. -->
     {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin>)}
     <!-- Applies the saved theme before the first paint -->
     <script is:inline src={asset('/javascript/theme.js')}></script>
-    <!-- Without scripts the sculptures are still pictures, and the two that
-         only play music or say hello are left out. -->
-    <noscript><style is:inline>@supports (--gate: 0) { .lq-art { display: block; background-image: var(--art); } .lq-obj--record, .lq-obj--world { display: none !important; } }</style></noscript>
 </head>
-<body class:list={['liquid-site', bodyClass]}>
-    <slot name="before" />
+<body class:list={['stillness', bodyClass]}>
     <div id="pjax-root" tabindex="-1">
         <SiteNav active={active} />
         <slot />
     </div><!-- #pjax-root -->
-
-    <div class="lq-dock" id="lqDock" data-unselectable>
-        <button type="button" class="lq-dock__play" id="npPlayBtn" aria-label="Play" aria-pressed="false">
-            <svg class="lq-dock__go" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 1v8L9 5z"/></svg>
-            <svg class="lq-dock__hold" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.8 1.2h2.4v7.6H1.8zm4 0h2.4v7.6H5.8z"/></svg>
-        </button>
-        <div class="lq-dock__song"><b id="npTitle">—</b><small id="npArtist"></small></div>
-        <span class="lq-wave" aria-hidden="true">{Array.from({ length: 14 }).map(() => <i></i>)}</span>
-    </div>
 
     <!-- Invisible YouTube embed for now-playing.js. It lives outside
          #pjax-root so a soft navigation never rebuilds it. -->

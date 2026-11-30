@@ -1,39 +1,55 @@
 ---
-// Every project from the database on a ring that can be dragged, with the
-// sculpture of the project in front. Without scripts the cards are a grid.
+// Every project from the database, one stone each. javascript/site.js shows
+// the chosen one; without scripts they are all listed, one under another.
 import Site from '../../layouts/Site.astro';
-import Sculpture from '../../components/Sculpture.astro';
+import Music from '../../components/Music.astro';
 import { projects } from '../../lib/content.js';
-import { projectShape } from '../../lib/sculptures.js';
+import { STONES, workSubline } from '../../lib/design.js';
 
 const all = projects().map((p) => ({
     ...p,
-    shape: projectShape(p.name),
     src: p.image && !/^(https?:)?\//.test(p.image) ? `/${p.image}` : p.image,
 }));
-const first = all[0];
+const count = all.length;
+const shown = all.slice(0, STONES);
 const away = (p: { external: boolean }) => (p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
-<Site title="Selected work - Saw Thura Zaw" description="Projects by Thura Zaw." bodyClass="work-page" active="Work">
-    <main class="lq-work">
-        <header class="lq-work__head">
-            <h1 class="lq-title">Selected <em>work</em></h1>
-            <p>Drag to browse. The sculpture follows the project in front.</p>
-        </header>
-        <div class="lq-ring">
-            <div class="lq-spin">
-                {all.map((p) => (
-                    <a class="lq-card" href={p.url} {...away(p)} data-title={p.name} data-aim={p.shape} draggable="false">
-                        {p.src
-                            ? <img src={p.src} alt="" width="1000" height="625" decoding="async" draggable="false">
-                            : <i class="lq-card__text" aria-hidden="true">{p.name}</i>}
-                        <b>{p.name}</b><span>{p.description}</span>
-                    </a>
-                ))}
-            </div>
+<Site title="Work - Saw Thura Zaw" description="Projects by Thura Zaw." bodyClass="work-page" active="Work">
+    <main class="work">
+        <div class="work__head">
+            <h1>Things I made.</h1>
+            <p>{workSubline(count)}</p>
+            {count > STONES && (
+                <div class="steps" data-unselectable>
+                    <button type="button" class="step" data-step="-1" aria-label="Previous project">←</button>
+                    <button type="button" class="step" data-step="1" aria-label="Next project">→</button>
+                </div>
+            )}
         </div>
-        {first && (
-            <Sculpture as="a" shape={first.shape} morph caption class="lq-big" href={first.url} {...away(first)} aria-label={`Open ${first.name}`} />
+        <ol class="projects">
+            {all.map((p, i) => (
+                <li class:list={['project', i === 0 && 'is-current']}>
+                    <a class="project__shot" href={p.url} {...away(p)} tabindex="-1" aria-hidden="true" draggable="false" data-unselectable>
+                        {p.src
+                            ? <img src={p.src} alt="" width="560" height="330" loading={i ? 'lazy' : 'eager'} decoding="async" draggable="false">
+                            : <span class="project__card">{p.name}</span>}
+                    </a>
+                    <div class="project__info">
+                        <p class="project__num">Project {i + 1} of {count}</p>
+                        <h2>{p.name}</h2>
+                        {p.description && <p class="project__desc">{p.description}</p>}
+                        <a class="project__visit" href={p.url} {...away(p)} aria-label={`Visit the project: ${p.name}`}>Visit the project →</a>
+                    </div>
+                </li>
+            ))}
+        </ol>
+        {count > 0 && (
+            <div class="stage stage--work" data-stones="work" data-selected="0" data-names={JSON.stringify(all.map((p) => p.name))} data-unselectable>
+                <div class="stage__box" role="group" aria-label="Choose a project">
+                    {shown.map((p, i) => <button type="button" class={`pebble pebble--${i % 5}`} data-stone={i} aria-label={p.name} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}
+                </div>
+            </div>
         )}
+        <Music />
     </main>
 </Site>

@@ -1,12 +1,16 @@
-space-grotesk-latin.woff2
-Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+eb-garamond-latin.woff2, eb-garamond-latin-ext.woff2,
+eb-garamond-italic-latin.woff2, eb-garamond-italic-latin-ext.woff2
+Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
 
-instrument-serif-italic-latin.woff2
-Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+instrument-sans-latin.woff2, instrument-sans-latin-ext.woff2
+Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+
+jetbrains-mono-code.woff2
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------

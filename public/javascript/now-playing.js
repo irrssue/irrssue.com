@@ -117,6 +117,14 @@
         var artistEl = document.getElementById('npArtist');
         if (titleEl)  titleEl.textContent  = song.title;
         if (artistEl) artistEl.textContent = song.artist;
+        label();
+    }
+
+    // The control is one button, so its name says what it does and to what.
+    function label() {
+        var btn = document.getElementById('npPlayBtn');
+        var song = myPlaylist[myIndex];
+        if (btn && song) btn.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' music: ' + song.title + ', ' + song.artist);
     }
 
     function setPlaying(state) {
@@ -124,8 +132,11 @@
         var btn = document.getElementById('npPlayBtn');
         if (btn) {
             btn.classList.toggle('is-playing', state);
-            btn.setAttribute('aria-label', state ? 'Pause' : 'Play');
             btn.setAttribute('aria-pressed', String(state));
+            // On a page that leaves the control out, it appears once music is
+            // on, and stays so it can be turned on again.
+            if (state) btn.removeAttribute('data-optional');
+            label();
         }
     }
 
@@ -168,13 +179,6 @@
             }
             myIndex = 0;
         }
-        loadCurrent();
-    }
-
-    function playPrev() {
-        if (!myPlaylist.length) return;
-        myIndex--;
-        if (myIndex < 0) myIndex = myPlaylist.length - 1;
         loadCurrent();
     }
 
@@ -339,23 +343,16 @@
         });
     };
 
-    // The now-playing widget's markup (#npTitle/#npArtist/#npPlayBtn/etc.)
-    // only exists on the homepage, and lives *inside* #pjax-root -- unlike
-    // the player itself, which pjax.js deliberately keeps outside it. So a
-    // soft navigation away from and back to home throws away the very DOM
-    // nodes start() bound to and queried on the one real page load, and
-    // replaces them with fresh, inert ones straight from the static HTML
-    // (hence the "-"/blank placeholder and dead buttons). This re-binds
-    // control listeners to whatever nodes currently exist and repaints them
-    // from the in-memory playback state -- safe to call repeatedly, since
-    // nodes from a previous swap are already detached and garbage-collected
-    // along with their listeners. pjax.js calls this after every swap.
+    // The music control (#npPlayBtn with #npTitle and #npArtist) is part of
+    // each page, inside #pjax-root -- unlike the player itself, which pjax.js
+    // deliberately keeps outside it. So every soft navigation brings fresh,
+    // inert markup. This binds the control that is on screen and paints it
+    // from the in-memory playback state; pjax.js calls it after every swap.
     function syncControls() {
         updateDisplay();
         setPlaying(playing);
 
-        // The music bar now lives outside #pjax-root and survives a swap, so
-        // it must be bound only once: a second listener would undo the first.
+        // Bound once per node: a second listener would undo the first.
         var btn = document.getElementById('npPlayBtn');
         if (btn && !btn.getAttribute('data-bound')) {
             btn.setAttribute('data-bound', 'true');
@@ -377,25 +374,6 @@
                 }
             });
         }
-
-        var nextBtn = document.getElementById('npNextBtn');
-        if (nextBtn) {
-            nextBtn.addEventListener('click', function () {
-                // Inert until a track is really playing -- including the
-                // moment after Play is tapped while the player is still
-                // being built, when its methods don't exist yet.
-                if (!playerReady || !playing) return;
-                playNext();
-            });
-        }
-
-        var backBtn = document.getElementById('npBackBtn');
-        if (backBtn) {
-            backBtn.addEventListener('click', function () {
-                if (!playerReady || !playing) return;
-                playPrev();
-            });
-        }
     }
     window.npSyncControls = syncControls;
 
@@ -409,7 +387,8 @@
 
     function warmOnInteraction() {
         function warm() {
-            if (!document.getElementById('npPlayBtn')) return;
+            var control = document.getElementById('npPlayBtn');
+            if (!control || control.hasAttribute('data-optional')) return;
             WARM_EVENTS.forEach(function (type) {
                 window.removeEventListener(type, warm, true);
             });

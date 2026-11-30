@@ -34,7 +34,7 @@ test/             Unit tests (npm test)
 
 ## Design
 
-Minimal and calm — the current design lives in `public/css/styles.css`, with `public/css/legacy.css` as a plain fallback for older browsers.
+Minimal and calm — the current design lives in `public/css/stillness.css`, with `public/css/legacy.css` as a plain fallback for older browsers.
 All design tokens (colors, fonts, spacing) live as CSS custom properties in `:root`, and the site supports light and dark themes.
 
 ## Local development

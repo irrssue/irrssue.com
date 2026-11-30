@@ -1,0 +1,19 @@
+---
+// The music control: one button with the track playing. javascript/
+// now-playing.js drives it and keeps the music going between pages; without
+// scripts the stylesheet leaves it out.
+interface Props {
+    /** Shown only once music is playing (the missing page). */
+    optional?: boolean;
+}
+
+const { optional = false } = Astro.props;
+---
+<button type="button" class="music" id="npPlayBtn" aria-pressed="false" aria-label="Play music" data-optional={optional ? '' : undefined} data-unselectable>
+    <span class="music__dot" aria-hidden="true">
+        <svg class="music__go" viewBox="0 0 10 10" focusable="false"><path d="M2.2 1v8L9 5z"></path></svg>
+        <svg class="music__hold" viewBox="0 0 10 10" focusable="false"><path d="M1.8 1.2h2.4v7.6H1.8zm4 0h2.4v7.6H5.8z"></path></svg>
+    </span>
+    <span class="music__track"><b id="npTitle"></b> <span id="npArtist"></span></span>
+    <span class="music__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
