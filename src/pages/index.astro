@@ -24,6 +24,9 @@ const social = [
             <p class="lq-doing" data-unselectable>I make videos on <a href={videos} target="_blank" rel="noopener noreferrer" draggable="false">YouTube</a> and I'm building <a href="https://snapsher.com" target="_blank" rel="noopener noreferrer" draggable="false">snapsher.com</a>.</p>
             <div class="lq-social" data-unselectable>
                 {social.map(([label, href, path]) => <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={path}></svg></a>)}
+                <!-- Cloudflare hides this address in the page it serves; javascript/liquid.js
+                     reads it back when the homepage arrives without a full load. -->
+                <a href="mailto:liam@irrssue.com" aria-label="Email" title="Email" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></a>
             </div>
         </div>
         <nav class="lq-objects" aria-label="Explore">

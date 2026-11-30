@@ -1,7 +1,8 @@
-/* Behaviour of the public pages: the opener, the phone homepage layout, the
-   greeting, the work ring, what the reading-page sculpture follows, and the
-   music bar's wave. Loaded once; after a soft navigation it sets up the page
-   that came in and drops everything tied to the one that left. */
+/* Behaviour of the public pages: the opener, the email link, the phone
+   homepage layout, the greeting, the work ring, what the reading-page
+   sculpture follows, and the music bar's wave. Loaded once; after a soft
+   navigation it sets up the page that came in and drops everything tied to
+   the one that left. */
 (function () {
     'use strict';
     if (window.LIQUID) return;
@@ -329,9 +330,45 @@
         sync();
     }
 
+    /* ---- The email link ----
+
+       Cloudflare hides email addresses from scrapers: a page arrives with the
+       address encoded and Cloudflare's own script decodes it, but only on a
+       full page load. A homepage swapped in by javascript/pjax.js would keep
+       the encoded link, so it is decoded here the same way. The address never
+       appears in this file or in the page as sent. */
+
+    /* Cloudflare's encoding: hex pairs, the first is a key XORed with each of
+       the others, which together are the address's UTF-8 bytes. */
+    function decodeProtected(hex) {
+        if (typeof hex !== 'string' || !/^(?:[0-9a-f]{2}){3,}$/i.test(hex)) return null;
+        var key = parseInt(hex.slice(0, 2), 16);
+        var bytes = '';
+        for (var i = 2; i < hex.length; i += 2) {
+            var code = parseInt(hex.slice(i, i + 2), 16) ^ key;
+            bytes += '%' + (code < 16 ? '0' : '') + code.toString(16);
+        }
+        var text;
+        try {
+            text = decodeURIComponent(bytes);
+        } catch (error) {
+            return null;
+        }
+        /* Only ever an ordinary address; anything else is left as it came. */
+        return /^[^\s@<>"'()\\,;:?&#%]+@[^\s@<>"'()\\,;:?&#%]+\.[^\s@<>"'()\\,;:.?&#%]+$/.test(text) ? text : null;
+    }
+
+    function revealEmail() {
+        all('a[href*="/cdn-cgi/l/email-protection#"]').forEach(function (link) {
+            var address = decodeProtected(link.getAttribute('href').split('#')[1]);
+            if (address) link.setAttribute('href', 'mailto:' + address);
+        });
+    }
+
     function setup() {
         cleanups.forEach(function (undo) { undo(); });
         cleanups = [];
+        revealEmail();
         setupHome();
         setupList();
         setupWork();

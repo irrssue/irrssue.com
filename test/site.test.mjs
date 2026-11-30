@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const dir = mkdtempSync(join(tmpdir(), 'irrssue-test-'));
 process.env.SITE_DB = join(dir, 'site.db');
@@ -195,6 +196,45 @@ describe('sculptures', () => {
             assert.match(engine, new RegExp(`\\n        ${shape}: '(d=|float|vec3)`), `shape ${shape} has code`);
             assert.ok(existsSync(new URL(`../public/images/sculpt/${shape}.webp`, import.meta.url)), `shape ${shape} has a still picture`);
         }
+    });
+});
+
+describe('email link', () => {
+    // What Cloudflare puts in place of a mailto link: a key byte, then every
+    // byte of the address XORed with it.
+    const protect = (address, key = 0x51) => [key, ...Buffer.from(address).map((b) => b ^ key)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const hidden = (hex) => `/cdn-cgi/l/email-protection#${hex}`;
+
+    // Runs javascript/liquid.js against a page that has nothing but one link,
+    // then swaps in another link the way a soft navigation does.
+    function visit(first, afterSwap) {
+        const link = (href) => ({ href, getAttribute() { return this.href; }, setAttribute(_, value) { this.href = value; } });
+        const links = [link(first)];
+        const swaps = [];
+        const window = { matchMedia: () => ({ matches: false }) };
+        const document = {
+            documentElement: { classList: { add() {}, contains: () => false } },
+            getElementById: () => null,
+            querySelector: () => null,
+            querySelectorAll: (selector) => (selector.includes('email-protection') ? links.filter((a) => a.href.includes('/cdn-cgi/l/email-protection#')) : []),
+            addEventListener: (type, handler) => { if (type === 'pjax:swap') swaps.push(handler); },
+        };
+        runInNewContext(readFileSync(new URL('../public/javascript/liquid.js', import.meta.url), 'utf8'), { window, document });
+        const seen = [links[0].href];
+        links[0] = link(afterSwap);
+        swaps.forEach((handler) => handler());
+        return [...seen, links[0].href];
+    }
+
+    test('a protected address works on a full load and again after a soft navigation', () => {
+        const address = 'someone@example.com';
+        assert.deepEqual(visit(hidden(protect(address)), hidden(protect(address, 0x07))), [`mailto:${address}`, `mailto:${address}`]);
+    });
+
+    test('anything that is not a plain address is left as it came', () => {
+        const bad = [hidden('zz'), hidden(protect('not an address')), hidden(protect('a@b.com?body=x'))];
+        assert.deepEqual(visit(bad[0], bad[1]), [bad[0], bad[1]]);
+        assert.equal(visit(bad[2], bad[2])[1], bad[2]);
     });
 });
 
