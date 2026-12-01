@@ -24,7 +24,7 @@
         };
     });
     var count = list.length;
-    var ROLL = window.ROLL = { count: count, selected: 0, position: 0, running: false, rows: 0, frames: 0 };
+    var ROLL = window.ROLL = { count: count, selected: 0, position: 0, running: false, rows: 0, frames: 0, wheeled: 0 };
     if (!stage || !count) return;
 
     var roll = stage.querySelector('.roll');
@@ -412,29 +412,105 @@
         event.stopPropagation();
     }, true);
 
-    /* ---- Wheel and trackpad ---- */
+    /* ---- Wheel and trackpad ----
 
-    var turned = 0;
-    var turnedAt = 0;
+       One scroll moves one project, however much the device reports, so mouse
+       and system speed settings make no difference. A scroll is a run of wheel
+       events. It is over after a short quiet, when it turns back, or when a
+       coasting trackpad is clearly pushed again. */
+
+    var QUIET = 180;      /* ms without an event that ends a scroll */
+    var QUIET_MOST = 400; /* the longest quiet asked of a run that is slowing */
+    var TWITCH = 3;       /* px: anything less moves nothing */
+    var BACK = 10;        /* px that turn a fast run of events around */
+    var AGAIN = 300;      /* ms before a run can be pushed again */
+
+    var run = { at: -Infinity, gap: 0, size: 0, axis: 'y', way: 0, sum: 0, back: 0 };
+
+    /* Begins a scroll going this way. */
+    function begin(way, speed, time) {
+        run.way = way;
+        run.since = time;
+        run.sum = run.back = run.rises = 0;
+        run.top = speed;
+        run.recent = [speed];
+        return way;
+    }
+
+    /* Takes in a wheel event: 1 or -1 if a scroll begins with it, else 0. */
+    function listen(event) {
+        var scale = event.deltaMode === 1 ? 20 : event.deltaMode === 2 ? 200 : 1;
+        var x = event.deltaX * scale;
+        var y = event.deltaY * scale;
+        if (!x && !y) return 0;
+        /* The event's own time, so a busy page does not stretch the gaps. */
+        var time = event.timeStamp;
+        var gap = time - run.at;
+        run.at = time;
+        /* A free-spinning wheel slows by leaving longer and longer gaps, with
+           movements that do not grow. */
+        var grown = Math.max(Math.abs(x), Math.abs(y));
+        if (gap > QUIET && (gap > Math.min(QUIET_MOST, run.gap * 1.6) || grown > run.size * 1.5 + 2)) {
+            run.way = run.sum = run.gap = 0;
+        } else {
+            run.gap = gap;
+        }
+        run.size = grown;
+        /* A scroll keeps to the direction it began along, so a wobble across
+           it is not a turn back. */
+        if (!run.way) run.axis = Math.abs(x) > Math.abs(y) ? 'x' : 'y';
+        var delta = run.axis === 'x' ? x : y;
+        if (!delta) return 0;
+        var size = Math.abs(delta);
+        var way = delta > 0 ? 1 : -1;
+        /* Per ms, so that two events handed over as one do not look faster. */
+        var speed = size / within(gap, 10, 50);
+        if (!run.way) {
+            run.sum += delta;
+            return Math.abs(run.sum) >= TWITCH ? begin(run.sum > 0 ? 1 : -1, speed, time) : 0;
+        }
+        if (way !== run.way) {
+            run.back += size;
+            run.rises = 0;
+            /* A wheel notch comes on its own; a finger lifting off a trackpad
+               can slip a few px backwards in the thick of a run. */
+            return run.back >= BACK || (gap >= 50 && run.back >= TWITCH) ? begin(way, speed, time) : 0;
+        }
+        run.back = 0;
+        /* Pushed again while coasting: the movement had died well down, stayed
+           there, and now climbs steeply, event after event. */
+        var last = run.recent[run.recent.length - 1];
+        if (event.deltaMode || gap > 50 || speed <= last) {
+            run.rises = 0;
+        } else if (!run.rises++) {
+            var top = run.top;
+            run.from = last;
+            run.died = last <= top * 0.35 && run.recent.length === 3 && run.recent.every(function (s) { return s <= top / 2; });
+        }
+        run.top = Math.max(run.top, speed);
+        run.recent = run.recent.concat(speed).slice(-3);
+        /* Both of the last two must stand well clear: 0.75 px/ms is about
+           12 px more in each frame of a 60 Hz screen. */
+        if (run.rises >= 3 && run.died && time - run.since >= AGAIN && last >= run.from * 1.8 && speed >= run.from * 3 && speed - run.from >= 0.75) return begin(way, speed, time);
+        return 0;
+    }
+
     on(document, 'wheel', function (event) {
         /* With Ctrl the wheel (or a trackpad pinch) zooms the page. */
-        if (finder || event.ctrlKey || event.metaKey) return;
+        if (event.ctrlKey || event.metaKey) return;
         var sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
         var overRoll = roll.contains(event.target);
-        if (scrolls() && !overRoll) return;
         /* A sideways swipe elsewhere is the browser's way back. */
-        if (sideways && !overRoll && !shot.contains(event.target)) return;
+        if (!finder && sideways && !overRoll && !shot.contains(event.target)) return;
+        /* The rest is heard even where it is left alone, so that coasting begun
+           in Find's list or on the page does not turn the roll afterwards.
+           Nothing is saved up. */
+        var by = listen(event);
+        if (finder || (scrolls() && !overRoll)) return;
         event.preventDefault();
-        var delta = (sideways ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 20 : event.deltaMode === 2 ? 200 : 1);
-        var now = performance.now();
-        if (now - turnedAt > 200) turned = 0;
-        turnedAt = now;
-        turned += delta;
-        var by = turned > 0 ? Math.floor(turned / 50) : Math.ceil(turned / 50);
-        if (by) {
-            turned -= by * 50;
-            step(by);
-        }
+        if (!by) return;
+        ROLL.wheeled++;
+        step(by);
     }, { passive: false });
 
     /* ---- Keys ---- */
