@@ -33,6 +33,9 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  /* No double-tap zoom; pinch zoom and scrolling stay. */
+  * { touch-action: manipulation; }
+
   html, body { height: 100%; background: var(--bg); overscroll-behavior: none; }
 
   .stage {

@@ -33,6 +33,10 @@
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  /* No double-tap zoom; pinch zoom and scrolling stay. The sky keeps its own
+     rule (touch-action: none) and its double-tap view reset. */
+  * { touch-action: manipulation; }
+
   .stage {
     position: fixed;
     inset: 0;

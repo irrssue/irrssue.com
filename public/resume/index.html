@@ -16,6 +16,8 @@
     --accent:oklch(0.74 0.125 58);
   }
   *{box-sizing:border-box;}
+  /* No double-tap zoom; pinch zoom and scrolling stay. */
+  *{touch-action:manipulation;}
   html,body{margin:0;padding:0;height:100%;}
   body{
     background:var(--bg);

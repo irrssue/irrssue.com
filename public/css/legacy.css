@@ -32,6 +32,12 @@ html.legacy *:after {
     box-sizing: border-box;
 }
 
+/* No double-tap zoom; pinch zoom and scrolling stay. */
+html.legacy,
+html.legacy * {
+    touch-action: manipulation;
+}
+
 html.legacy {
     font-size: 100%;
     background-color: #000000;

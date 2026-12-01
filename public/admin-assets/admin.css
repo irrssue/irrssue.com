@@ -44,6 +44,8 @@
 }
 
 * { box-sizing: border-box; }
+/* No double-tap zoom; pinch zoom and scrolling stay. */
+* { touch-action: manipulation; }
 html { -webkit-text-size-adjust: 100%; }
 body {
     margin: 0;
