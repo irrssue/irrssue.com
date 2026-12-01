@@ -1,6 +1,7 @@
 /* Behaviour of the public pages: the email link, the Hello and Music stones,
-   choosing a project, filtering posts by topic and the trembling drawings.
-   Loaded once; after a soft navigation it sets up the page that came in. */
+   filtering posts by topic and the trembling drawings. (The Work page has its
+   own file, work.js.) Loaded once; after a soft navigation it sets up the
+   page that came in. */
 (function () {
     'use strict';
     if (window.SITE_PAGES) return;
@@ -8,7 +9,6 @@
 
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     var GREETINGS = ['Hello', '你好', 'नमस्ते', 'မင်္ဂလာပါ'];
-    var STONES = 9;
     var cleanups = [];
 
     function on(target, type, handler, options) {
@@ -72,49 +72,6 @@
         }
     }
 
-    /* ---- Work: one project at a time, chosen by its stone ---- */
-    function setupWork() {
-        var stage = document.querySelector('.stage--work');
-        if (!stage) return;
-        var projects = all('.project');
-        var stones = all('[data-stone]', stage);
-        var names = JSON.parse(stage.getAttribute('data-names') || '[]');
-        var count = projects.length;
-        var chosen = 0;
-        /* With more projects than stones, the first project a stone stands for. */
-        var start = 0;
-
-        function show(index) {
-            chosen = (index + count) % count;
-            if (chosen < start) start = chosen;
-            if (chosen >= start + STONES) start = chosen - STONES + 1;
-            projects.forEach(function (project, i) { project.classList.toggle('is-current', i === chosen); });
-            stones.forEach(function (stone, slot) {
-                stone.setAttribute('aria-label', names[start + slot] || '');
-                stone.setAttribute('aria-pressed', String(start + slot === chosen));
-            });
-            stage.setAttribute('data-selected', String(chosen - start));
-        }
-
-        stones.forEach(function (stone, slot) {
-            on(stone, 'pointerenter', function (event) { if (event.pointerType === 'mouse') show(start + slot); });
-            on(stone, 'click', function () { show(start + slot); });
-            on(stone, 'focus', function () { if (stone.matches(':focus-visible')) show(start + slot); });
-        });
-        on(stage, 'keydown', function (event) {
-            var move = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
-                : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
-            if (!move || !event.target.hasAttribute('data-stone')) return;
-            event.preventDefault();
-            show(chosen + move);
-            stones[chosen - start].focus();
-        });
-        all('[data-step]').forEach(function (button) {
-            on(button, 'click', function () { show(chosen + Number(button.getAttribute('data-step'))); });
-        });
-        show(0);
-    }
-
     /* ---- Writing: a topic column shows only its posts; again shows all ---- */
     function setupTopics() {
         var topics = all('.topic[data-topic]');
@@ -169,7 +126,6 @@
         cleanups = [];
         revealEmail();
         setupHome();
-        setupWork();
         setupTopics();
         setupInk();
     }

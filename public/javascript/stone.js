@@ -1,9 +1,9 @@
-/* The stones: up to nine quiet 3D pebbles drawn by one small WebGL shader, no
-   libraries. They are the menu on the homepage, one per project on Work, and
-   the fallen one on the missing page, and they travel from one arrangement to
-   the next as the visitor moves between those pages.
+/* The stones: quiet 3D pebbles drawn by one small WebGL shader, no libraries.
+   They are the menu on the homepage and the fallen one on the missing page,
+   and they travel from one arrangement to the next as the visitor moves
+   between those pages.
 
-   A page asks for them with an element carrying data-stones ("home", "work" or
+   A page asks for them with an element carrying data-stones ("home" or
    "lost"). There is one canvas, one WebGL context and one drawing loop for the
    whole visit: after a soft navigation the canvas moves into the new page's
    element, and on a page without one it is put away and the loop stops.
@@ -64,27 +64,13 @@
     /* The homepage cairn, bottom stone first, and the missing page. */
     var CAIRN = [S(0, -1.19, 1.25, 0.36, 0.85, 0, 0.2, 0.02), S(0.07, -0.6, 0.98, 0.3, 0.7, 3, 1.1, -0.05), S(-0.06, -0.08, 0.76, 0.27, 0.58, 2, 2.4, 0.06), S(0.05, 0.38, 0.55, 0.22, 0.44, 1, 0.7, -0.07), S(-0.02, 0.78, 0.36, 0.2, 0.3, 4, 1.9, 0.1)];
     var FALLEN = [S(-0.35, -0.58, 0.7, 0.3, 0.55, 0, 0.3, 0.03), S(-0.33, -0.07, 0.46, 0.22, 0.38, 2, 1.4, -0.06), S(0.98, -0.68, 0.3, 0.2, 0.26, 3, 2.2, 0.45)];
-    var SIZES = [[0.42, 0.3, 0.34], [0.34, 0.24, 0.3], [0.4, 0.26, 0.34], [0.3, 0.3, 0.28], [0.36, 0.22, 0.3], [0.38, 0.28, 0.32], [0.33, 0.25, 0.3], [0.39, 0.27, 0.33], [0.31, 0.23, 0.28]];
 
     /* The camera of each page as the design drew it: the centre, the height in
        world units, the ground, and the size of the box it was drawn in. */
     var FRAMES = {
         home: { wide: { cx: 0.12, cy: -0.2, sc: 3.55, gy: -1.55, w: 700, h: 660 }, tall: { cx: 0.42, cy: -0.22, sc: 3.45, gy: -1.55, w: 390, h: 360 } },
-        work: { wide: { cx: 0, cy: -0.02, sc: 1.42, gy: -0.35, w: 1088, h: 170 }, tall: { cx: 0, cy: -0.02, sc: 3, gy: -0.35, w: 390, h: 170 } },
         lost: { wide: { cx: 0.2, cy: -0.3, sc: 2.3, gy: -0.88, w: 600, h: 380 }, tall: { cx: 0.2, cy: -0.35, sc: 2.5, gy: -0.88, w: 390, h: 330 } }
     };
-
-    function row(n, wide, chosen) {
-        var spread = wide ? 1.12 : 0.86;
-        var out = [];
-        for (var j = 0; j < n; j++) {
-            var r = SIZES[j];
-            var o = S((j - (n - 1) / 2) * spread, -0.35 + r[1] + (j === chosen ? 0.2 : 0), r[0], r[1], r[2], j, j * 1.3, (j % 2 ? 1 : -1) * 0.08);
-            if (j === chosen) o.c = CLAY;
-            out.push(o);
-        }
-        return out;
-    }
 
     var root = document.documentElement;
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -250,13 +236,7 @@
 
     /* The arrangement without anything pointed at. */
     function resting() {
-        if (kind === 'home') return CAIRN;
-        if (kind === 'lost') return FALLEN;
-        return row(items.length, wide.matches, -1);
-    }
-
-    function chosen() {
-        return stage ? Number(stage.getAttribute('data-selected')) || 0 : 0;
+        return kind === 'home' ? CAIRN : FALLEN;
     }
 
     function hot() {
@@ -264,7 +244,6 @@
     }
 
     function wanted() {
-        if (kind === 'work') return row(items.length, wide.matches, chosen());
         var base = resting();
         var h = hot();
         if (kind !== 'home' || h < 0) return base;
@@ -287,20 +266,7 @@
         var H = size.h;
         var f = Math.min(H / frame.sc, W / (frame.sc * frame.w / frame.h));
         var cx = frame.cx;
-        if (kind === 'work') {
-            var stones = resting();
-            var left = Infinity;
-            var right = -Infinity;
-            stones.forEach(function (s) {
-                left = Math.min(left, s.p[0] - s.r[0] * 1.15);
-                right = Math.max(right, s.p[0] + s.r[0] * 1.15);
-            });
-            var across = (W - 8) / (right - left);
-            /* Below the wide composition: the design's size where there is
-               room, never so small as the box's height alone would make it. */
-            f = wide.matches ? Math.min(H / frame.sc, across)
-                : Math.min(H / 1.5, across, 90, Math.max(W / (frame.sc * frame.w / frame.h), Math.min(across, 52)));
-        } else if (kind === 'home') {
+        if (kind === 'home') {
             var widths = items.map(function (item) {
                 var type = parseFloat(window.getComputedStyle(item).fontSize) || 15;
                 /* A chosen label's rule grows by 18 design pixels. */
@@ -378,20 +344,6 @@
                 var rose = j >= h && h >= 0 ? Math.max(0, project(CAIRN[j], cam).y - y) : 0;
                 item.style.setProperty('--rose', rose.toFixed(1) + 'px');
             });
-        } else if (kind === 'work') {
-            /* Hit areas stay where the resting and the lifted stone both are. */
-            var rest = resting();
-            var spread = rest.length > 1 ? project(rest[1], target).x - project(rest[0], target).x : size.w;
-            items.forEach(function (item, j) {
-                var q = project(rest[j], target);
-                var lift = 0.2 * size.h / target.sc;
-                var across = Math.max(24, Math.min(spread - 2, Math.max(44, q.rx * 2.3)));
-                var down = Math.max(44, q.ry * 2.4 + lift);
-                item.style.left = (q.x - across / 2).toFixed(1) + 'px';
-                item.style.top = Math.max(0, Math.min(size.h - down, q.y - lift / 2 - down / 2)).toFixed(1) + 'px';
-                item.style.width = across.toFixed(1) + 'px';
-                item.style.height = down.toFixed(1) + 'px';
-            });
         }
     }
 
@@ -441,11 +393,6 @@
             listen(item, 'focus', function () { if (item.matches(':focus-visible')) enter(); });
             listen(item, 'blur', leave);
         });
-        if (window.MutationObserver) {
-            var selection = new MutationObserver(function () { dirty = true; });
-            selection.observe(stage, { attributes: true, attributeFilter: ['data-selected'] });
-            watching.push(function () { selection.disconnect(); });
-        }
         if (window.ResizeObserver) {
             var sizes = new ResizeObserver(function () { fit(); place(); });
             sizes.observe(stage);
@@ -621,7 +568,7 @@
         projected: function () {
             return now.map(function (s) { return s.r[0] < 0.05 || !target ? null : project(s, camera); });
         },
-        scenes: { cairn: CAIRN, fallen: FALLEN, sizes: SIZES, tones: TONE, clay: CLAY, frames: FRAMES, stone: S },
+        scenes: { cairn: CAIRN, fallen: FALLEN, tones: TONE, clay: CLAY, frames: FRAMES, stone: S },
         picture: function (stones, cam, width, height) {
             if (!program) return null;
             stop();

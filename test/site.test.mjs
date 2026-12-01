@@ -192,15 +192,23 @@ describe('design', () => {
         assert.deepEqual(topicColumns([]), []);
     });
 
-    test('Work counts its projects in words up to twelve, and counts stones only while each has one', () => {
-        assert.equal(workSubline(7), 'Seven stones, seven projects.');
-        assert.equal(workSubline(1), 'One stone, one project.');
-        assert.equal(workSubline(9), 'Nine stones, nine projects.');
-        assert.equal(workSubline(10), 'Ten projects.');
-        assert.equal(workSubline(12), 'Twelve projects.');
-        assert.equal(workSubline(13), '13 projects.');
-        assert.equal(workSubline(0), 'No projects here yet.');
+    test('Work counts its projects in words up to twelve, then in figures', () => {
+        assert.equal(workSubline(7), 'Seven so far.');
+        assert.equal(workSubline(1), 'One so far.');
+        assert.equal(workSubline(12), 'Twelve so far.');
+        assert.equal(workSubline(13), '13 so far.');
+        assert.equal(workSubline(300), '300 so far.');
         assert.equal(countWord(13), '13');
+    });
+
+    test('Work fetches no stone engine, and its listed pictures only without scripts', () => {
+        const frame = readFileSync(new URL('../src/layouts/Site.astro', import.meta.url), 'utf8');
+        assert.match(frame, /work \? '\/javascript\/work\.js' : '\/javascript\/stone\.js'/);
+        const page = readFileSync(new URL('../src/pages/work/index.astro', import.meta.url), 'utf8');
+        const list = page.slice(page.indexOf('<ol class="projects">'), page.indexOf('</ol>'));
+        assert.equal(list.match(/<img /g).length, 1);
+        assert.match(list, /<noscript>[^\n]*<img [^\n]*<\/noscript>/);
+        assert.ok(existsSync(new URL('../public/javascript/work.js', import.meta.url)));
     });
 
     test('every drawing the topics name exists, and so does every still picture of the stones', () => {
@@ -208,7 +216,7 @@ describe('design', () => {
         for (const art of ['spiral', 'window', 'rack', 'sprout', 'books', 'ribbon']) assert.match(ink, new RegExp(`\\n    ${art}: \\[`), art);
         const css = readFileSync(new URL('../public/css/stillness.css', import.meta.url), 'utf8');
         const stills = [...css.matchAll(/url\('(\/images\/stones\/[^']+)'\)/g)].map((m) => m[1]);
-        assert.equal(new Set(stills).size, 11);
+        assert.equal(new Set(stills).size, 4);
         for (const path of stills) assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), path);
     });
 });

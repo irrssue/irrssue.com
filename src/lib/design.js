@@ -40,9 +40,6 @@ export function topicColumns(posts) {
 
 export { key as topicKey };
 
-/** The most stones the Work page lays out at once. */
-export const STONES = 9;
-
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
 /** Words up to twelve, figures beyond. */
@@ -52,12 +49,7 @@ export function countWord(n) {
 
 const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 
-/** "Seven stones, seven projects." Past nine projects the stones show only
-    some of them, so the line counts projects alone. */
+/** "Seven so far." under the Work headline. */
 export function workSubline(n) {
-    if (!n) return 'No projects here yet.';
-    const word = countWord(n);
-    const s = n === 1 ? '' : 's';
-    if (n > STONES) return `${capital(word)} projects.`;
-    return `${capital(word)} stone${s}, ${word} project${s}.`;
+    return `${capital(countWord(n))} so far.`;
 }

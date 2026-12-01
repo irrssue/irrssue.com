@@ -10,9 +10,11 @@
     if (!window.SITE_MODERN) return;
 
     root.className += ' js';
-    /* Still pictures of the stones if their script never arrives. */
+    /* If a page's script never arrives: still pictures of the stones, and on
+       Work the plain list. */
     window.setTimeout(function () {
-        if (!window.STONES) root.className += ' no-gl';
+        if (!window.STONES && document.querySelector('[data-stones]')) root.className += ' no-gl';
+        if (!window.ROLL && document.querySelector('.work__stage')) root.className += ' no-roll';
     }, 6000);
 
     function bind() {

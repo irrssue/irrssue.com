@@ -11,11 +11,13 @@ interface Props {
     bodyClass?: string;
     /** The header link of this page, if it has one. */
     active?: 'Work' | 'Writing' | 'Bookmarks';
+    /** The Work page: its roll instead of the stone engine. */
+    work?: boolean;
 }
 
-const { title, description, bodyClass, active } = Astro.props;
+const { title, description, bodyClass, active, work = false } = Astro.props;
 /** Loaded by javascript/capability.js in capable browsers, in this order. */
-const enhance = ['/javascript/now-playing.js', '/javascript/stone.js', '/javascript/site.js', '/javascript/pjax.js'];
+const enhance = ['/javascript/now-playing.js', work ? '/javascript/work.js' : '/javascript/stone.js', '/javascript/site.js', '/javascript/pjax.js'];
 const styles = ['/css/stillness.css', '/css/legacy.css'];
 const fonts = ['/fonts/eb-garamond-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
 

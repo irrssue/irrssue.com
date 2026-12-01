@@ -217,7 +217,10 @@
             var src = raw.replace(/^\s+|\s+$/g, '');
             if (!src) return;
             var path = resolvePath(src, baseUrl);
-            if (PERSISTENT_SCRIPTS.indexOf(path) !== -1) return;
+            // The stone engine is persistent too, but a visit that began on a
+            // page without it (Work) fetches it on first reaching one with it.
+            var engine = path === '/javascript/stone.js' && !window.STONES;
+            if (PERSISTENT_SCRIPTS.indexOf(path) !== -1 && !engine) return;
             var fresh = document.createElement('script');
             // Resolved against the fetched page's URL -- see the matching
             // note in addSheet().
@@ -225,8 +228,12 @@
             fresh.async = false;
             // Once it has run the tag is spent; without this every visit
             // home would leave three more of them in <head>.
-            fresh.onload = fresh.onerror = function () {
+            fresh.onload = fresh.onerror = function (event) {
                 fresh.parentNode.removeChild(fresh);
+                // Without its script a page shows its plain form.
+                if (event.type !== 'error') return;
+                if (engine) document.documentElement.classList.add('no-gl');
+                if (path === '/javascript/work.js') document.documentElement.classList.add('no-roll');
             };
             document.head.appendChild(fresh);
         });
@@ -269,6 +276,12 @@
             location.href = url;
             return;
         }
+
+        // DOMParser reads <noscript> as if scripts were off; here they are on,
+        // and what it holds (pictures) must not be fetched.
+        Array.prototype.forEach.call(incomingRoot.querySelectorAll('noscript'), function (node) {
+            node.parentNode.removeChild(node);
+        });
 
         var imported = document.importNode(incomingRoot, true);
         // The homepage writes image paths relative ("images/profile.webp").

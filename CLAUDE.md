@@ -19,7 +19,7 @@ Personal portfolio and writing site. An Astro app rendered on request on the own
 - Pages are rendered on request, so admin changes are live immediately
 
 ## Design Direction
-- The current design lives in `public/css/stillness.css`: paper, EB Garamond and Instrument Sans, light by default with a dark theme. Home, Work and the 404 page are quiet 3D stones (`public/javascript/stone.js`, one WebGL shader, still pictures in `public/images/stones/` without WebGL or scripts). Writing, posts and Bookmarks are colour blocks and hand-drawn ink (`src/components/Ink.astro`). `site.js` runs the page behaviour, `now-playing.js` the music
+- The current design lives in `public/css/stillness.css`: paper, EB Garamond and Instrument Sans, light by default with a dark theme. Home and the 404 page are quiet 3D stones (`public/javascript/stone.js`, one WebGL shader, still pictures in `public/images/stones/` without WebGL or scripts). Work is "the roll" (`public/javascript/work.js`, loaded only there; the plain list without scripts) and must stay quick with hundreds of projects: only rows near the choice exist and pictures load when the roll pauses. Writing, posts and Bookmarks are colour blocks and hand-drawn ink (`src/components/Ink.astro`). `site.js` runs the page behaviour, `now-playing.js` the music
 - Everything in `public/css/stillness.css` except the fonts sits inside one `@supports (--gate: 0)` block — never add rules outside it
 - Browsers without CSS custom properties skip that file and get `public/css/legacy.css` instead (every rule scoped under `html.legacy`) — keep it working when changing markup
 

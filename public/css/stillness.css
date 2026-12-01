@@ -1,5 +1,6 @@
-/* The public pages. Home, Work and the missing page are quiet stones; Writing,
-   posts and Bookmarks are flat colour and hand-drawn ink. One header, paper,
+/* The public pages. Home and the missing page are quiet stones; Work is a roll
+   of project names; Writing, posts and Bookmarks are flat colour and hand-drawn
+   ink. One header, paper,
    serif and music control join them.
 
    Fonts: EB Garamond and Instrument Sans (the Latin and Latin Extended
@@ -22,6 +23,9 @@
     --muted: #66645b;
     --line: #d6d2c4;
     --soft: #e7e4d8;
+    /* The Find box, and the paper laid over the page behind it. */
+    --card: #faf9f5;
+    --veil: rgba(240, 238, 230, .84);
     --clay: #bd5d3a;
     /* Clay where it colours small text: dark enough to read on the paper. */
     --clay-text: #a14b2b;
@@ -47,6 +51,8 @@
     --muted: #a5a196;
     --line: #33322d;
     --soft: #22221f;
+    --card: #232320;
+    --veil: rgba(23, 23, 21, .84);
     --clay: #e08a6d;
     --clay-text: #e08a6d;
     --b-clay: #c46a4c;
@@ -162,45 +168,92 @@ html:not(.js) [data-music], html:not(.js) [data-greet] { display: none; }
 .home .music { margin: 0 var(--side) 18px; margin-bottom: max(18px, env(safe-area-inset-bottom)); align-self: flex-start; max-width: calc(100% - 2 * var(--side)); min-height: 30px; }
 html:not(.js) .home { padding-bottom: 24px; }
 
-/* ---- Work: one screen with scripts, every project in a column without ---- */
-.work { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-top: 66px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 48px); }
-.work__head { position: relative; padding: 0 var(--side); }
-.work__head h1 { font-size: 30px; line-height: 1.15; }
-.work__head p { margin-top: 4px; font-size: 15px; font-style: italic; color: var(--muted); }
+/* ---- Work: "the roll". One screen with scripts, every project in a column
+   without them (or if javascript/work.js never arrives: .no-roll) ---- */
+.work { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-top: 60px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 42px); }
+.work__head { padding: 0 var(--side); }
+.work__head h1 { font-size: 28px; line-height: 1.15; }
+.work__head p { font-size: 15px; font-style: italic; color: var(--muted); }
+.work__none { margin: 40px var(--side); font-size: 19px; color: var(--muted); }
+.work .music { margin: auto var(--side) 16px; margin-bottom: max(16px, env(safe-area-inset-bottom)); align-self: flex-start; max-width: calc(100% - 2 * var(--side)); min-height: 30px; }
+.work__tools, .work__stage { display: none; }
+
+.js .work__tools { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; position: absolute; z-index: 4; top: 70px; top: calc(max(18px, env(safe-area-inset-top)) + 52px); right: var(--side); }
+.work__tool { display: flex; align-items: center; padding: 5px 11px; border: 1px solid var(--line); border-radius: 99px; font: 400 12px/1.25 var(--sans); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.work__tool:hover { border-color: var(--ink); }
+.work__tool kbd { display: none; margin-left: 8px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 400 11px/1.25 var(--sans); color: var(--muted); }
+/* The key is only worth naming where there is likely a keyboard. */
+@media (hover: hover) and (pointer: fine) { .work__tool kbd { display: inline-block; } }
+
+/* The roll takes what is left of the screen; where even its least does not
+   fit, the page scrolls rather than pile things up. */
+.js .work__stage { display: flex; flex-direction: column; flex: 1 0 auto; margin-top: 24px; }
+.work__shot { display: block; position: relative; flex: none; height: 196px; height: clamp(120px, calc(100vh - 584px), 196px); height: clamp(120px, calc(100dvh - 584px), 196px); margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
+/* Sideways is a swipe to the next project; up, down and pinch stay the page's.
+   (No double-tap zoom, as everywhere.) */
+.work__shot { touch-action: pan-y; touch-action: pan-y pinch-zoom; }
+.work__shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: opacity .22s; }
+.work__shot img.is-waiting { opacity: .25; }
+.work__card { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; place-items: center; padding: 24px; border: 1px solid var(--line); border-radius: 4px; font-size: 28px; line-height: 1.2; text-align: center; overflow: hidden; overflow-wrap: anywhere; color: var(--muted); }
+.work__shot.is-text img { display: none; }
+.work__shot.is-text .work__card { display: grid; }
+/* Room for two lines of description whatever the length, so the roll stays
+   where it is while the words change. */
+.work__info { flex: none; min-height: 100px; margin: 12px var(--side) 0; }
+.work__num { font: 400 12px/1.25 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.work__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.7em; margin-top: 8px; overflow: hidden; font-size: 16px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.work__visit { display: inline-block; margin-top: 8px; padding-bottom: 3px; border-bottom: 1px solid var(--clay); font: 400 13px/1.25 var(--sans); text-decoration: none; }
+
+.work__wheel { position: relative; flex: 1 1 0; min-height: 150px; margin: 10px var(--side) 4px; }
+.roll { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; cursor: grab; outline: 0; -webkit-tap-highlight-color: transparent; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+/* A finger moving on the roll turns it; a pinch still zooms the page. */
+.roll { touch-action: none; touch-action: pinch-zoom; }
+.roll.is-dragging, .roll.is-dragging .roll__row { cursor: grabbing; }
+.roll__row { display: flex; align-items: center; gap: 14px; position: absolute; left: 0; top: 50%; width: 100%; height: 42px; margin-top: -21px; transform-origin: 0 50%; white-space: nowrap; font-size: 27px; color: var(--muted); cursor: pointer; }
+.roll__row span { min-width: 0; padding-right: 2px; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+.roll__row.is-current { color: var(--ink); }
+.roll:focus-visible .roll__row.is-current { outline: 2px solid var(--clay-text); outline-offset: 1px; border-radius: 4px; }
+.roll__thumb { flex: none; width: 40px; height: 27px; border-radius: 3px; object-fit: cover; object-position: top; background: var(--soft); }
+i.roll__thumb { display: grid; place-items: center; border: 1px solid var(--line); font-size: 15px; font-style: normal; line-height: 1; color: var(--muted); }
+/* The distance between two names, for the script to read. */
+.roll__step { position: absolute; left: 0; top: 0; width: 0; height: 46px; visibility: hidden; }
+.roll__mark { position: absolute; left: -16px; top: 50%; width: 8px; height: 2px; margin-top: -1px; background: var(--clay); }
+
+/* Find: laid over the page, kept above an on-screen keyboard. */
+.find { display: flex; justify-content: center; align-items: flex-start; position: fixed; z-index: 30; top: 0; right: 0; left: 0; height: 100%; height: var(--see, 100%); padding: 70px 22px 16px; background: var(--veil); }
+.find.is-short { padding-top: 8px; padding-bottom: 8px; }
+.find__box { display: flex; flex-direction: column; position: relative; width: 560px; max-width: 100%; max-height: 100%; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); box-shadow: 0 20px 60px rgba(0, 0, 0, .13); }
+.find__field { flex: none; width: 100%; margin: 0; padding: 14px 18px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; outline: 0; background: none; color: var(--ink); font: 400 18px/1.45 var(--serif); -webkit-appearance: none; appearance: none; }
+.find__field::-webkit-search-cancel-button { display: none; }
+.find__field:focus-visible { box-shadow: inset 0 -1px 0 var(--muted); }
+/* For the keyboard and screen readers; a tap beside the box closes it too. */
+.find__close { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.find__close:focus { top: 14px; right: 12px; width: auto; height: auto; padding: 3px 11px; clip: auto; border: 1px solid var(--line); border-radius: 99px; background: var(--card); font: 400 12px/1.45 var(--sans); }
+.find__list { position: relative; flex: 0 1 auto; min-height: 0; max-height: 380px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.find__item { display: flex; align-items: center; gap: 14px; padding: 9px 18px; font-size: 19px; line-height: 1.3; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.find__item[aria-selected="true"] { background: var(--soft); }
+.find__item span { min-width: 0; overflow-wrap: anywhere; }
+.find__item small { flex: none; margin-left: auto; font: 400 12px/1.45 var(--sans); color: var(--muted); }
+.find__thumb { flex: none; width: 56px; height: 36px; border-radius: 3px; object-fit: cover; object-position: top; background: var(--soft); }
+i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line); font-style: normal; color: var(--muted); }
+.find__none { padding: 18px 20px; font-size: 19px; color: var(--muted); }
+.find__none:empty { display: none; }
+
+/* The plain list. */
 .projects { margin: 20px var(--side) 0; }
-.js .project { display: none; }
-.js .project.is-current { display: block; }
-html:not(.js) .project + .project { margin-top: 44px; }
+.js .projects { display: none; }
+.project + .project { margin-top: 44px; }
 .project__shot { display: block; height: 210px; border-radius: 4px; overflow: hidden; }
 .project__shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.project__card { display: grid; place-items: center; height: 100%; padding: 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--soft); font-size: 28px; text-align: center; color: var(--muted); }
+.project__card { display: grid; place-items: center; padding: 24px; border: 1px solid var(--line); background: var(--soft); font-size: 28px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; color: var(--muted); }
 .project__info { margin-top: 16px; }
 .project__num { font: 400 12px/1.45 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.project h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 4px 0; font-size: 32px; line-height: 1.45; overflow-wrap: break-word; }
-.project__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 17px; line-height: 1.45; color: var(--muted); }
+.project h2 { margin: 4px 0; font-size: 32px; line-height: 1.35; overflow-wrap: break-word; }
+.project__desc { font-size: 17px; line-height: 1.45; color: var(--muted); overflow-wrap: break-word; }
 .project__visit { display: inline-block; margin-top: 10px; padding-bottom: 3px; border-bottom: 1px solid var(--clay); font: 400 13px/1.45 var(--sans); text-decoration: none; }
-html:not(.js) .project h2, html:not(.js) .project__desc { display: block; }
-.work .music { margin: 0 var(--side) 18px; margin-bottom: max(18px, env(safe-area-inset-bottom)); align-self: flex-start; max-width: calc(100% - 2 * var(--side)); min-height: 30px; }
-
-.stage--work { flex: 1 0 96px; display: flex; align-items: center; }
-.stage--work .stage__box { display: flex; flex: 1; justify-content: center; padding: 0 var(--side); }
-.pebble { flex: 1 1 0; max-width: 112px; height: 78px; background: center / contain no-repeat; border-radius: 40%; -webkit-tap-highlight-color: transparent; }
-.no-gl .pebble--0, .stones-wait .pebble--0 { background-image: url('/images/stones/stone-0.webp'); }
-.no-gl .pebble--1, .stones-wait .pebble--1 { background-image: url('/images/stones/stone-1.webp'); }
-.no-gl .pebble--2, .stones-wait .pebble--2 { background-image: url('/images/stones/stone-2.webp'); }
-.no-gl .pebble--3, .stones-wait .pebble--3 { background-image: url('/images/stones/stone-3.webp'); }
-.no-gl .pebble--4, .stones-wait .pebble--4 { background-image: url('/images/stones/stone-4.webp'); }
-.no-gl .pebble[aria-pressed="true"], .stones-wait .pebble[aria-pressed="true"] { background-image: url('/images/stones/stone-clay.webp'); transform: translateY(-10px); }
-.stage--work.is-live .stage__box { display: block; flex: none; padding: 0; }
-.stage--work.is-live .pebble { position: absolute; z-index: 2; max-width: none; background: none; transform: none; border-radius: 50%; }
-/* More projects than stones: previous and next sit beside the headline. */
-.steps { position: absolute; top: -4px; right: var(--side); display: flex; gap: 6px; }
-.step { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; font: 400 15px/1 var(--sans); color: var(--muted); }
-.step:hover { border-color: var(--clay); color: var(--clay-text); }
-html:not(.js) .steps { display: none; }
-/* Without scripts the stones cannot choose anything: a still row of them. */
-html:not(.js) .stage--work { flex: none; height: 110px; margin-top: 24px; background: url('/images/stones/work-row.webp') center / contain no-repeat; }
-html:not(.js) .stage--work > * { display: none; }
+.js.no-roll .work { height: auto; min-height: 0; }
+.js.no-roll .work__tools, .js.no-roll .work__stage { display: none; }
+.js.no-roll .projects { display: block; }
 
 /* ---- The missing page ---- */
 .lost { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-top: 66px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 48px); }
@@ -322,6 +375,7 @@ html:not(.js) .topics { display: none; }
     .topic b { font-size: 16px; }
     .end { gap: 8px; }
     .end .music { gap: 8px; font-size: 14px; }
+    .roll__row { gap: 10px; font-size: 24px; }
     .tag { font-size: 14px; gap: 8px; }
     .tag::before { width: 18px; }
     .tag:hover::before, .tag.is-hot::before, .tag:focus-visible::before { width: 30px; }
@@ -334,12 +388,15 @@ html:not(.js) .topics { display: none; }
     .intro p { margin-bottom: 4px; font-size: 15px; line-height: 1.4; }
     .home .stage { flex-basis: 230px; }
     .home .stage__box { max-width: 320px; }
-    .projects { margin-top: 14px; }
-    .project__shot { height: 170px; height: 26vh; height: 26dvh; }
-    .project__info { margin-top: 10px; }
-    .project h2 { margin: 0; font-size: 27px; line-height: 1.35; }
-    .project__desc { -webkit-line-clamp: 2; font-size: 16px; line-height: 1.35; }
-    .project__visit { margin-top: 6px; }
+    .js .work__tools { top: 66px; top: calc(max(18px, env(safe-area-inset-top)) + 48px); gap: 4px; }
+    .work__tool { padding: 3px 10px; }
+    .js .work__stage { margin-top: 12px; }
+    .work__shot { height: clamp(120px, calc(100vh - 500px), 196px); height: clamp(120px, calc(100dvh - 500px), 196px); }
+    .work__info { min-height: 90px; margin-top: 8px; }
+    .work__desc { margin-top: 4px; font-size: 15px; }
+    .work__visit { margin-top: 4px; }
+    .work__wheel { margin-top: 6px; }
+    .roll__step { height: 42px; }
     .lost .stage { flex-basis: 260px; height: 260px; margin-top: 16px; }
     .lost__text { margin-top: 10px; }
     .lost__text h1 { font-size: 34px; }
@@ -362,13 +419,22 @@ html:not(.js) .topics { display: none; }
     .home .music, .work .music, .lost .music { margin-bottom: 30px; font-size: 17px; }
     .work__head h1 { font-size: 40px; }
     .work__head p { font-size: 18px; }
+    .js .work__tools { flex-direction: row; gap: 8px; top: 108px; }
+    .work__tool { padding: 8px 15px; font-size: 13px; }
+    .js .work__stage { margin-top: 20px; }
     /* The picture keeps the shape it has on the desktop. */
-    .project__shot { height: 360px; height: 34vh; height: 34dvh; max-width: 100%; aspect-ratio: 56 / 33; }
-    .project h2 { font-size: 42px; line-height: 1.35; }
+    .work__shot { align-self: flex-start; height: 220px; height: clamp(190px, calc(100vh - 570px), 380px); height: clamp(190px, calc(100dvh - 570px), 380px); aspect-ratio: 30 / 17; max-width: calc(100% - 2 * var(--side)); }
+    .work__info { min-height: 114px; margin-top: 14px; }
+    .work__desc { font-size: 20px; }
+    .work__wheel { min-height: 140px; }
+    .roll__row { height: 48px; margin-top: -24px; font-size: 32px; }
+    .roll__thumb { width: 48px; height: 31px; }
+    .roll__step { height: 54px; }
+    .roll__mark { left: -24px; width: 12px; }
+    .project__shot { height: 360px; }
+    .project h2 { font-size: 42px; }
     .project__desc { font-size: 20px; }
     .tag { font-size: 16px; }
-    .stage--work { flex-basis: 150px; }
-    .pebble { height: 104px; }
     .read { padding-top: 112px; padding-bottom: 56px; }
     .headline { font-size: 46px; }
     .topics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 34px 0 30px; }
@@ -394,11 +460,12 @@ html:not(.js) .topics { display: none; }
     .intro__photo { width: 52px; height: 52px; }
     .intro h1 { margin: 12px 0 8px; font-size: 34px; }
     .intro p { margin-bottom: 8px; font-size: 18px; }
-    .projects { margin-top: 14px; }
-    .project__shot { height: 34vh; height: clamp(180px, calc(100vh - 500px), 34vh); height: clamp(180px, calc(100dvh - 500px), 34dvh); }
-    .project h2 { margin: 0; font-size: 34px; }
-    .project__info { margin-top: 12px; }
-    .stage--work { flex-basis: 110px; }
+    .js .work__tools { top: 96px; }
+    .js .work__stage { margin-top: 12px; }
+    .work__shot { height: 220px; height: clamp(140px, calc(100vh - 520px), 380px); height: clamp(140px, calc(100dvh - 520px), 380px); }
+    .work__info { min-height: 108px; margin-top: 10px; }
+    .work__desc { margin-top: 6px; font-size: 18px; }
+    .work__wheel { min-height: 130px; }
 }
 
 /* ---- The wide composition, drawn on 1280 x 760 and centred ----
@@ -452,25 +519,34 @@ html:not(.js) .topics { display: none; }
     .tag[data-stone="3"] { --x: 63.04%; --y: 33.88%; }
     .tag[data-stone="4"] { --x: 56.03%; --y: 22.83%; }
 
-    .js .work__head { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 104); width: calc(var(--f) * 1088); padding: 0; }
-    .steps { top: calc(var(--f) * 10); right: 0; }
-    html:not(.js) .steps { display: none; }
+    .js .work { display: block; height: 100vh; min-height: calc(var(--f) * 760); }
+    @supports (height: 100dvh) { .js .work { height: 100dvh; } }
+    .js .work__head { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 92); padding: 0; }
     .js .work__head h1 { font-size: calc(var(--f) * 40); }
-    .js .work__head p { margin-top: calc(var(--f) * 4); font-size: max(13px, calc(var(--f) * 18)); line-height: 1.15; }
-    .js .projects { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 210); width: calc(var(--f) * 1088); height: calc(var(--f) * 330); margin: 0; }
-    .js .project.is-current { position: relative; height: 100%; }
-    .js .project__shot { width: calc(var(--f) * 560); height: calc(var(--f) * 330); }
-    .js .project__info { position: absolute; left: calc(var(--f) * 616); top: 0; width: calc(var(--f) * 420); max-height: 100%; margin: 0; }
-    .js .project__num { font-size: max(11px, calc(var(--f) * 12)); }
-    .js .project h2 { margin: calc(var(--f) * 12) 0; font-size: calc(var(--f) * 48); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-    .js .project__desc { -webkit-line-clamp: 4; font-size: max(14px, calc(var(--f) * 22)); line-height: 1.45; }
-    .js .project__visit { margin-top: calc(var(--f) * 26); font-size: max(12px, calc(var(--f) * 13)); }
-    .js .project__card { font-size: calc(var(--f) * 40); }
-    .js .stage--work { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 548); width: calc(var(--f) * 1088); height: calc(var(--f) * 170); }
-    /* Without scripts Work is the stacked column, set a little wider. */
-    html:not(.js) .work { display: flex; height: auto; padding: calc(var(--f) * 104) 0 40px; }
-    html:not(.js) .work__head, html:not(.js) .projects { width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; padding: 0; }
-    html:not(.js) .project__shot { height: 420px; }
+    .js .work__head p { font-size: max(13px, calc(var(--f) * 18)); }
+    .js .work__none { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 200); margin: 0; }
+    .js .work__tools { top: calc(var(--vo) + var(--f) * 108); gap: calc(var(--f) * 8); }
+    .work__tool { padding: calc(var(--f) * 8) calc(var(--f) * 15); font-size: max(12px, calc(var(--f) * 13)); }
+    .js .work__stage { display: block; margin: 0; }
+    .work__shot { position: absolute; left: calc(var(--side) + var(--f) * 488); top: calc(var(--vo) + var(--f) * 190); width: calc(var(--f) * 600); height: calc(var(--f) * 340); max-width: none; margin: 0; }
+    .work__card { font-size: calc(var(--f) * 40); }
+    .work__info { position: absolute; left: calc(var(--side) + var(--f) * 488); top: calc(var(--vo) + var(--f) * 554); width: calc(var(--f) * 600); min-height: 0; margin: 0; }
+    .work__num { font-size: max(11px, calc(var(--f) * 12)); }
+    .work__desc { -webkit-line-clamp: 3; max-height: 4.26em; margin-top: calc(var(--f) * 8); font-size: max(14px, calc(var(--f) * 21)); line-height: 1.42; }
+    .work__visit { margin-top: calc(var(--f) * 12); font-size: max(12px, calc(var(--f) * 13)); }
+    .work__wheel { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 186); width: calc(var(--f) * 440); height: calc(var(--f) * 480); min-height: 0; margin: 0; }
+    .roll__row { gap: calc(var(--f) * 14); height: calc(var(--f) * 52); margin-top: calc(var(--f) * -26); font-size: calc(var(--f) * 36); }
+    .roll__thumb { width: calc(var(--f) * 52); height: calc(var(--f) * 34); }
+    .roll__step { height: calc(var(--f) * 62); }
+    .roll__mark { left: calc(var(--f) * -24); width: calc(var(--f) * 12); }
+    .js .work .music { bottom: calc(var(--vo) + var(--f) * 26); }
+    .find { padding-top: calc(var(--u) * 110); }
+    .find.is-short { padding-top: 8px; }
+    /* Without the roll Work is the stacked column, set a little wider. */
+    html:not(.js) .work, .js.no-roll .work { display: flex; height: auto; min-height: 100vh; padding: calc(var(--f) * 104) 0 40px; }
+    html:not(.js) .work__head, html:not(.js) .projects, .js.no-roll .work__head, .js.no-roll .projects { position: static; width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; padding: 0; }
+    .js.no-roll .work .music { position: static; margin: 40px auto 0; align-self: center; }
+    html:not(.js) .project__shot, .js.no-roll .project__shot { height: 420px; }
 
     .lost .stage { position: absolute; left: calc(var(--side) + var(--f) * 244); top: calc(var(--vo) + var(--f) * 80); width: calc(var(--f) * 600); height: calc(var(--f) * 380); margin: 0; }
     .lost .stage__box { max-width: none; }

@@ -1,54 +1,71 @@
 ---
-// Every project from the database, one stone each. javascript/site.js shows
-// the chosen one; without scripts they are all listed, one under another.
+// Every project from the database. With scripts they roll past one name at a
+// time beside a large picture of the chosen one (javascript/work.js, which
+// reads the list below); without scripts the list itself is the page.
 import Site from '../../layouts/Site.astro';
 import Music from '../../components/Music.astro';
 import { projects } from '../../lib/content.js';
-import { STONES, workSubline } from '../../lib/design.js';
+import { workSubline } from '../../lib/design.js';
 
 const all = projects().map((p) => ({
     ...p,
     src: p.image && !/^(https?:)?\//.test(p.image) ? `/${p.image}` : p.image,
 }));
 const count = all.length;
-const shown = all.slice(0, STONES);
+const first = all[0];
 const away = (p: { external: boolean }) => (p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
-<Site title="Work - Saw Thura Zaw" description="Projects by Thura Zaw." bodyClass="work-page" active="Work">
+<Site title="Work - Saw Thura Zaw" description="Projects by Thura Zaw." bodyClass="work-page" active="Work" work>
     <main class="work">
         <div class="work__head">
             <h1>Things I made.</h1>
-            <p>{workSubline(count)}</p>
-            {count > STONES && (
-                <div class="steps" data-unselectable>
-                    <button type="button" class="step" data-step="-1" aria-label="Previous project">←</button>
-                    <button type="button" class="step" data-step="1" aria-label="Next project">→</button>
-                </div>
-            )}
+            {count > 0 && <p>{workSubline(count)}</p>}
         </div>
-        <ol class="projects">
-            {all.map((p, i) => (
-                <li class:list={['project', i === 0 && 'is-current']}>
-                    <a class="project__shot" href={p.url} {...away(p)} tabindex="-1" aria-hidden="true" draggable="false" data-unselectable>
-                        {p.src
-                            ? <img src={p.src} alt="" width="560" height="330" loading={i ? 'lazy' : 'eager'} decoding="async" draggable="false">
-                            : <span class="project__card">{p.name}</span>}
-                    </a>
-                    <div class="project__info">
-                        <p class="project__num">Project {i + 1} of {count}</p>
-                        <h2>{p.name}</h2>
-                        {p.description && <p class="project__desc">{p.description}</p>}
-                        <a class="project__visit" href={p.url} {...away(p)} aria-label={`Visit the project: ${p.name}`}>Visit the project →</a>
-                    </div>
-                </li>
-            ))}
-        </ol>
-        {count > 0 && (
-            <div class="stage stage--work" data-stones="work" data-selected="0" data-names={JSON.stringify(all.map((p) => p.name))} data-unselectable>
-                <div class="stage__box" role="group" aria-label="Choose a project">
-                    {shown.map((p, i) => <button type="button" class={`pebble pebble--${i % 5}`} data-stone={i} aria-label={p.name} aria-pressed={i === 0 ? 'true' : 'false'}></button>)}
-                </div>
+        {!first && <p class="work__none">Nothing here yet.</p>}
+        {first && (
+            <div class="work__tools" data-unselectable>
+                <button type="button" class="work__tool" data-find aria-haspopup="dialog" aria-keyshortcuts="/">Find<kbd aria-hidden="true">/</kbd></button>
+                {count > 1 && <button type="button" class="work__tool" data-surprise>Surprise me</button>}
             </div>
+        )}
+        {first && (
+            <div class="work__stage">
+                <a class:list={['work__shot', !first.src && 'is-text']} href={first.url} {...away(first)} tabindex="-1" aria-hidden="true" draggable="false" data-unselectable>
+                    <img src={first.src || undefined} alt="" width="600" height="340" decoding="async" draggable="false">
+                    <span class="work__card">{first.name}</span>
+                </a>
+                <div class="work__info">
+                    <p class="work__num">Project 1 of {count}</p>
+                    <h2 class="sr-only">{first.name}</h2>
+                    <p class="work__desc">{first.description}</p>
+                    <a class="work__visit" href={first.url} {...away(first)} aria-label={`Visit the project: ${first.name}`}>Visit the project →</a>
+                </div>
+                <div class="work__wheel" data-unselectable>
+                    <div class="roll" role="listbox" tabindex="0" aria-label="Choose a project"></div>
+                    <i class="roll__mark" aria-hidden="true"></i>
+                    <i class="roll__step" aria-hidden="true"></i>
+                </div>
+                <p class="sr-only" data-announce aria-live="polite"></p>
+            </div>
+        )}
+        {first && (
+            <ol class="projects">
+                {all.map((p, i) => (
+                    <li class="project" data-name={p.name} data-desc={p.description} data-img={p.src || ''} data-url={p.url} data-external={p.external ? '' : undefined}>
+                        {p.src
+                            /* A picture is only asked for here when there are
+                               no scripts; with them the roll loads its own. */
+                            ? <noscript><a class="project__shot" href={p.url} {...away(p)} tabindex="-1" aria-hidden="true"><img src={p.src} alt="" width="560" height="330" loading="lazy" decoding="async"></a></noscript>
+                            : <span class="project__shot project__card" aria-hidden="true">{p.name}</span>}
+                        <div class="project__info">
+                            <p class="project__num">Project {i + 1} of {count}</p>
+                            <h2>{p.name}</h2>
+                            {p.description && <p class="project__desc">{p.description}</p>}
+                            <a class="project__visit" href={p.url} {...away(p)} aria-label={`Visit the project: ${p.name}`}>Visit the project →</a>
+                        </div>
+                    </li>
+                ))}
+            </ol>
         )}
         <Music />
     </main>
