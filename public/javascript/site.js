@@ -1,14 +1,13 @@
-/* Behaviour of the public pages: the email link, the Hello and Music stones,
-   filtering posts by topic and the trembling drawings. (The Work page has its
-   own file, work.js.) Loaded once; after a soft navigation it sets up the
-   page that came in. */
+/* Behaviour of the public pages: the email link, filtering posts by topic and
+   the trembling drawings. (The Work page has its own file, work.js, and the
+   homepage's ring has enso.js.) Loaded once; after a soft navigation it sets up
+   the page that came in. */
 (function () {
     'use strict';
     if (window.SITE_PAGES) return;
     window.SITE_PAGES = true;
 
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var GREETINGS = ['Hello', '你好', 'नमस्ते', 'မင်္ဂလာပါ'];
     var cleanups = [];
 
     function on(target, type, handler, options) {
@@ -53,23 +52,6 @@
             var address = decodeProtected(link.getAttribute('href').split('#')[1]);
             if (address) link.setAttribute('href', 'mailto:' + address);
         });
-    }
-
-    /* ---- Homepage: the stones that act on this page ---- */
-    function setupHome() {
-        var music = document.querySelector('[data-music]');
-        if (music) on(music, 'click', function () {
-            var control = document.getElementById('npPlayBtn');
-            if (control) control.click();
-        });
-        var greet = document.querySelector('[data-greet]');
-        if (greet) {
-            var said = 0;
-            on(greet, 'click', function () {
-                said = (said + 1) % GREETINGS.length;
-                greet.querySelector('span').textContent = GREETINGS[said];
-            });
-        }
     }
 
     /* ---- Writing: a topic column shows only its posts; again shows all ---- */
@@ -125,7 +107,6 @@
         cleanups.forEach(function (undo) { undo(); });
         cleanups = [];
         revealEmail();
-        setupHome();
         setupTopics();
         setupInk();
     }

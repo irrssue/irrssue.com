@@ -234,6 +234,7 @@
                 if (event.type !== 'error') return;
                 if (engine) document.documentElement.classList.add('no-gl');
                 if (path === '/javascript/work.js') document.documentElement.classList.add('no-roll');
+                if (path === '/javascript/enso.js') document.documentElement.classList.add('no-ring');
             };
             document.head.appendChild(fresh);
         });
@@ -387,12 +388,15 @@
 
         var link = event.target.closest && event.target.closest('a[href]');
         if (!link) return;
-        if (link.target && link.target !== '_self') return;
+        // getAttribute, not .href/.target: the words on the homepage's ring
+        // are links inside an SVG, where those are objects, not strings.
+        var target = link.getAttribute('target');
+        if (target && target !== '_self') return;
         if (link.hasAttribute('download')) return;
 
         var url;
         try {
-            url = new URL(link.href, location.href);
+            url = new URL(link.getAttribute('href'), location.href);
         } catch (error) {
             return;
         }

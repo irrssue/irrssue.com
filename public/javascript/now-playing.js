@@ -377,6 +377,30 @@
     }
     window.npSyncControls = syncControls;
 
+    // For the homepage's big player, which has previous and next buttons and
+    // a thin progress line the one-button control lacks. They only use what is
+    // here: +1 is the "next" of a track that ends; -1 steps back one,
+    // wrapping to the last. Whether it plays is still the visitor's choice
+    // (userWantsPlay), exactly as for a track that ends.
+    window.npSkip = function (delta) {
+        if (!myPlaylist.length) return;
+        if (delta > 0) {
+            playNext();
+        } else if (delta < 0) {
+            myIndex = (myIndex - 1 + myPlaylist.length) % myPlaylist.length;
+            loadCurrent();
+        }
+    };
+
+    // How far into the track, 0 to 1; 0 whenever the player cannot say.
+    window.npProgress = function () {
+        if (!playerReady || !player || !player.getDuration) return 0;
+        var length = player.getDuration();
+        if (!length || !isFinite(length)) return 0;
+        var at = trackStarted ? player.getCurrentTime() : resumeAt;
+        return Math.max(0, Math.min(1, at / length));
+    };
+
     // The first sign of a visitor actually using a page that shows the
     // player. Scrolling on a phone begins with a touchstart, on a desktop
     // with a wheel, a key or a press on the scrollbar, so those are covered

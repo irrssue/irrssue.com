@@ -11,10 +11,11 @@
 
     root.className += ' js';
     /* If a page's script never arrives: still pictures of the stones, and on
-       Work the plain list. */
+       Work and the homepage their plain lists. */
     window.setTimeout(function () {
         if (!window.STONES && document.querySelector('[data-stones]')) root.className += ' no-gl';
         if (!window.ROLL && document.querySelector('.work__stage')) root.className += ' no-roll';
+        if (!window.ENSO && document.querySelector('[data-enso]')) root.className += ' no-ring';
     }, 6000);
 
     function bind() {

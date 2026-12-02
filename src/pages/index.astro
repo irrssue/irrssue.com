@@ -1,15 +1,21 @@
 ---
-// The homepage: exactly one screen. The intro, and a cairn of five stones
-// whose labels are real links and buttons. javascript/stone.js draws the
-// stones and keeps each label beside its own.
+// The homepage: exactly one screen. The intro, and a ring drawn in ink with
+// Projects, Writing and Videos written along it and the music player in its
+// middle. javascript/enso.js paints the ring and the words; without it (or
+// without scripts) the same three links are a plain list.
 import Site from '../layouts/Site.astro';
 import Music from '../components/Music.astro';
 import Social from '../components/Social.astro';
 import { asset } from '../lib/assets.js';
 
 const videos = 'https://www.youtube.com/@irrssue';
+const places = [
+    { name: 'Projects', href: '/work/' },
+    { name: 'Writing', href: '/writing/' },
+    { name: 'Videos', href: videos, away: true },
+];
 ---
-<Site title="Saw Thura Zaw" bodyClass="home-page">
+<Site title="Saw Thura Zaw" bodyClass="home-page" home>
     <main class="home">
         <div class="intro" data-unselectable>
             <img class="intro__photo" src={asset('/images/profile.webp')} alt="Thura Zaw" width="64" height="64" draggable="false">
@@ -17,17 +23,18 @@ const videos = 'https://www.youtube.com/@irrssue';
             <p>I make videos on <a href={videos} target="_blank" rel="noopener noreferrer" draggable="false">YouTube</a> and I’m building <a href="https://snapsher.com" target="_blank" rel="noopener noreferrer" draggable="false">snapsher.com</a>.</p>
             <Social />
         </div>
-        <!-- Bottom stone first. -->
-        <nav class="stage stage--home" data-stones="home" aria-label="Explore" data-unselectable>
-            <div class="stage__box">
-                <i class="still" aria-hidden="true"></i>
-                <a class="tag" data-stone="0" href="/work/" draggable="false">Projects</a>
-                <a class="tag" data-stone="1" href="/writing/" draggable="false">Writing</a>
-                <a class="tag" data-stone="2" href={videos} target="_blank" rel="noopener noreferrer" draggable="false">Videos</a>
-                <button class="tag" data-stone="3" data-music type="button">Music</button>
-                <button class="tag" data-stone="4" data-greet type="button"><span aria-live="polite">Hello</span></button>
+        <div class="enso" data-enso data-unselectable>
+            <!-- The plain form: shown without scripts, in old browsers, or if the ring cannot be drawn. -->
+            <nav class="enso__plain" aria-label="Explore">
+                <ul>
+                    {places.map((place) => (
+                        <li><a href={place.href} target={place.away ? '_blank' : undefined} rel={place.away ? 'noopener noreferrer' : undefined} draggable="false" data-place={place.name}>{place.name}</a></li>
+                    ))}
+                </ul>
+            </nav>
+            <div class="enso__ring" data-ring>
+                <Music ring />
             </div>
-        </nav>
-        <Music />
+        </div>
     </main>
 </Site>

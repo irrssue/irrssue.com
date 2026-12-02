@@ -203,7 +203,7 @@ describe('design', () => {
 
     test('Work fetches no stone engine, and its listed pictures only without scripts', () => {
         const frame = readFileSync(new URL('../src/layouts/Site.astro', import.meta.url), 'utf8');
-        assert.match(frame, /work \? '\/javascript\/work\.js' : '\/javascript\/stone\.js'/);
+        assert.match(frame, /work \? '\/javascript\/work\.js' : home \? '\/javascript\/enso\.js' : '\/javascript\/stone\.js'/);
         const page = readFileSync(new URL('../src/pages/work/index.astro', import.meta.url), 'utf8');
         const list = page.slice(page.indexOf('<ol class="projects">'), page.indexOf('</ol>'));
         assert.equal(list.match(/<img /g).length, 1);
@@ -211,12 +211,26 @@ describe('design', () => {
         assert.ok(existsSync(new URL('../public/javascript/work.js', import.meta.url)));
     });
 
+    test('the homepage loads its ink ring, not the stone engine, and its three places are real links', () => {
+        const frame = readFileSync(new URL('../src/layouts/Site.astro', import.meta.url), 'utf8');
+        assert.match(frame, /home \? '\/javascript\/enso\.js'/);
+        const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+        assert.match(page, /<Site [^>]*\bhome\b/);
+        assert.doesNotMatch(page, /data-stones|data-music|data-greet/);
+        for (const place of ['/work/', '/writing/', 'https://www.youtube.com/@irrssue']) assert.ok(page.includes(place), place);
+        assert.equal(page.match(/<Music /g).length, 1);
+        const ring = readFileSync(new URL('../public/javascript/enso.js', import.meta.url), 'utf8');
+        for (const place of ['/work/', '/writing/', 'https://www.youtube.com/@irrssue']) assert.ok(ring.includes(place), place);
+        const music = readFileSync(new URL('../src/components/Music.astro', import.meta.url), 'utf8');
+        assert.equal(music.match(/id=\"npPlayBtn\"/g).length, 2, 'one in each shape, never both on a page');
+    });
+
     test('every drawing the topics name exists, and so does every still picture of the stones', () => {
         const ink = readFileSync(new URL('../src/components/Ink.astro', import.meta.url), 'utf8');
         for (const art of ['spiral', 'window', 'rack', 'sprout', 'books', 'ribbon']) assert.match(ink, new RegExp(`\\n    ${art}: \\[`), art);
         const css = readFileSync(new URL('../public/css/stillness.css', import.meta.url), 'utf8');
         const stills = [...css.matchAll(/url\('(\/images\/stones\/[^']+)'\)/g)].map((m) => m[1]);
-        assert.equal(new Set(stills).size, 4);
+        assert.equal(new Set(stills).size, 2);
         for (const path of stills) assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), path);
     });
 });

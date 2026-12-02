@@ -695,6 +695,7 @@ html.legacy .still,
 html.legacy .work__tools,
 html.legacy .work__stage,
 html.legacy .stage--lost,
+html.legacy .enso__ring,
 html.legacy .topics,
 html.legacy .mini,
 html.legacy .band .art,
@@ -762,16 +763,10 @@ html.legacy .social svg {
     fill: currentColor;
 }
 
-html.legacy .tag {
-    display: block;
+html.legacy .enso__plain a {
+    display: inline-block;
     padding: 4px 0;
     color: rgb(250, 250, 250);
-}
-
-/* These two only do something with scripts. */
-html.legacy [data-music],
-html.legacy [data-greet] {
-    display: none;
 }
 
 html.legacy .projects,

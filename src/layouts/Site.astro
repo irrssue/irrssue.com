@@ -13,11 +13,14 @@ interface Props {
     active?: 'Work' | 'Writing' | 'Bookmarks';
     /** The Work page: its roll instead of the stone engine. */
     work?: boolean;
+    /** The homepage: its ink ring instead of the stone engine. */
+    home?: boolean;
 }
 
-const { title, description, bodyClass, active, work = false } = Astro.props;
+const { title, description, bodyClass, active, work = false, home = false } = Astro.props;
 /** Loaded by javascript/capability.js in capable browsers, in this order. */
-const enhance = ['/javascript/now-playing.js', work ? '/javascript/work.js' : '/javascript/stone.js', '/javascript/site.js', '/javascript/pjax.js'];
+const own = work ? '/javascript/work.js' : home ? '/javascript/enso.js' : '/javascript/stone.js';
+const enhance = ['/javascript/now-playing.js', own, '/javascript/site.js', '/javascript/pjax.js'];
 const styles = ['/css/stillness.css', '/css/legacy.css'];
 const fonts = ['/fonts/eb-garamond-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
 
