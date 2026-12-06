@@ -221,9 +221,7 @@ html:not(.js) .enso__ring, .no-ring .enso__ring { display: none; }
 /* The arrival of the page: a slow fade, and the headline settling like wet ink */
 .home-page .intro, .home-page .enso { animation: en-in 1s ease both; }
 .home-page .enso { animation-delay: .24s; }
-.home-page .intro h1 { animation: en-wet 1.8s ease .5s both; }
 @keyframes en-in { from { opacity: 0; transform: translateY(8px); } }
-@keyframes en-wet { from { opacity: 0; filter: blur(8px); letter-spacing: .03em; } }
 
 /* ---- Work: "the roll". One screen with scripts, every project in a column
    without them (or if javascript/work.js never arrives: .no-roll) ---- */
@@ -657,7 +655,7 @@ html:not(.js) .topics { display: none; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
     .music.is-playing .music__eq i { animation: none; height: 8px; }
-    .home-page .intro, .home-page .enso, .home-page .intro h1, .mp__meta b.is-new, .en-word.nudge .en-wash, .en-sun, .mp.is-on .mp__rip, .mp.is-on .mp__wave i { animation: none; }
+    .home-page .intro, .home-page .enso, .mp__meta b.is-new, .en-word.nudge .en-wash, .en-sun, .mp.is-on .mp__rip, .mp.is-on .mp__wave i { animation: none; }
     .mp.is-on .mp__wave i { height: 10px; }
     .en-text { filter: none; }
     .art__ink { animation: none; stroke-dashoffset: 0; }
