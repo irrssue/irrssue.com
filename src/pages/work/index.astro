@@ -4,6 +4,8 @@
 // reads the list below); without scripts the list itself is the page.
 import Site from '../../layouts/Site.astro';
 import Music from '../../components/Music.astro';
+import Places from '../../components/Places.astro';
+import Social from '../../components/Social.astro';
 import { projects } from '../../lib/content.js';
 import { workSubline } from '../../lib/design.js';
 
@@ -15,7 +17,7 @@ const count = all.length;
 const first = all[0];
 const away = (p: { external: boolean }) => (p.external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
-<Site title="Work - Saw Thura Zaw" description="Projects by Thura Zaw." bodyClass="work-page" active="Work" work>
+<Site title="Work - Saw Thura Zaw" description="Projects by Thura Zaw." bodyClass="work-page" work>
     <main class="work">
         <div class="work__head">
             <h1>Things I made.</h1>
@@ -69,4 +71,8 @@ const away = (p: { external: boolean }) => (p.external ? { target: '_blank', rel
         )}
         <Music />
     </main>
+    <footer class="end end--more">
+        <Places current="Work" />
+        <Social />
+    </footer>
 </Site>

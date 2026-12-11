@@ -4,6 +4,7 @@
 import Site from '../layouts/Site.astro';
 import Ink from './Ink.astro';
 import Music from './Music.astro';
+import Places from './Places.astro';
 import Social from './Social.astro';
 import { longDate, readingMinutes, topicName } from '../lib/content.js';
 import { topicLook } from '../lib/design.js';
@@ -20,7 +21,7 @@ const topic = topicName(post.tag);
 const look = topicLook(topic);
 const html = renderMarkdown(post.body);
 ---
-<Site title={`${post.title} - Saw Thura Zaw`} description={description} bodyClass="read-page post-page" active="Writing">
+<Site title={`${post.title} - Saw Thura Zaw`} description={description} bodyClass="read-page post-page">
     <main class="read read--post">
         <div class:list={['band', `b-${look.colour}`, cover && 'band--cover']} data-unselectable>
             {cover
@@ -36,6 +37,7 @@ const html = renderMarkdown(post.body);
         </article>
     </main>
     <footer class="end">
+        <Places current="Writing" />
         <Music />
         <Social />
     </footer>

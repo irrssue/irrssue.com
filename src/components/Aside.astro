@@ -1,0 +1,23 @@
+---
+// The left column of Writing and Bookmarks: the emblem (home), the page's
+// title, the four places with this one marked, the social links, and the
+// music control once music is playing.
+import Horizon from './Horizon.astro';
+import Places from './Places.astro';
+import Social from './Social.astro';
+import Music from './Music.astro';
+
+interface Props {
+    title: string;
+    current: 'Work' | 'Writing' | 'Bookmarks';
+}
+
+const { title, current } = Astro.props;
+---
+<div class="side">
+    <a class="side__mark" href="/" aria-label="Home" draggable="false" data-unselectable><Horizon small /></a>
+    <h1 class:list={['side__title', title.length > 8 && 'side__title--long']}>{title}</h1>
+    <Places current={current} />
+    <Social />
+    <Music shape="player" optional />
+</div>

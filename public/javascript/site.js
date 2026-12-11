@@ -1,13 +1,11 @@
-/* Behaviour of the public pages: the email link, filtering posts by topic and
-   the trembling drawings. (The Work page has its own file, work.js, and the
-   homepage's ring has enso.js.) Loaded once; after a soft navigation it sets up
-   the page that came in. */
+/* Behaviour of the public pages: the email link, and no ghost images when
+   dragging. (The Work page has its own file, work.js.) Loaded once; after a
+   soft navigation it sets up the page that came in. */
 (function () {
     'use strict';
     if (window.SITE_PAGES) return;
     window.SITE_PAGES = true;
 
-    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     var cleanups = [];
 
     function on(target, type, handler, options) {
@@ -54,61 +52,10 @@
         });
     }
 
-    /* ---- Writing: a topic column shows only its posts; again shows all ---- */
-    function setupTopics() {
-        var topics = all('.topic[data-topic]');
-        if (!topics.length) return;
-        var rows = all('.rows > li');
-        var status = document.querySelector('[data-filter-status]');
-        topics.forEach(function (topic) {
-            on(topic, 'click', function () {
-                var press = topic.getAttribute('aria-pressed') !== 'true';
-                var id = press ? topic.getAttribute('data-topic') : null;
-                topics.forEach(function (other) { other.setAttribute('aria-pressed', String(press && other === topic)); });
-                var shown = 0;
-                rows.forEach(function (row) {
-                    row.hidden = id !== null && row.getAttribute('data-topic') !== id;
-                    if (!row.hidden) shown++;
-                });
-                if (status) status.textContent = shown + (shown === 1 ? ' post' : ' posts') + (press ? ' in ' + topic.querySelector('b').textContent : '');
-            });
-        });
-    }
-
-    /* ---- Drawings tremble under the pointer or the keyboard focus ---- */
-    function setupInk() {
-        all('.topic, .mark').forEach(function (card) {
-            var noise = card.querySelector('feTurbulence');
-            if (!noise) return;
-            var timer = 0;
-            var seed = 3;
-            function stop() {
-                window.clearInterval(timer);
-                timer = 0;
-                seed = 3;
-                noise.setAttribute('seed', '3');
-            }
-            function start() {
-                if (timer || reduced.matches) return;
-                timer = window.setInterval(function () {
-                    seed = 3 + (seed - 2) % 4;
-                    noise.setAttribute('seed', String(seed));
-                }, 150);
-            }
-            on(card, 'pointerenter', start);
-            on(card, 'pointerleave', stop);
-            on(card, 'focus', function () { if (card.matches(':focus-visible')) start(); });
-            on(card, 'blur', stop);
-            cleanups.push(stop);
-        });
-    }
-
     function setup() {
         cleanups.forEach(function (undo) { undo(); });
         cleanups = [];
         revealEmail();
-        setupTopics();
-        setupInk();
     }
 
     setup();

@@ -1,0 +1,15 @@
+---
+// The Ring Horizon: a ring left open at the upper right, a horizon line and a
+// low sun with its reflection. Large on the homepage; small, with heavier
+// lines so it still reads, as the emblem of the other pages.
+interface Props { small?: boolean; }
+
+const { small = false } = Astro.props;
+---
+<svg class:list={['horizon', small && 'horizon--small']} viewBox="0 0 620 620" aria-hidden="true" focusable="false">
+    <circle class="horizon__ring" cx="310" cy="310" r="260" stroke-width={small ? 12 : 2} stroke-dasharray="1480 154" transform="rotate(-33 310 310)"></circle>
+    {!small && <circle class="horizon__ring horizon__ring--faint" cx="310" cy="310" r="256" stroke-width=".8" stroke-dasharray="1380 228" transform="rotate(20 310 310)"></circle>}
+    <line class="horizon__line" x1="70" y1="330" x2="550" y2="330" stroke-width={small ? 6 : 1}></line>
+    <path class="horizon__sun" d="M220 330a90 90 0 0 1 180 0z"></path>
+    <path class="horizon__sun horizon__sun--low" d="M220 330a90 45 0 0 0 180 0z"></path>
+</svg>

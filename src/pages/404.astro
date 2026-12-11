@@ -3,6 +3,8 @@
 // with status 404.
 import Site from '../layouts/Site.astro';
 import Music from '../components/Music.astro';
+import Places from '../components/Places.astro';
+import Social from '../components/Social.astro';
 ---
 <Site title="Not found - Saw Thura Zaw" bodyClass="lost-page">
     <main class="lost">
@@ -16,4 +18,8 @@ import Music from '../components/Music.astro';
         </div>
         <Music optional />
     </main>
+    <footer class="end end--more">
+        <Places />
+        <Social />
+    </footer>
 </Site>

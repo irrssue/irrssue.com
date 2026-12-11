@@ -1,31 +1,27 @@
 ---
-// Saved articles and pages, newest first. Each card is its link.
+// Saved articles and pages, newest first. Each one is its link.
 import Site from '../../layouts/Site.astro';
-import Ink from '../../components/Ink.astro';
-import Music from '../../components/Music.astro';
-import Social from '../../components/Social.astro';
+import Aside from '../../components/Aside.astro';
 import { bookmarks, longDate } from '../../lib/content.js';
-import { MARK_COLOURS } from '../../lib/design.js';
 
 const entries = bookmarks();
 ---
-<Site title="Bookmarks - Saw Thura Zaw" description="Articles and pages worth keeping." bodyClass="read-page bookmarks-page" active="Bookmarks">
-    <main class="read">
-        <h1 class="headline"><b>Worth keeping.</b> Pages other people wrote that I return to.</h1>
-        <ul class="marks">
-            {entries.map((entry, i) => (
-                <li>
-                    <a class="mark" href={entry.url} target="_blank" rel="noopener noreferrer">
-                        <span class={`mini b-${MARK_COLOURS[i % MARK_COLOURS.length]}`} data-unselectable><Ink name="ribbon" id={`mark-${i}`} delay={Math.min(i * .15, 1.2)} /></span>
-                        <span class="mark__text"><b>{entry.title || '(untitled)'}</b> <small>{entry.host} · {longDate(entry.date)}</small></span>
-                    </a>
-                </li>
-            ))}
-        </ul>
-        {!entries.length && <p class="empty">Nothing kept yet.</p>}
+<Site title="Bookmarks - Saw Thura Zaw" description="Articles and pages worth keeping." bodyClass="list-page bookmarks-page">
+    <main class="frame">
+        <Aside title="Bookmarks" current="Bookmarks" />
+        <div class="frame__main">
+            {entries.length > 0 ? (
+                <ul class="marks">
+                    {entries.map((entry) => (
+                        <li>
+                            <a class="mark" href={entry.url} target="_blank" rel="noopener noreferrer">
+                                <span class="mark__text"><small>{entry.host} · {longDate(entry.date)}</small> <b>{entry.title || '(untitled)'}</b></span>
+                                <svg class="mark__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            ) : <p class="empty">Nothing kept yet.</p>}
+        </div>
     </main>
-    <footer class="end">
-        <Music />
-        <Social />
-    </footer>
 </Site>

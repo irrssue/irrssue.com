@@ -691,13 +691,14 @@ html.legacy .lost__title {
    filter or music control. What is left is one column of text and links. */
 html.legacy .top__theme,
 html.legacy .music,
+html.legacy .player,
+html.legacy .horizon,
+html.legacy .places__arrow,
+html.legacy .mark__arrow,
 html.legacy .still,
 html.legacy .work__tools,
 html.legacy .work__stage,
 html.legacy .stage--lost,
-html.legacy .enso__ring,
-html.legacy .topics,
-html.legacy .mini,
 html.legacy .band .art,
 html.legacy .project__card,
 html.legacy .row__arrow,
@@ -706,7 +707,7 @@ html.legacy .sr-only {
 }
 
 html.legacy .top,
-html.legacy .home,
+html.legacy .frame,
 html.legacy .work,
 html.legacy .read,
 html.legacy .lost,
@@ -717,25 +718,46 @@ html.legacy .end {
     padding: 24px 24px 8px 24px;
 }
 
-html.legacy .top__name,
-html.legacy .top__end,
-html.legacy .top nav {
-    display: inline;
+html.legacy .frame {
+    padding: 0;
 }
 
-html.legacy .top__name,
-html.legacy .top nav a {
-    margin-right: 16px;
+html.legacy .home__text,
+html.legacy .side,
+html.legacy .frame__main {
+    display: block;
+    margin: 0 0 24px 0;
 }
 
-html.legacy .intro__photo {
-    float: right;
-    width: 104px;
-    height: 104px;
-    margin: 0 0 14px 22px;
+html.legacy .side__mark {
+    display: none;
 }
 
-html.legacy .intro h1,
+html.legacy .home__headline em {
+    font-style: italic;
+}
+
+html.legacy .places ul {
+    margin: 16px 0;
+    padding: 8px 0 0 0;
+    border-top: 1px solid #333333;
+    list-style: none;
+}
+
+html.legacy .places a {
+    display: block;
+    padding: 4px 0;
+    font-size: 20px;
+    font-style: italic;
+    color: rgb(250, 250, 250);
+}
+
+html.legacy .places a[aria-current] {
+    text-decoration: underline;
+}
+
+html.legacy .home__headline,
+html.legacy .side__title,
 html.legacy .work h1,
 html.legacy .headline,
 html.legacy .post h1,
@@ -745,7 +767,7 @@ html.legacy .lost h1 {
     color: #ffffff;
 }
 
-html.legacy .intro p a {
+html.legacy .home__sub a {
     text-decoration: underline;
 }
 
@@ -760,13 +782,13 @@ html.legacy .social svg {
     display: block;
     width: 24px;
     height: 24px;
-    fill: currentColor;
+    fill: none;
+    stroke: currentColor;
 }
 
-html.legacy .enso__plain a {
-    display: inline-block;
-    padding: 4px 0;
-    color: rgb(250, 250, 250);
+html.legacy .social,
+html.legacy .home__row {
+    margin: 12px 0;
 }
 
 html.legacy .projects,
@@ -866,7 +888,6 @@ html.legacy .mark small {
     .still,
     #yt-player { display: none; }
 
-    .social svg { width: 24px; height: 24px; fill: currentColor; }
-    .mini, .band .art { display: none; }
-    .intro__photo { width: 104px; height: 104px; }
+    .social svg { width: 24px; height: 24px; fill: none; stroke: currentColor; }
+    .band .art, .player, .horizon, .places__arrow, .row__arrow, .mark__arrow { display: none; }
 }

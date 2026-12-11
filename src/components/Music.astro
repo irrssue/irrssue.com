@@ -3,34 +3,23 @@
 // #npPlayBtn, the track in #npTitle and #npArtist) and keeps the music going
 // between pages; without scripts the stylesheet leaves it out.
 //
-// Two shapes with the same ids, never both on one page: the quiet bar of the
-// reading pages, and the player in the middle of the homepage's ring.
+// Two shapes with the same ids, never both on one page: the quiet bar in the
+// footer of posts, Work and the missing page, and the player of the homepage
+// and the left column (a round button, the track over its artist).
 interface Props {
-    /** Shown only once music is playing (the missing page). */
+    /** Shown only once music is playing. */
     optional?: boolean;
-    /** The homepage's player: a mark, the track, a thin progress line, and previous and next. */
-    ring?: boolean;
+    shape?: 'bar' | 'player';
 }
 
-const { optional = false, ring = false } = Astro.props;
-// Nine thin strokes, each its own height and phase.
-const wave = [10, 16, 22, 14, 24, 12, 20, 9, 15];
+const { optional = false, shape = 'bar' } = Astro.props;
 ---
-{ring ? (
-    <div class="mp" data-unselectable>
-        <div class="mp__mark">
-            <i class="mp__rip"></i><i class="mp__rip"></i><i class="mp__rip"></i>
-            <button type="button" class="mp__play" id="npPlayBtn" aria-pressed="false" aria-label="Play music" data-unselectable>
-                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="mp__go" d="M9 6.2v11.6l9.4-5.8z"></path><g class="mp__hold"><rect x="7.6" y="6.2" width="3.2" height="11.6" rx="1.3"></rect><rect x="13.2" y="6.2" width="3.2" height="11.6" rx="1.3"></rect></g></svg>
-            </button>
-        </div>
-        <div class="mp__meta" aria-hidden="true"><b id="npTitle"></b><span id="npArtist"></span></div>
-        <div class="mp__line" aria-hidden="true"><i></i></div>
-        <div class="mp__ctl">
-            <button type="button" class="mp__step" data-skip="-1" aria-label="Previous song"><svg viewBox="0 0 16 16" focusable="false" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg></button>
-            <div class="mp__wave" aria-hidden="true">{wave.map((h, i) => <i style={`--h:${h}px;--d:${(-i * 0.23).toFixed(2)}s`}></i>)}</div>
-            <button type="button" class="mp__step" data-skip="1" aria-label="Next song"><svg viewBox="0 0 16 16" focusable="false" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg></button>
-        </div>
+{shape === 'player' ? (
+    <div class="player" data-unselectable>
+        <button type="button" class="player__play" id="npPlayBtn" aria-pressed="false" aria-label="Play music" data-optional={optional ? '' : undefined}>
+            <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="player__go" d="M7 4.5v15l13-7.5z"></path><path class="player__hold" d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"></path></svg>
+        </button>
+        <span class="player__meta" aria-hidden="true"><b id="npTitle"></b><span id="npArtist"></span></span>
     </div>
 ) : (
     <button type="button" class="music" id="npPlayBtn" aria-pressed="false" aria-label="Play music" data-optional={optional ? '' : undefined} data-unselectable>

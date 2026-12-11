@@ -234,7 +234,6 @@
                 if (event.type !== 'error') return;
                 if (engine) document.documentElement.classList.add('no-gl');
                 if (path === '/javascript/work.js') document.documentElement.classList.add('no-roll');
-                if (path === '/javascript/enso.js') document.documentElement.classList.add('no-ring');
             };
             document.head.appendChild(fresh);
         });

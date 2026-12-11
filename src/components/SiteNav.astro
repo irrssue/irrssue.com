@@ -1,18 +1,12 @@
 ---
-// The header of every public page. The theme button needs scripts, so the
-// stylesheet shows it only when they run.
-interface Props { active?: 'Work' | 'Writing' | 'Bookmarks'; }
-const { active } = Astro.props;
-const links = [['Work', '/work/'], ['Writing', '/writing/'], ['Bookmarks', '/bookmarks/']];
+// The header of every public page: the name, home, and the theme button. The
+// way around the site is the Places list each page carries in its own column
+// or footer. The theme button needs scripts, so the stylesheet shows it only
+// when they run.
 ---
 <header class="top" data-unselectable>
     <a class="top__name" href="/" draggable="false">Thura Zaw</a>
-    <div class="top__end">
-        <nav aria-label="Primary">
-            {links.map(([name, href]) => <a href={href} aria-current={active === name ? 'page' : undefined} draggable="false">{name}</a>)}
-        </nav>
-        <button type="button" class="top__theme" id="themeToggle" aria-label="Switch light or dark theme">
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.4" fill="none" stroke="currentColor" stroke-width="1.2"></circle><path d="M8 2.6a5.4 5.4 0 0 1 0 10.8z" fill="currentColor"></path></svg>
-        </button>
-    </div>
+    <button type="button" class="top__theme" id="themeToggle" aria-label="Switch light or dark theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>
+    </button>
 </header>

@@ -9,20 +9,16 @@ interface Props {
     title: string;
     description?: string;
     bodyClass?: string;
-    /** The header link of this page, if it has one. */
-    active?: 'Work' | 'Writing' | 'Bookmarks';
     /** The Work page: its roll instead of the stone engine. */
     work?: boolean;
-    /** The homepage: its ink ring instead of the stone engine. */
-    home?: boolean;
 }
 
-const { title, description, bodyClass, active, work = false, home = false } = Astro.props;
+const { title, description, bodyClass, work = false } = Astro.props;
 /** Loaded by javascript/capability.js in capable browsers, in this order. */
-const own = work ? '/javascript/work.js' : home ? '/javascript/enso.js' : '/javascript/stone.js';
+const own = work ? '/javascript/work.js' : '/javascript/stone.js';
 const enhance = ['/javascript/now-playing.js', own, '/javascript/site.js', '/javascript/pjax.js'];
 const styles = ['/css/stillness.css', '/css/legacy.css'];
-const fonts = ['/fonts/eb-garamond-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
+const fonts = ['/fonts/fraunces-latin.woff2', '/fonts/fraunces-italic-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
 
 const csp = [
     "default-src 'self'",
@@ -60,7 +56,7 @@ const csp = [
 </head>
 <body class:list={['stillness', bodyClass]}>
     <div id="pjax-root" tabindex="-1">
-        <SiteNav active={active} />
+        <SiteNav />
         <slot />
     </div><!-- #pjax-root -->
 
