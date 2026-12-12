@@ -1,28 +1,38 @@
 ---
-// Every published post, newest first: the date and topic, the title, an arrow.
+// Every published post, newest first, one block a year: the year on the left,
+// and for each post its date, its title and its topic with a coloured dot.
 import Site from '../../layouts/Site.astro';
-import Aside from '../../components/Aside.astro';
-import { publishedPosts } from '../../lib/content.js';
+import Places from '../../components/Places.astro';
+import Social from '../../components/Social.astro';
+import { byYear, monthDay, publishedPosts } from '../../lib/content.js';
+import { topicDot } from '../../lib/design.js';
 
 const posts = publishedPosts();
+const years = byYear(posts);
 ---
 <Site title="Writing - Saw Thura Zaw" description="Things I found in life, in blog format." bodyClass="list-page writing-page">
-    <main class="frame">
-        <Aside title="Writing" current="Writing" />
-        <div class="frame__main">
-            {posts.length > 0 ? (
+    <main class="page">
+        <h1 class="page__title">Writing<span>.</span></h1>
+        <p class="page__sub">Notes and essays on building things and what I learn.</p>
+        {years.length > 0 ? years.map(([year, items]) => (
+            <section class="year">
+                <h2 class="year__label">{year}</h2>
                 <ol class="rows">
-                    {posts.map((post) => (
+                    {items.map((post) => (
                         <li>
                             <a class="row" href={post.url}>
-                                <span class="row__meta"><time datetime={post.date}>{post.dateLabel}</time>{post.topic && <span class="row__topic">{post.topic}</span>}</span>
+                                <time class="row__date" datetime={post.date}>{monthDay(post.date)}</time>
                                 <span class="row__title">{post.title}</span>
-                                <svg class="row__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+                                {post.topic && <span class="row__topic"><i class={`dot b-${topicDot(post.topic)}`} aria-hidden="true"></i>{post.topic}</span>}
                             </a>
                         </li>
                     ))}
                 </ol>
-            ) : <p class="empty">Nothing written yet.</p>}
-        </div>
+            </section>
+        )) : <p class="empty">Nothing written yet.</p>}
     </main>
+    <footer class="end end--page">
+        <Places current="Writing" />
+        <Social />
+    </footer>
 </Site>

@@ -710,6 +710,7 @@ html.legacy .sr-only {
 
 html.legacy .top,
 html.legacy .home,
+html.legacy .page,
 html.legacy .frame,
 html.legacy .work,
 html.legacy .read,
@@ -859,7 +860,8 @@ html.legacy .end--post {
     border-top: 1px solid #333333;
 }
 
-html.legacy .row__meta,
+html.legacy .row__date,
+html.legacy .row__topic,
 html.legacy .row__title,
 html.legacy .mark b,
 html.legacy .mark small {

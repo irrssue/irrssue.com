@@ -26,6 +26,12 @@ export function shortDate(iso) {
     return `${MONTHS[month - 1].slice(0, 3)} ${day}`;
 }
 
+/** "2026-07-30" -> "July 30" */
+export function monthDay(iso) {
+    const { month, day } = parts(iso);
+    return `${MONTHS[month - 1]} ${day}`;
+}
+
 /** "2026-07-30" -> "Jul 30, 2026" */
 export function longDate(iso) {
     const { year } = parts(iso);

@@ -226,15 +226,27 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .side .places { margin-top: 8px; }
 .empty { font-size: 19px; color: var(--muted); }
 
-/* Writing: one row a post */
+/* The head Writing and Bookmarks share: a big title with a full stop, a line
+   under it, and the page's own content below */
+.list-page #pjax-root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.page { flex: 1 0 auto; width: min(1248px, calc(100% - 2 * var(--pad))); margin: 0 auto; padding: 140px 0 72px; }
+.page__title { font: 300 clamp(56px, 8vw, 112px)/1 var(--serif); letter-spacing: -.03em; }
+.page__title span { color: var(--clay); }
+.page__sub { max-width: 520px; margin-top: 24px; font: 400 18px/1.55 var(--sans); color: var(--muted); }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+
+/* Writing: a block a year, the year on the left, one row a post */
+.year { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 0 48px; margin-top: 72px; }
+.year__label { position: sticky; top: 24px; align-self: start; padding-top: 16px; font: 300 40px/1.2 var(--serif); color: var(--muted); }
 .rows > li:last-child { border-bottom: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; column-gap: 16px; align-items: center; min-height: 96px; padding: 16px 0; border-top: 1px solid var(--line); text-decoration: none; }
-.row__meta { font: 400 13px/1.45 var(--sans); color: var(--muted); }
-.row__meta time, .row__topic { display: block; }
-.row__title { font: 300 28px/1.2 var(--serif); letter-spacing: -.01em; overflow-wrap: break-word; }
-.row__arrow, .mark__arrow { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
-.row:hover, .row:hover .row__meta, .mark:hover, .mark:hover small { color: var(--clay); }
-.row:hover .row__arrow, .mark:hover .mark__arrow { transform: translate(2px, -2px); }
+.row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; gap: 24px; min-height: 92px; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.row__date { font: 400 13px/1.45 var(--sans); color: var(--muted); }
+.row__title { font: 300 clamp(24px, 2.2vw, 32px)/1.2 var(--serif); letter-spacing: -.01em; overflow-wrap: break-word; }
+.row__topic { display: inline-flex; align-items: center; gap: 8px; font: 400 13px/1.45 var(--sans); color: var(--muted); }
+.row:hover .row__title { color: var(--clay); }
+.mark__arrow { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.mark:hover, .mark:hover small { color: var(--clay); }
+.mark:hover .mark__arrow { transform: translate(2px, -2px); }
 
 /* Bookmarks: a grid of links, a rule above and below each */
 .marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); column-gap: 48px; padding-top: 1px; }
@@ -244,12 +256,14 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .mark small { display: block; font: 400 13px/1.45 var(--sans); color: var(--muted); }
 .mark b { display: block; margin-top: 2px; font: 300 24px/1.2 var(--serif); }
 
+/* A tablet gives the years a narrower column. */
+@media (max-width: 899px) { .year { grid-template-columns: 96px minmax(0, 1fr); gap: 0 24px; } }
+@media (max-width: 639px) {
+    .year { grid-template-columns: minmax(0, 1fr); margin-top: 56px; }
+    .year__label { position: static; padding: 0 0 12px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding: 18px 0; }
+}
 @media (max-width: 599px) {
-    .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; min-height: 0; padding: 18px 0; }
-    .row__meta { grid-column: 1 / -1; }
-    .row__meta time, .row__topic { display: inline; }
-    .row__topic::before { content: '\00b7'; margin: 0 .4em; }
-    .row__title { font-size: 24px; }
     .mark { min-height: 0; padding: 18px 0; }
     .mark b { font-size: 22px; }
 }
@@ -369,12 +383,16 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 /* ---- Reading pages: the content, then a footer at its end ---- */
 .read-page #pjax-root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .read { margin: 0 var(--side); padding: 74px 0 40px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 56px); }
-.end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; margin: auto var(--side) 0; padding: 12px 0 28px; padding-bottom: max(28px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; margin: auto var(--side) 0; padding: 12px 0 40px; padding-bottom: max(40px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .end .places { flex: 1 1 auto; }
 .end .music { min-height: 34px; }
 .end .music__track { max-width: 176px; }
 .end .music__eq { display: none; }
 .end .social { flex: none; margin: 0 -12px 0 auto; }
+/* The footer of the list pages lines up with their content, not with --side. */
+.end.end--page { width: min(1248px, calc(100% - 2 * var(--pad))); margin: auto auto 0; }
+/* On a phone the places wrap and the icons sit under them, on the left. */
+@media (max-width: 639px) { .end .social { margin: 0 0 0 -12px; } }
 
 /* The ink drawings: a paper blob and strokes that draw themselves in. */
 .art { overflow: visible; }

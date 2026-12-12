@@ -22,6 +22,13 @@ export function topicLook(topic) {
     return TOPIC_LOOKS.get(key(topic)) ?? OTHER;
 }
 
+/** The colour of a topic's dot on Writing: its own colour, kept to the four
+    of the places (the heather of "personal" becomes oat). */
+export function topicDot(topic) {
+    const { colour } = topicLook(topic);
+    return colour === 'heather' ? 'oat' : colour;
+}
+
 /** One column per topic that has posts, with its count: the four drawn topics
     first in their set order, any others after them in the order they appear.
     Posts without a topic belong to no column. */

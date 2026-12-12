@@ -18,7 +18,7 @@ const auth = await import('../src/lib/auth.js');
 const { getDb, stripTldr } = await import('../src/lib/db.js');
 const { assetVersions, buildId } = await import('../scripts/asset-versions.mjs');
 const { asset } = await import('../src/lib/assets.js');
-const { countWord, topicColumns, topicLook, workSubline } = await import('../src/lib/design.js');
+const { countWord, topicColumns, topicDot, topicLook, workSubline } = await import('../src/lib/design.js');
 
 after(() => {
     getDb().close();
@@ -184,6 +184,14 @@ describe('design', () => {
         for (const other of ['', undefined, 'cooking', 'constructor']) assert.deepEqual(topicLook(other), { art: 'books', colour: 'oat' });
     });
 
+    test('a topic dot is one of the four place colours', () => {
+        assert.equal(topicDot('AI'), 'clay');
+        assert.equal(topicDot('macos'), 'sky');
+        assert.equal(topicDot('homelab'), 'sage');
+        assert.equal(topicDot('personal'), 'oat');
+        assert.equal(topicDot(''), 'oat');
+    });
+
     test('only topics with posts get a column, counted in any letter case, the drawn four first', () => {
         const posts = ['Cooking', 'personal', '', 'AI', 'Personal', 'cooking'].map((topic) => ({ topic }));
         assert.deepEqual(topicColumns(posts).map((c) => [c.id, c.name, c.count, c.art]), [
@@ -318,6 +326,7 @@ describe('peek card data', () => {
         assert.equal(content.peekLabel({ tag: 'AI', body: 'one two' }), 'AI · about 1 min read');
         assert.equal(content.peekLabel({ tag: '', body: 'one two' }), 'about 1 min read');
         assert.equal(content.longDate('2026-07-30'), 'Jul 30, 2026');
+        assert.equal(content.monthDay('2026-07-30'), 'July 30');
     });
 });
 
