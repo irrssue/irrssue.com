@@ -371,6 +371,11 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 
 /* A post */
 .read--post { padding-top: 66px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 48px); padding-bottom: 0; }
+/* Back to the list of posts, above the band. */
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; font: 400 14px/1.45 var(--sans); color: var(--muted); text-decoration: none; }
+.back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.back:hover { color: var(--clay); }
+.back:hover svg { transform: translateX(-2px); }
 .band { display: grid; place-items: center; height: 210px; border-radius: 16px; overflow: hidden; }
 .band .art { width: 190px; height: 190px; }
 .band--cover img { display: block; width: 100%; height: 100%; object-fit: cover; }

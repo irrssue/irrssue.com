@@ -23,6 +23,7 @@ const html = renderMarkdown(post.body);
 ---
 <Site title={`${post.title} - Saw Thura Zaw`} description={description} bodyClass="read-page post-page">
     <main class="read read--post">
+        <a class="back" href="/writing/" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>All writing</a>
         <div class:list={['band', `b-${look.colour}`, cover && 'band--cover']} data-unselectable>
             {cover
                 ? <img src={cover} alt="" decoding="async" draggable="false">

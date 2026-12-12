@@ -820,6 +820,15 @@ html.legacy .band img {
     height: auto;
 }
 
+html.legacy .back svg {
+    display: none;
+}
+
+html.legacy .back {
+    display: block;
+    margin-bottom: 12px;
+}
+
 html.legacy .row__meta,
 html.legacy .row__title,
 html.legacy .mark b,
