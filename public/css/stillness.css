@@ -224,16 +224,16 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .page--narrow { width: min(1248px, calc(100% - 2 * var(--pad))); }
 @media (min-width: 900px) { .page--narrow { width: 60%; } }
 .page__sub { max-width: 520px; margin-top: 24px; font: 400 18px/1.55 var(--sans); color: var(--muted); }
-.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
 
 /* Writing: a block a year, the year on the left, one row a post */
-.year { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 0 48px; margin-top: 72px; }
-.year__label { position: sticky; top: 24px; align-self: start; padding-top: 16px; font: 300 40px/1.2 var(--serif); color: var(--muted); }
+.year { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 34px; margin-top: 50px; }
+.year__label { position: sticky; top: 24px; align-self: start; padding-top: 11px; font: 300 28px/1.2 var(--serif); color: var(--muted); }
 .rows > li:last-child { border-bottom: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; gap: 24px; min-height: 92px; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; }
-.row__date { font: 400 13px/1.45 var(--sans); color: var(--muted); }
-.row__title { font: 300 clamp(24px, 2.2vw, 32px)/1.2 var(--serif); letter-spacing: -.01em; overflow-wrap: break-word; }
-.row__topic { display: inline-flex; align-items: center; gap: 8px; font: 400 13px/1.45 var(--sans); color: var(--muted); }
+.row { display: grid; grid-template-columns: 77px minmax(0, 1fr) auto; align-items: center; gap: 17px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.row__date { font: 400 11px/1.45 var(--sans); color: var(--muted); }
+.row__title { font: 300 clamp(17px, 1.55vw, 22px)/1.2 var(--serif); letter-spacing: -.01em; overflow-wrap: break-word; }
+.row__topic { display: inline-flex; align-items: center; gap: 6px; font: 400 11px/1.45 var(--sans); color: var(--muted); }
 .row:hover .row__title { color: var(--clay); }
 
 /* Bookmarks: category pills, then a row a link (a circle, the title and a note,
@@ -251,11 +251,11 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .mark:hover .mark__arrow { transform: translate(2px, -2px); }
 
 /* A tablet gives the years a narrower column. */
-@media (max-width: 899px) { .year { grid-template-columns: 96px minmax(0, 1fr); gap: 0 24px; } }
+@media (max-width: 899px) { .year { grid-template-columns: 67px minmax(0, 1fr); gap: 0 17px; } }
 @media (max-width: 639px) {
-    .year { grid-template-columns: minmax(0, 1fr); margin-top: 56px; }
-    .year__label { position: static; padding: 0 0 12px; }
-    .row { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding: 18px 0; }
+    .year { grid-template-columns: minmax(0, 1fr); margin-top: 39px; }
+    .year__label { position: static; padding: 0 0 8px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 4px; min-height: 0; padding: 13px 0; }
 }
 @media (max-width: 599px) {
     .mark { min-height: 0; padding: 18px 0; }
