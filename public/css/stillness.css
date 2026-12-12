@@ -230,10 +230,9 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .year { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 34px; margin-top: 50px; }
 .year__label { position: sticky; top: 24px; align-self: start; padding-top: 11px; font: 300 28px/1.2 var(--serif); color: var(--muted); }
 .rows > li:last-child { border-bottom: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 77px minmax(0, 1fr) auto; align-items: center; gap: 17px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.row { display: grid; grid-template-columns: 77px minmax(0, 1fr); align-items: center; gap: 17px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .row__date { font: 400 11px/1.45 var(--sans); color: var(--muted); }
 .row__title { font: 300 clamp(17px, 1.55vw, 22px)/1.2 var(--serif); letter-spacing: -.01em; overflow-wrap: break-word; }
-.row__topic { display: inline-flex; align-items: center; gap: 6px; font: 400 11px/1.45 var(--sans); color: var(--muted); }
 .row:hover .row__title { color: var(--clay); }
 
 /* Bookmarks: category pills, then a row a link (a circle, the title and a note,

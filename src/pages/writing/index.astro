@@ -1,11 +1,10 @@
 ---
 // Every published post, newest first, one block a year: the year on the left,
-// and for each post its date, its title and its topic with a coloured dot.
+// and for each post its date and its title.
 import Site from '../../layouts/Site.astro';
 import Places from '../../components/Places.astro';
 import Social from '../../components/Social.astro';
 import { byYear, monthDay, publishedPosts } from '../../lib/content.js';
-import { topicDot } from '../../lib/design.js';
 
 const posts = publishedPosts();
 const years = byYear(posts);
@@ -23,7 +22,6 @@ const years = byYear(posts);
                             <a class="row" href={post.url}>
                                 <time class="row__date" datetime={post.date}>{monthDay(post.date)}</time>
                                 <span class="row__title">{post.title}</span>
-                                {post.topic && <span class="row__topic"><i class={`dot b-${topicDot(post.topic)}`} aria-hidden="true"></i>{post.topic}</span>}
                             </a>
                         </li>
                     ))}
