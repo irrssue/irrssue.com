@@ -2,8 +2,6 @@
 // Every published post, newest first, one block a year: the year on the left,
 // and for each post its date and its title.
 import Site from '../../layouts/Site.astro';
-import Places from '../../components/Places.astro';
-import Social from '../../components/Social.astro';
 import { byYear, monthDay, publishedPosts } from '../../lib/content.js';
 
 const posts = publishedPosts();
@@ -29,8 +27,4 @@ const years = byYear(posts);
             </section>
         )) : <p class="empty">Nothing written yet.</p>}
     </main>
-    <footer class="end end--page">
-        <Places current="Writing" />
-        <Social />
-    </footer>
 </Site>
