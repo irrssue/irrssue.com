@@ -254,6 +254,11 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
     .year { grid-template-columns: minmax(0, 1fr); margin-top: 39px; }
     .year__label { position: static; padding: 0 0 8px; }
     .row { grid-template-columns: minmax(0, 1fr); gap: 4px; min-height: 0; padding: 13px 0; }
+    .writing-page .row__title { position: relative; padding-inline-start: 14px; }
+    .writing-page .row__title::before {
+        content: ""; position: absolute; inset-inline-start: 0; top: .6em; transform: translateY(-50%);
+        width: 5px; height: 5px; border-radius: 50%; background: var(--clay);
+    }
 }
 @media (max-width: 599px) {
     .mark { min-height: 0; padding: 18px 0; }
