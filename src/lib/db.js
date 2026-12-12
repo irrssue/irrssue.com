@@ -56,7 +56,45 @@ const MIGRATIONS = [
         expires_at INTEGER NOT NULL
     );
     `,
+    // Remove every TL;DR section from post text.
+    (conn) => {
+        const update = conn.prepare('UPDATE posts SET body = ? WHERE id = ?');
+        for (const { id, body } of conn.prepare('SELECT id, body FROM posts').all()) {
+            const next = stripTldr(body);
+            if (next !== body) update.run(next, id);
+        }
+    },
 ];
+
+const TLDR = /^(?:\*\*|__)?\s*tl\s*;?\s*dr\b/i;
+
+/** Post text without its TL;DR: a "## TL;DR" heading and what follows it up to
+ *  the next heading of the same or higher level, or a paragraph that starts
+ *  with "TL;DR". Code blocks are left alone. */
+export function stripTldr(body) {
+    const lines = body.split('\n');
+    const out = [];
+    let fence = false;
+    let skip = 0; // heading level being skipped; -1 while skipping a paragraph
+    for (const line of lines) {
+        const heading = !fence && /^(#{1,6})\s+(.*)$/.exec(line);
+        if (skip > 0) {
+            if (heading && heading[1].length <= skip) skip = 0;
+            else {
+                if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+                continue;
+            }
+        } else if (skip === -1) {
+            if (line.trim() === '') skip = 0;
+            continue;
+        }
+        if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+        if (heading && TLDR.test(heading[2].trim())) { skip = heading[1].length; continue; }
+        if (!fence && TLDR.test(line.trim())) { skip = -1; continue; }
+        out.push(line);
+    }
+    return out.join('\n');
+}
 
 let db;
 
@@ -72,7 +110,9 @@ export function openDb(path = dbPath()) {
     for (let v = version; v < MIGRATIONS.length; v++) {
         conn.exec('BEGIN');
         try {
-            conn.exec(MIGRATIONS[v]);
+            const step = MIGRATIONS[v];
+            if (typeof step === 'function') step(conn);
+            else conn.exec(step);
             conn.exec(`PRAGMA user_version = ${v + 1}`);
             conn.exec('COMMIT');
         } catch (error) {

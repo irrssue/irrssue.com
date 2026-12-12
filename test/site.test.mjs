@@ -15,7 +15,7 @@ const md = await import('../src/lib/markdown.js');
 const content = await import('../src/lib/content.js');
 const admin = await import('../src/lib/admin.js');
 const auth = await import('../src/lib/auth.js');
-const { getDb } = await import('../src/lib/db.js');
+const { getDb, stripTldr } = await import('../src/lib/db.js');
 const { assetVersions, buildId } = await import('../scripts/asset-versions.mjs');
 const { asset } = await import('../src/lib/assets.js');
 const { countWord, topicColumns, topicLook, workSubline } = await import('../src/lib/design.js');
@@ -313,5 +313,12 @@ describe('peek card data', () => {
         assert.equal(content.peekLabel({ tag: 'AI', body: 'one two' }), 'AI · about 1 min read');
         assert.equal(content.peekLabel({ tag: '', body: 'one two' }), 'about 1 min read');
         assert.equal(content.longDate('2026-07-30'), 'Jul 30, 2026');
+    });
+});
+
+describe('TL;DR removal', () => {
+    test('drops a TL;DR heading section and TL;DR paragraphs, keeps code', () => {
+        const body = '# Title\n\nIntro\n\n## TL;DR\n\nShort version.\n\nMore.\n\n## Next\n\n**TL;DR:** gone\nstill gone\n\nKept\n\n```\n## TL;DR in code\n```';
+        assert.equal(stripTldr(body), '# Title\n\nIntro\n\n## Next\n\nKept\n\n```\n## TL;DR in code\n```');
     });
 });

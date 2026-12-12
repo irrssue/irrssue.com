@@ -11,12 +11,6 @@ draft: false
 
 *How a 400 error with 6% subscription usage led to a multi-hour investigation across two parallel AI agents, a stale process, and a provider rewrite.*
 
-## TL;DR
-
-Hermes; my agent runtime that wraps Claude Code; was silently billing every request to a separate "extra usage" credit pool instead of my Claude Pro subscription, even while my weekly plan usage sat at 6%. The root cause wasn't a rate limit, a burst window, or a leaked API key. It was Hermes's native `anthropic` provider making direct OAuth-token HTTP calls to `api.anthropic.com`; a path that, per Hermes's own docs, only draws from purchased extra-usage credits and is gated to Claude Max, not Pro. The fix was building a new `claude-code-cli` provider that spawns the actual local `claude` binary as a subprocess instead of hitting the API directly, so the request goes through the same authenticated CLI session I use every day; and inherits my Pro subscription's quota instead of bypassing it.
-
-This is the full log of how that got diagnosed, including the wrong turns.
-
 ## The trigger
 
 I run Hermes as an agent layer on top of Claude Code CLI, authenticated with my own Claude Pro subscription; no separate API key. Mid-session, a task failed with:
