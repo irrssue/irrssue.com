@@ -217,7 +217,7 @@ describe('design', () => {
         assert.match(places, /rel=\{place\.away \? 'noopener noreferrer'/);
         const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
         assert.doesNotMatch(page, /data-stones|data-enso/);
-        for (const part of ['<Horizon />', '<Places />', '<Social />']) assert.ok(page.includes(part), part);
+        for (const part of ['<Horizon', '<Places />', '<Social />']) assert.ok(page.includes(part), part);
         assert.equal(page.match(/<Music /g).length, 1);
         assert.ok(!existsSync(new URL('../public/javascript/enso.js', import.meta.url)));
         for (const file of ['../src/components/Aside.astro', '../src/pages/work/index.astro', '../src/pages/404.astro']) {
