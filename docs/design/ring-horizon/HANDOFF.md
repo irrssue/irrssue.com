@@ -8,7 +8,8 @@ Start by looking at the three screenshots in this folder, then read this file.
 | `home.png` | Home, 1440×900 |
 | `writing.png` | `/writing/`, 1440×900 |
 | `bookmarks.png` | `/bookmarks/`, 1440×900 |
-| `reference/*.html` | The same three screens as plain static HTML. Exact CSS values live here (sizes, gaps, colours, SVG). Reference only: not served, not production code. |
+| `post.png`, `post-mobile.png` | A single post, 1440 wide and 375 wide. Specified in `HANDOFF-POST.md`, not here. |
+| `reference/*.html` | The same screens (home, writing, bookmarks, post) as plain static HTML. Exact CSS values live here (sizes, gaps, colours, SVG). Reference only: not served, not production code. |
 
 The screenshots use placeholder content (`[Post title]`, `[domain.com]`). Real content comes from the database through `src/lib/content.js`.
 
