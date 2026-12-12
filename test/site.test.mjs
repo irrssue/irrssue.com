@@ -211,15 +211,19 @@ describe('design', () => {
         assert.ok(existsSync(new URL('../public/javascript/work.js', import.meta.url)));
     });
 
-    test('every page reaches the four places or Writing, and the homepage draws its ring in the page itself', () => {
+    test('every page reaches the four places or Writing, and the homepage shows them as tiles', () => {
         const places = readFileSync(new URL('../src/lib/places.js', import.meta.url), 'utf8');
         for (const place of ["'/work/'", "'https://www.youtube.com/@irrssue', away: true", "'/writing/'", "'/bookmarks/'"]) assert.ok(places.includes(place), place);
         const row = readFileSync(new URL('../src/components/Places.astro', import.meta.url), 'utf8');
         assert.match(row, /rel=\{place\.away \? 'noopener noreferrer'/);
         const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
         assert.doesNotMatch(page, /data-stones|data-enso/);
-        for (const part of ['<Horizon', '<Places />', '<Social />']) assert.ok(page.includes(part), part);
+        for (const part of ['<Tiles />', '<Social />']) assert.ok(page.includes(part), part);
+        assert.doesNotMatch(page, /<Horizon|<Places/);
         assert.equal(page.match(/<Music /g).length, 1);
+        const tiles = readFileSync(new URL('../src/components/Tiles.astro', import.meta.url), 'utf8');
+        assert.match(tiles, /PLACES\.map/);
+        assert.match(tiles, /rel=\{place\.away \? 'noopener noreferrer'/);
         assert.ok(!existsSync(new URL('../public/javascript/enso.js', import.meta.url)));
         for (const file of ['../src/components/Aside.astro', '../src/pages/work/index.astro', '../src/pages/404.astro']) {
             assert.match(readFileSync(new URL(file, import.meta.url), 'utf8'), /<Places /, file);

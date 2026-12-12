@@ -1,0 +1,20 @@
+---
+// The way around the site from the homepage: four coloured square tiles, each
+// a link with its outline icon, its name and an arrow. Videos opens YouTube in
+// a new tab.
+import { PLACES } from '../lib/places.js';
+
+const arrow = '<path d="M7 17 17 7M8 7h9v9"></path>';
+---
+<nav class="tiles" aria-label="Sections" data-unselectable>
+    <ul>
+        {PLACES.map((place) => (
+            <li>
+                <a class={`tile b-${place.colour}`} href={place.href} target={place.away ? '_blank' : undefined} rel={place.away ? 'noopener noreferrer' : undefined} draggable="false">
+                    <svg class="tile__icon" viewBox="0 0 56 56" aria-hidden="true" focusable="false" set:html={place.icon}></svg>
+                    <span class="tile__name">{place.name}<svg class="tile__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={arrow}></svg></span>
+                </a>
+            </li>
+        ))}
+    </ul>
+</nav>

@@ -1,27 +1,21 @@
 ---
-// The homepage: one screen. The headline, the line about what I do, the
-// social links and the music, and the four places; beside them the Ring
-// Horizon, drawn once in the page itself.
+// The homepage: the headline, the line about what I do, the social links and
+// the music, and beside them four coloured tiles to the places of the site.
 import Site from '../layouts/Site.astro';
-import Horizon from '../components/Horizon.astro';
 import Music from '../components/Music.astro';
-import Places from '../components/Places.astro';
 import Social from '../components/Social.astro';
+import Tiles from '../components/Tiles.astro';
 ---
-<Site title="Saw Thura Zaw" bodyClass="home-page" sky>
-    <main class="frame frame--home">
+<Site title="Saw Thura Zaw" bodyClass="home-page">
+    <main class="home">
         <div class="home__text">
-            <h1 class="home__headline">There’s so much to <em>explore</em> in this world and I want to be <em>a part of it.</em></h1>
-            <p class="home__sub">I make videos on YouTube and I’m building <a href="https://snapsher.com" target="_blank" rel="noopener noreferrer" draggable="false">snapsher.com</a>.</p>
+            <h1 class="home__headline">Hi, I am Thura. I like making <em>small, good things.</em></h1>
+            <p class="home__sub">I make videos on YouTube and I am building <a href="https://snapsher.com" target="_blank" rel="noopener noreferrer" draggable="false">snapsher.com</a>.</p>
             <div class="home__row">
                 <Social />
                 <Music shape="player" />
             </div>
-            <Places />
         </div>
-        <div class="home__art">
-            <Horizon live />
-            <p class="home__sky" aria-live="off"></p>
-        </div>
+        <Tiles />
     </main>
 </Site>
