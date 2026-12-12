@@ -697,7 +697,6 @@ html.legacy .home__sky,
 html.legacy .places__arrow,
 html.legacy .mark__arrow,
 html.legacy .mark__icon,
-html.legacy .post__band,
 html.legacy .still,
 html.legacy .work__tools,
 html.legacy .work__stage,
@@ -828,8 +827,7 @@ html.legacy .project h2 {
     color: #ffffff;
 }
 
-html.legacy .project__shot img,
-html.legacy .post__cover {
+html.legacy .project__shot img {
     display: block;
     max-width: 100%;
     height: auto;
@@ -852,10 +850,6 @@ html.legacy .post__meta {
     margin: 8px 0 24px 0;
     font-size: 13px;
     color: rgb(117, 117, 117);
-}
-
-html.legacy .post__cover {
-    margin-bottom: 24px;
 }
 
 html.legacy .end--post {
