@@ -148,6 +148,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 @keyframes beat { to { height: 11px; } }
 
 /* The player of home: a round button, the track over its artist. */
+.top .player { margin-inline-end: auto; margin-inline-start: clamp(0px, 3vw - 10px, 18px); max-width: 300px; gap: 8px; }
+.top .top__theme { flex: none; }
+@media (max-width: 479px) {
+    .top .player__meta b { font-size: 13px; }
+    .top .player__meta span { font-size: 12px; }
+}
 .player { display: none; align-items: center; gap: 12px; min-width: 0; }
 .js .player { display: flex; }
 .js .player:has([data-optional]) { display: none; }

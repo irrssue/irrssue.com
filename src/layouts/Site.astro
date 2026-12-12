@@ -58,7 +58,7 @@ const csp = [
 </head>
 <body class:list={['stillness', bodyClass]}>
     <div id="pjax-root" tabindex="-1">
-        <SiteNav />
+        <SiteNav><slot name="headerPlayer" /></SiteNav>
         <slot />
     </div><!-- #pjax-root -->
 

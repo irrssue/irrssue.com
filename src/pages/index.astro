@@ -7,6 +7,7 @@ import Social from '../components/Social.astro';
 import Tiles from '../components/Tiles.astro';
 ---
 <Site title="Saw Thura Zaw" bodyClass="home-page">
+    <Music slot="headerPlayer" shape="player" />
     <main class="home">
         <div class="home__text">
             <h1 class="home__headline">
@@ -16,7 +17,6 @@ import Tiles from '../components/Tiles.astro';
             <p class="home__sub">I make videos on <a href="https://www.youtube.com/@irrssue" target="_blank" rel="noopener noreferrer" draggable="false">YouTube</a> and I am building <a href="https://snapsher.com" target="_blank" rel="noopener noreferrer" draggable="false">snapsher.com</a>.</p>
             <div class="home__row">
                 <Social />
-                <Music shape="player" />
             </div>
         </div>
         <Tiles />
