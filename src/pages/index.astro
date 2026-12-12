@@ -8,7 +8,7 @@ import Music from '../components/Music.astro';
 import Places from '../components/Places.astro';
 import Social from '../components/Social.astro';
 ---
-<Site title="Saw Thura Zaw" bodyClass="home-page">
+<Site title="Saw Thura Zaw" bodyClass="home-page" sky>
     <main class="frame frame--home">
         <div class="home__text">
             <h1 class="home__headline">There’s so much to <em>explore</em> in this world and I want to be <em>a part of it.</em></h1>
@@ -20,7 +20,8 @@ import Social from '../components/Social.astro';
             <Places />
         </div>
         <div class="home__art">
-            <Horizon />
+            <Horizon live />
+            <p class="home__sky" aria-live="off"></p>
         </div>
     </main>
 </Site>

@@ -124,6 +124,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .horizon__line { stroke: var(--ink); opacity: .5; }
 .horizon__sun { fill: var(--clay); }
 .horizon__sun--low { opacity: .18; }
+.horizon.is-live > .horizon__sun { display: none; }
+.horizon__moon { fill: var(--ink); }
+.horizon__moon-dark { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .35; }
+.home__sky { margin-top: 12px; font: italic 300 16px/1 var(--serif); color: var(--muted); text-align: center; }
+.home__sky:empty { display: none; }
 
 /* ---- Music control: the bar of posts, Work and the missing page ---- */
 .music { display: none; align-items: center; gap: 12px; min-width: 0; font: 400 15px/1.45 var(--serif); color: var(--muted); text-align: left; -webkit-tap-highlight-color: transparent; }

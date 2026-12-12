@@ -11,12 +11,14 @@ interface Props {
     bodyClass?: string;
     /** The Work page: its roll instead of the stone engine. */
     work?: boolean;
+    /** The homepage: the live sun and moon. */
+    sky?: boolean;
 }
 
-const { title, description, bodyClass, work = false } = Astro.props;
+const { title, description, bodyClass, work = false, sky = false } = Astro.props;
 /** Loaded by javascript/capability.js in capable browsers, in this order. */
 const own = work ? '/javascript/work.js' : '/javascript/stone.js';
-const enhance = ['/javascript/now-playing.js', own, '/javascript/site.js', '/javascript/pjax.js'];
+const enhance = ['/javascript/now-playing.js', own, '/javascript/site.js', '/javascript/pjax.js', ...(sky ? ['/javascript/sky.js'] : [])];
 const styles = ['/css/stillness.css', '/css/legacy.css'];
 const fonts = ['/fonts/fraunces-latin.woff2', '/fonts/fraunces-italic-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
 
