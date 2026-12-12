@@ -1,4 +1,4 @@
-/* The homepage sky: the sun and moon cross the ring on the device's own
+﻿/* The homepage sky: the sun and moon cross the ring on the device's own
    local clock. The simple 06:00 sunrise / 18:00 sunset model keeps this
    private and deterministic without asking for location permission. The
    moon follows its real synodic month, so its rise moves from sunrise at new
@@ -10,7 +10,7 @@
     if (!svg) return;
 
     var NS = 'http://www.w3.org/2000/svg';
-    var CX = 310, HY = 330, ARC = 200, SUN_R = 34, MOON_R = 30;
+    var CX = 310, HY = 330, ARC = 200, SUN_R = 34, MOON_R = SUN_R;
     var SYNODIC = 29.530588853;
     var NEW_MOON = Date.UTC(2000, 0, 6, 18, 14); // a known new moon
 
@@ -42,54 +42,46 @@
     el('circle', { r: SUN_R, 'class': 'horizon__sun' }, sunUp);
     el('circle', { r: SUN_R, 'class': 'horizon__sun' }, sunDown);
 
-    // A real moon: a lit face with its dark seas (maria) and craters, shaded
-    // toward the rim, cut to the phase, over faint earthshine on the dark side.
-    var glow = el('radialGradient', { id: 'moon-glow' }, defs);
-    el('stop', { offset: '55%', 'class': 'horizon__moon-stop' }, glow).setAttribute('stop-opacity', '.3');
-    el('stop', { offset: '100%', 'class': 'horizon__moon-stop' }, glow).setAttribute('stop-opacity', '0');
-    var limb = el('radialGradient', { id: 'moon-limb' }, defs);
-    el('stop', { offset: '60%', 'class': 'horizon__moon-shade' }, limb).setAttribute('stop-opacity', '0');
-    el('stop', { offset: '100%', 'class': 'horizon__moon-shade' }, limb).setAttribute('stop-opacity', '.45');
-
-    // [x, y, rx, ry] in moon radii; x right, y down, seen from the north.
-    var SEAS = [
-        [-0.5, -0.05, 0.3, 0.5],   // Oceanus Procellarum
-        [-0.28, -0.42, 0.27, 0.25], // Mare Imbrium
-        [0.12, -0.35, 0.17, 0.17],  // Mare Serenitatis
-        [0.3, -0.08, 0.2, 0.16],    // Mare Tranquillitatis
-        [0.62, -0.25, 0.1, 0.08],   // Mare Crisium
-        [0.57, 0.17, 0.09, 0.13],   // Mare Fecunditatis
-        [-0.2, 0.45, 0.17, 0.15]    // Mare Nubium
-    ];
-    var CRATERS = [
-        [-0.1, 0.72, 0.06],  // Tycho
-        [-0.37, 0.02, 0.05], // Copernicus
-        [-0.64, -0.04, 0.045], // Kepler
-        [0.3, 0.5, 0.05],
-        [0.05, 0.18, 0.04],
-        [-0.55, 0.5, 0.04],
-        [0.68, 0.45, 0.035]
-    ];
+    // A low-poly moon: a ten-sided disc of flat facets as big as the sun. The
+    // lit part is cut to the phase; the rest stays as a faint shadow of the
+    // moon, so the new moon is still seen as a dark disc.
+    var N = 10;
+    function ring(r, turn) {
+        var pts = [];
+        for (var k = 0; k < N; k++) {
+            var a = (k + turn) * 2 * Math.PI / N - Math.PI / 2;
+            pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        return pts;
+    }
+    var OUTER = ring(MOON_R, 0), INNER = ring(MOON_R * 0.55, 0.5);
+    function pts(list) {
+        return list.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    }
+    // The flat shade of each facet, from the centre outward (paper over ink).
+    var SHADE = [.0, .22, .08, .3, .12, .0, .26, .1, .34, .16,
+                 .18, .06, .28, .1, .2, .3, .04, .24, .12, .32,
+                 .08, .26, .14, .02, .22, .3, .1, .18, .06, .24];
+    var facets = [];
+    for (var k = 0; k < N; k++) {
+        var k2 = (k + 1) % N, c = INNER[k], c2 = INNER[k2];
+        facets.push([[0, 0], c, c2]);
+        facets.push([OUTER[k], OUTER[k2], c]);
+        facets.push([c, c2, OUTER[k2]]);
+    }
 
     var moonUp = body('moon', 'sky-up'), moonDown = body('moon', 'sky-down', true);
     var moonParts = [];
     [moonUp, moonDown].forEach(function (g, i) {
-        el('circle', { r: MOON_R * 1.9, fill: 'url(#moon-glow)', 'class': 'horizon__moon-glow' }, g);
-        el('circle', { r: MOON_R, 'class': 'horizon__moon-dark' }, g);
+        el('polygon', { points: pts(OUTER), 'class': 'horizon__moon-dark' }, g);
         var cut = el('clipPath', { id: 'moon-lit-' + i }, defs);
         moonParts.push(el('path', {}, cut));
         var lit = el('g', { 'clip-path': 'url(#moon-lit-' + i + ')' }, g);
-        el('circle', { r: MOON_R, 'class': 'horizon__moon' }, lit);
-        SEAS.forEach(function (s) {
-            el('ellipse', { cx: (s[0] * MOON_R).toFixed(1), cy: (s[1] * MOON_R).toFixed(1),
-                rx: (s[2] * MOON_R).toFixed(1), ry: (s[3] * MOON_R).toFixed(1),
-                'class': 'horizon__moon-sea' }, lit);
+        el('polygon', { points: pts(OUTER), 'class': 'horizon__moon' }, lit);
+        facets.forEach(function (t, n) {
+            el('polygon', { points: pts(t), 'class': 'horizon__moon-facet',
+                'fill-opacity': SHADE[n % SHADE.length] }, lit);
         });
-        CRATERS.forEach(function (c) {
-            el('circle', { cx: (c[0] * MOON_R).toFixed(1), cy: (c[1] * MOON_R).toFixed(1),
-                r: (c[2] * MOON_R).toFixed(1), 'class': 'horizon__moon-crater' }, lit);
-        });
-        el('circle', { r: MOON_R, fill: 'url(#moon-limb)' }, lit);
     });
 
     // Where a body is on its arc, as an hour angle in hours after rising.
@@ -150,9 +142,7 @@
         }
 
         var ph = phasePath(age, MOON_R);
-        var lit = (1 - Math.cos(2 * Math.PI * age / SYNODIC)) / 2; // 0 new, 1 full
         for (var i = 0; i < 2; i++) {
-            clips.moon[i].querySelector('.horizon__moon-glow').setAttribute('opacity', (0.15 + 0.85 * lit).toFixed(2));
             moonParts[i].setAttribute('d', ph.d);
             moonParts[i].setAttribute('transform', ph.flip ? 'scale(-1 1)' : '');
         }
