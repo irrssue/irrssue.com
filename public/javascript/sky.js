@@ -1,8 +1,9 @@
-/* The homepage sky: the sun and the moon cross the ring on the device's own
-   clock. Sunrise is taken as 06:00 and sunset as 18:00 local time (no
-   location is asked for and nothing is fetched). The moon is on the same
-   arc but runs late by its age: it rises with the sun at new moon and at
-   sunset when full. Without this script the drawing keeps its low sun. */
+/* The homepage sky: the sun and moon cross the ring on the device's own
+   local clock. The simple 06:00 sunrise / 18:00 sunset model keeps this
+   private and deterministic without asking for location permission. The
+   moon follows its real synodic month, so its rise moves from sunrise at new
+   moon to sunset at full moon. Without this script the drawing keeps its low
+   sun. */
 (function () {
     if (!window.SITE_MODERN) return;
     var svg = document.querySelector('.horizon--live');
@@ -119,7 +120,7 @@
         else if (near(h, 18, 0.5)) text = 'Sunset';
         else if (near(h, moonRise, 0.5)) text = 'Moonrise';
         else if (near(h, moonSet, 0.5)) text = 'Moonset';
-        else if (near(h, 12, 1)) text = 'Noon';
+        else if (near(h, 12, 0.5)) text = 'Noon sun';
         else if (moonShown && moonS > 0 && (sunS < 0) && age > 13.3 && age < 16.2) text = 'Full moon';
         else if (sunS > 0) text = h < 12 ? 'Morning' : 'Afternoon';
         else if (moonS > 0) text = phaseName(age);
