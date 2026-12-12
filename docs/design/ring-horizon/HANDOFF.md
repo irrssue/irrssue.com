@@ -1,3 +1,5 @@
+> **Superseded** for the home, /writing, /bookmarks and post pages by `docs/design/tiles/HANDOFF.md`. This file stays as history. `/work` keeps its current design.
+
 # Ring Horizon — design handoff for Claude Code
 
 Redesign of the home page, `/writing/` and `/bookmarks/`, plus the site header, in the "Ring Horizon" direction Liam picked.
