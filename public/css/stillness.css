@@ -42,6 +42,8 @@
     --b-sky: #7b98b8;
     --b-oat: #b9ad9a;
     --b-heather: #9b99b4;
+    /* Text and icons on the coloured tiles and dots, in both themes. */
+    --tile-ink: #171612;
     --art-line: #141413;
     --art-paper: #faf9f5;
     --serif: 'Fraunces', Georgia, serif;
@@ -107,15 +109,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 /* The pages laid out on --side keep the header to the same margin. */
 .work-page .top, .lost-page .top, .post-page .top { left: var(--side); right: var(--side); }
 
-/* ---- The four places: a list with a rule above it ---- */
-.places { max-width: 280px; padding-top: 12px; border-top: 1px solid var(--line); }
-.places a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font: italic 400 26px/1.2 var(--serif); text-decoration: none; }
+/* ---- The four places: a row of coloured dots and names ---- */
+.places ul { display: flex; flex-wrap: wrap; gap: 0 32px; }
+.places a { display: flex; align-items: center; gap: 12px; min-height: 48px; font: 300 20px/1.2 var(--serif); text-decoration: none; }
 .places a:hover { color: var(--clay); }
-.places__arrow { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
-.places a:hover .places__arrow { transform: translate(2px, -2px); }
-.places a[aria-current] { justify-content: flex-start; color: var(--clay); }
-.places a[aria-current]::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--clay); }
-.places a[aria-current] .places__arrow { display: none; }
+.places__dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+/* The page you are on: a ring with a gap round its dot. */
+.places a[aria-current] .places__dot { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--ink); }
 
 /* ---- The Ring Horizon ---- */
 .horizon { display: block; width: 100%; height: auto; overflow: visible; }
@@ -357,14 +357,12 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 /* ---- Reading pages: the content, then a footer at its end ---- */
 .read-page #pjax-root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .read { margin: 0 var(--side); padding: 74px 0 40px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 56px); }
-.end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: auto var(--side) 0; padding: 24px 0 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
-.end .places { flex: 1 0 100%; max-width: none; margin-bottom: 12px; }
-.end .places ul { max-width: 280px; }
+.end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; margin: auto var(--side) 0; padding: 12px 0 28px; padding-bottom: max(28px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.end .places { flex: 1 1 auto; }
 .end .music { min-height: 34px; }
 .end .music__track { max-width: 176px; }
 .end .music__eq { display: none; }
 .end .social { flex: none; margin: 0 -12px 0 auto; }
-.end--more .social { margin-left: -12px; }
 
 /* The ink drawings: a paper blob and strokes that draw themselves in. */
 .art { overflow: visible; }

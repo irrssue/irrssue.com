@@ -1,21 +1,17 @@
 ---
-// The four ways around the site, as a list: in the left column of home,
-// Writing and Bookmarks, and in the footer of every other page. The page you
-// are on is marked with a dot instead of the arrow.
+// The four ways around the site as a row of coloured dots and names: the
+// footer of Writing, Bookmarks, Work and the missing page. The page you are
+// on has a ring round its dot.
+import { PLACES } from '../lib/places.js';
+
 interface Props { current?: 'Work' | 'Writing' | 'Bookmarks'; }
 
 const { current } = Astro.props;
-const places = [
-    { name: 'Work', href: '/work/' },
-    { name: 'Videos', href: 'https://www.youtube.com/@irrssue', away: true },
-    { name: 'Writing', href: '/writing/' },
-    { name: 'Bookmarks', href: '/bookmarks/' },
-];
 ---
 <nav class="places" aria-label="Sections" data-unselectable>
     <ul>
-        {places.map((place) => (
-            <li><a href={place.href} target={place.away ? '_blank' : undefined} rel={place.away ? 'noopener noreferrer' : undefined} aria-current={current === place.name ? 'page' : undefined} draggable="false">{place.name}<svg class="places__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"></path></svg></a></li>
+        {PLACES.map((place) => (
+            <li><a href={place.href} target={place.away ? '_blank' : undefined} rel={place.away ? 'noopener noreferrer' : undefined} aria-current={current === place.name ? 'page' : undefined} draggable="false"><span class={`places__dot b-${place.colour}`} aria-hidden="true"></span><span>{place.name}</span></a></li>
         ))}
     </ul>
 </nav>

@@ -212,9 +212,10 @@ describe('design', () => {
     });
 
     test('every page reaches the four places or Writing, and the homepage draws its ring in the page itself', () => {
-        const places = readFileSync(new URL('../src/components/Places.astro', import.meta.url), 'utf8');
+        const places = readFileSync(new URL('../src/lib/places.js', import.meta.url), 'utf8');
         for (const place of ["'/work/'", "'https://www.youtube.com/@irrssue', away: true", "'/writing/'", "'/bookmarks/'"]) assert.ok(places.includes(place), place);
-        assert.match(places, /rel=\{place\.away \? 'noopener noreferrer'/);
+        const row = readFileSync(new URL('../src/components/Places.astro', import.meta.url), 'utf8');
+        assert.match(row, /rel=\{place\.away \? 'noopener noreferrer'/);
         const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
         assert.doesNotMatch(page, /data-stones|data-enso/);
         for (const part of ['<Horizon', '<Places />', '<Social />']) assert.ok(page.includes(part), part);
