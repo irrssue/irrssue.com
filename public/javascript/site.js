@@ -52,10 +52,34 @@
         });
     }
 
+    function greetVisitor() {
+        var heading = document.querySelector('[data-greeting]');
+        if (!heading) return;
+        var timer;
+        function refresh() {
+            var now = new Date();
+            var hour = now.getHours();
+            var greeting = hour < 1 || hour >= 21 ? 'Goodnight'
+                : hour < 4 ? 'Hello Night Owl'
+                : hour < 12 ? 'Good morning'
+                : hour < 16 ? 'Good afternoon' : 'Good evening';
+            if (heading.textContent !== greeting) heading.textContent = greeting;
+            var next = new Date(now);
+            next.setHours(hour + 1, 0, 0, 0);
+            window.clearTimeout(timer);
+            timer = window.setTimeout(refresh, next - now);
+        }
+        refresh();
+        on(document, 'visibilitychange', refresh);
+        on(window, 'pageshow', refresh);
+        cleanups.push(function () { window.clearTimeout(timer); });
+    }
+
     function setup() {
         cleanups.forEach(function (undo) { undo(); });
         cleanups = [];
         revealEmail();
+        greetVisitor();
     }
 
     setup();

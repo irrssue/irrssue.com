@@ -8,6 +8,35 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
+test('Home greets visitors at local time boundaries and after navigation', () => {
+    let hour = 0, minute = 59, timer, heading = {};
+    class Clock extends Date {
+        constructor(value) { super(value ?? new Date(2026, 5, 12, hour, minute).getTime()); }
+    }
+    const events = new EventTarget();
+    const document = Object.assign(events, { querySelector: () => heading, querySelectorAll: () => [] });
+    const window = Object.assign(new EventTarget(), {
+        setTimeout(fn, delay) { timer = { fn, delay }; return timer; },
+        clearTimeout(id) { if (id === timer) timer = null; },
+    });
+    runInNewContext(readFileSync(new URL('../public/javascript/site.js', import.meta.url), 'utf8'), { window, document, Date: Clock });
+    assert.equal(heading.textContent, 'Goodnight');
+    assert.equal(timer.delay, 60000);
+    for (const [start, text] of [[1,'Hello Night Owl'], [4,'Good morning'], [12,'Good afternoon'], [16,'Good evening'], [21,'Goodnight']]) {
+        hour = start;
+        minute = 0;
+        timer.fn();
+        assert.equal(heading.textContent, text);
+    }
+    heading = null;
+    document.dispatchEvent(new Event('pjax:swap'));
+    assert.equal(timer, null);
+    hour = 9;
+    heading = {};
+    document.dispatchEvent(new Event('pjax:swap'));
+    assert.equal(heading.textContent, 'Good morning');
+});
+
 const dir = mkdtempSync(join(tmpdir(), 'irrssue-test-'));
 process.env.SITE_DB = join(dir, 'site.db');
 
