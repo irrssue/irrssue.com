@@ -241,7 +241,7 @@ describe('design', () => {
         assert.match(tiles, /PLACES\.map/);
         assert.match(tiles, /rel=\{place\.away \? 'noopener noreferrer'/);
         assert.ok(!existsSync(new URL('../public/javascript/enso.js', import.meta.url)));
-        for (const file of ['../src/pages/writing/index.astro', '../src/pages/bookmarks/index.astro', '../src/pages/work/index.astro', '../src/pages/404.astro']) {
+        for (const file of ['../src/pages/writing/index.astro', '../src/pages/404.astro']) {
             assert.match(readFileSync(new URL(file, import.meta.url), 'utf8'), /<Places /, file);
         }
         // A post leads back to Writing, which carries them.

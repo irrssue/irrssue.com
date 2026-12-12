@@ -1,30 +1,18 @@
 ---
 // Saved articles and pages, newest first. Each one is a row that is its link.
-// The category pills above them filter the list; they need scripts, so
-// without scripts they stay hidden and every bookmark is shown.
 import Site from '../../layouts/Site.astro';
-import Places from '../../components/Places.astro';
-import Social from '../../components/Social.astro';
-import { bookmarks, topicName } from '../../lib/content.js';
+import { bookmarks } from '../../lib/content.js';
 import { markTags, topicKey } from '../../lib/design.js';
 
 const entries = bookmarks();
-const { tags, colourOf } = markTags(entries);
+const { colourOf } = markTags(entries);
 const link = '<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"></path><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"></path>';
 const arrow = '<path d="M7 17 17 7M8 7h9v9"></path>';
 ---
-<Site title="Bookmarks - Saw Thura Zaw" description="Articles and pages worth keeping." bodyClass="list-page bookmarks-page" bookmarks>
-    <main class="page">
+<Site title="Bookmarks - Saw Thura Zaw" description="Articles and pages worth keeping." bodyClass="list-page bookmarks-page">
+    <main class="page page--narrow">
         <h1 class="page__title">Bookmarks<span>.</span></h1>
         <p class="page__sub">Links worth keeping.</p>
-        {tags.length > 0 && (
-            <ul class="chips" aria-label="Categories" hidden>
-                <li><button type="button" class="chip" aria-pressed="true" data-tag="">All</button></li>
-                {tags.map((tag) => (
-                    <li><button type="button" class="chip" aria-pressed="false" data-tag={tag.id}><i class={`dot b-${tag.colour}`} aria-hidden="true"></i>{topicName(tag.name)}</button></li>
-                ))}
-            </ul>
-        )}
         {entries.length > 0 ? (
             <ol class="marks">
                 {entries.map((entry) => (
@@ -39,8 +27,4 @@ const arrow = '<path d="M7 17 17 7M8 7h9v9"></path>';
             </ol>
         ) : <p class="empty">Nothing kept yet.</p>}
     </main>
-    <footer class="end end--page">
-        <Places current="Bookmarks" />
-        <Social />
-    </footer>
 </Site>

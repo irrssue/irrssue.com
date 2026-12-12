@@ -107,7 +107,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .top__theme svg { width: 18px; height: 18px; }
 .js .top__theme { display: grid; }
 /* The pages laid out on --side keep the header to the same margin. */
-.work-page .top, .lost-page .top { left: var(--side); right: var(--side); }
+.lost-page .top { left: var(--side); right: var(--side); }
 
 /* ---- The four places: a row of coloured dots and names ---- */
 .places ul { display: flex; flex-wrap: wrap; gap: 0 32px; }
@@ -221,6 +221,8 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .page { flex: 1 0 auto; width: min(1248px, calc(100% - 2 * var(--pad))); margin: 0 auto; padding: 140px 0 72px; }
 .page__title { font: 300 clamp(56px, 8vw, 112px)/1 var(--serif); letter-spacing: -.03em; }
 .page__title span { color: var(--clay); }
+.page--narrow { width: min(1248px, calc(100% - 2 * var(--pad))); }
+@media (min-width: 900px) { .page--narrow { width: 60%; } }
 .page__sub { max-width: 520px; margin-top: 24px; font: 400 18px/1.55 var(--sans); color: var(--muted); }
 .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
 
@@ -236,12 +238,7 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 
 /* Bookmarks: category pills, then a row a link (a circle, the title and a note,
    the host) with a rule between rows */
-.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 56px; }
-.chips[hidden] { display: none; }
-.chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border: 1px solid var(--line-strong); border-radius: 999px; font: 400 15px/1 var(--sans); color: var(--ink); }
-.chip:hover { border-color: var(--clay); color: var(--clay); }
-.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.marks { margin-top: 40px; border-bottom: 1px solid var(--line); }
+.marks { margin-top: 56px; border-bottom: 1px solid var(--line); }
 .mark { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-height: 104px; padding: 16px 0; border-top: 1px solid var(--line); text-decoration: none; }
 .mark__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--tile-ink); }
 .mark__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -540,7 +537,7 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
         body.stillness.work-page, body.stillness.lost-page { --side: max(calc(var(--f) * 96), calc((100% - var(--f) * 1088) / 2)); --vo: max(0px, calc((100vh - var(--f) * 760) / 2)); }
     }
 
-    .work-page .top, .lost-page .top { top: max(20px, calc(var(--vo) + var(--f) * 32)); }
+    .lost-page .top { top: max(20px, calc(var(--vo) + var(--f) * 32)); }
 
     .work, .lost { display: block; position: relative; height: 100vh; min-height: calc(var(--f) * 760); padding: 0; }
     @supports (height: 100dvh) {
