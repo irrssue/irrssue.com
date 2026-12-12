@@ -741,7 +741,7 @@ html.legacy .side__mark {
 }
 
 html.legacy .home__headline em {
-    font-style: italic;
+    font-style: normal;
 }
 
 html.legacy .places ul {

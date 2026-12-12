@@ -190,7 +190,7 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .home { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 48px 72px; width: min(1248px, calc(100% - 2 * var(--pad))); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 120px 0 72px; }
 .home__text { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .home__headline { font: 300 clamp(40px, 4.8vw, 68px)/1.08 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
-.home__headline em { display: block; margin-top: .32em; font-size: .72em; font-style: italic; color: var(--clay); }
+.home__headline em { display: block; margin-top: .32em; font-size: .72em; font-style: normal; color: var(--clay); }
 .home__sub { max-width: 440px; font: 400 18px/1.55 var(--sans); color: var(--muted); }
 .home__sub a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--clay); text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .home__sub a:hover { color: var(--clay); }
