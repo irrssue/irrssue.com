@@ -17,10 +17,9 @@ One column, centered, `width: min(660px, 100%)`, top padding 152px at 1440 (keep
 
 Top to bottom, all centered:
 1. **Title**, Fraunces 300, `clamp(38px, 4.2vw, 58px)`, line-height 1.08, letter-spacing −0.02em, `text-wrap: balance`, margin 32px above and 24px below. Replaces the 600-weight sans h1.
-2. **Summary line** (italic Fraunces 300, 23px, muted, max-width 520px, 28px below): one sentence about the post. The mockup has it; posts have no summary field today. Either leave it out, or take the opening sentence of the post, or ask Liam. Do not add a schema field without a `MIGRATIONS` entry.
-3. **Meta line**, sans 14px, muted, 56px below: `date · Topic · N min read`, using `<time datetime>`. Today the order is topic first; the mockup puts the date first.
-4. **Body**.
-5. **Footer**: a 1px `--line` rule, 72px above it, then "← All writing" on the left and the social icons on the right (same `Social` component). The existing `.end` footer (`Places`, `Music`, `Social`) can stay at the bottom; do not show the social icons twice.
+2. **Meta line**, sans 14px, muted, 28px below the title, 56px above the body: `date · Topic · N min read`, using `<time datetime>`. Today the order is topic first; the mockup puts the date first. There is no summary line under the title (Liam removed it).
+3. **Body**.
+4. **Footer**: a 1px `--line` rule, 72px above it, then "← All writing" on the left and the social icons on the right (same `Social` component). The existing `.end` footer (`Places`, `Music`, `Social`) can stay at the bottom; do not show the social icons twice.
 
 Cover images: if a post has `cover`, show it as the first figure in the body at 16:9, same style as body images (not a coloured band).
 
@@ -37,7 +36,7 @@ Fraunces 400, 20px, line-height 1.72, ink colour, about 70 characters per line. 
 | Element | Spec |
 | --- | --- |
 | Paragraph | margin `0 0 1.4em` |
-| First paragraph | drop cap: accent colour, Fraunces 300, `4.4em`, line-height .85, float left, padding `6px 12px 0 0`. Use `::first-letter` on `.post-content > p:first-child`. Only when the post opens with a paragraph; the mockup's drop cap is a `[` because the text is a placeholder, so also check posts that begin with a quote, number or emoji and skip the drop cap there. |
+| First paragraph | drop cap on every post (Liam confirmed): accent colour, Fraunces 300, `4.4em`, line-height .85, float left, padding `6px 12px 0 0`. Use `::first-letter` on `.post-content > p:first-child`. It applies when the post opens with a paragraph; a post that opens with a heading, image or list gets none. The mockup's drop cap is a `[` only because its text is a placeholder. |
 | h2 | Fraunces 300, 30px, line-height 1.2, letter-spacing −0.01em, margin `2.3em 0 .6em`. h3 and below step down from here in the same serif at weight 400. Replaces the 600-weight sans headings. |
 | Link | ink colour, 1px accent underline, offset 4px; accent text on hover |
 | Blockquote | no left border. Centered, Fraunces italic 300, 27px, line-height 1.38, accent colour, margin `2.2em 0` |
@@ -62,7 +61,7 @@ The mockup is the **light** theme. Map every colour to a token; the dark theme u
 | `#E2DED3` code and image slots | `--soft` |
 | `#A8452B` drop cap, links, quote | `--clay` / `--clay-text` |
 
-The mockup's paper `#F4EFE4` is a warmer cream than the light `--paper` already in `stillness.css` (`#ece9e1`). Liam chose this cream for the post page. Ask him whether to change the light `--paper` (and `--card` / `--veil` to match) for the whole site, or leave the site as is. Do not make a post-only paper colour.
+The mockup's paper `#F4EFE4` is a warmer cream than the light `--paper` now in `stillness.css` (`#ece9e1`). **Liam decided: use the cream on every page.** Change the light-theme `--paper` to `#f4efe4` in `:root[data-theme="light"]`, and adjust `--veil` (`rgba(244, 239, 228, .82)`) and `--card` so they still sit right on it. Check contrast of `--muted` (`#5f5c54`) and `--clay` (`#a8452b`) on the new paper (both stay above 4.5:1), and look at home, Writing, Bookmarks, Work and the 404 page in light. Do not make a post-only paper colour. The dark theme is unchanged.
 
 ## Header
 
@@ -83,8 +82,8 @@ Same as the other pages: wordmark "Thura Zaw" top-left (absolute, 32px from the 
 - `npm test` and `npm run build` pass and the built site loads a post.
 - Update the Design Direction section of `CLAUDE.md`: it now says posts keep their hand-drawn ink band, which this design removes. Ask Liam first if you want to keep the band.
 
-## Open questions for Liam
+## Decided by Liam
 
-1. Change the light `--paper` site-wide to the warmer cream, or keep the current one?
-2. Summary line under the title: leave out, use each post's opening sentence, or add a field?
-3. Show the drop cap on every post?
+- Warmer cream light paper (`#f4efe4`) on every page.
+- No summary line under the title.
+- Drop cap on every post.
