@@ -126,7 +126,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .horizon__sun--low { opacity: .18; }
 .horizon.is-live > .horizon__sun { display: none; }
 .horizon__moon { fill: var(--ink); }
-.horizon__moon-dark { fill: var(--ink); fill-opacity: .16; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; opacity: .55; }
 .horizon__moon-facet { fill: var(--paper); }
 .home__sky { margin-top: 12px; font: italic 300 16px/1 var(--serif); color: var(--muted); text-align: center; }
 .home__sky:empty { display: none; }

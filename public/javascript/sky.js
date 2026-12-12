@@ -2,8 +2,7 @@
    local clock. The simple 06:00 sunrise / 18:00 sunset model keeps this
    private and deterministic without asking for location permission. The
    moon owns the night: it rises at sunset and sets at sunrise, so the ring is
-   never empty, while its phase follows the real synodic month (a new moon is
-   still drawn as a dark shadow). Without this script the drawing keeps its low
+   never empty, while its phase follows the real synodic month. Without this script the drawing keeps its low
    sun. */
 (function () {
     if (!window.SITE_MODERN) return;
@@ -44,8 +43,7 @@
     el('circle', { r: SUN_R, 'class': 'horizon__sun' }, sunDown);
 
     // A low-poly moon: a ten-sided disc of flat facets as big as the sun. The
-    // lit part is cut to the phase; the rest stays as a faint shadow of the
-    // moon, so the new moon is still seen as a dark disc.
+    // lit part is cut to the phase; the unlit part is not drawn.
     var N = 10;
     function ring(r, turn) {
         var pts = [];
@@ -74,7 +72,6 @@
     var moonUp = body('moon', 'sky-up'), moonDown = body('moon', 'sky-down', true);
     var moonParts = [];
     [moonUp, moonDown].forEach(function (g, i) {
-        el('polygon', { points: pts(OUTER), 'class': 'horizon__moon-dark' }, g);
         var cut = el('clipPath', { id: 'moon-lit-' + i }, defs);
         moonParts.push(el('path', {}, cut));
         var lit = el('g', { 'clip-path': 'url(#moon-lit-' + i + ')' }, g);
