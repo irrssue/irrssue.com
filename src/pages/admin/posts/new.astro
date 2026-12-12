@@ -3,7 +3,7 @@ import Admin from '../../../layouts/Admin.astro';
 import PostForm from '../../../components/PostForm.astro';
 import { createPost, readPostForm, today } from '../../../lib/admin.js';
 
-let post = { title: '', slug: '', date: today(), tag: '', cover: '', body: '' };
+let post = { title: '', slug: '', date: today(), cover: '', body: '' };
 let errors = {};
 
 if (Astro.request.method === 'POST') {

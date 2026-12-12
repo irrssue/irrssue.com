@@ -46,7 +46,6 @@ export function readPostForm(form, id = null) {
         title: text(form.get('title'), 200),
         slug: text(form.get('slug'), 100) || slugify(form.get('title')),
         date: text(form.get('date'), 10),
-        tag: text(form.get('tag'), 40),
         cover: text(form.get('cover'), 1000),
         body: String(form.get('body') ?? '').replace(/\r\n?/g, '\n'),
     };
@@ -58,7 +57,6 @@ export function readPostForm(form, id = null) {
         if (clash) errors.slug = 'Another post already uses this address.';
     }
     if (!validDate(post.date)) errors.date = 'Pick a date.';
-    if (post.tag && /\s/.test(post.tag)) errors.tag = 'One word, no spaces.';
     if (post.cover && !safeAssetUrl(post.cover)) errors.cover = 'Use an https:// link or a path on this site.';
     if (post.body.length > 1_000_000) errors.body = 'This post is longer than 1 MB.';
     return { post, errors };
@@ -68,16 +66,16 @@ export function createPost(post, status) {
     const now = stamp();
     const result = getDb()
         .prepare(`INSERT INTO posts (slug, title, date, tag, cover, body, status, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(post.slug, post.title, post.date, post.tag, post.cover, post.body, status, now, now);
+            VALUES (?, ?, ?, '', ?, ?, ?, ?, ?)`)
+        .run(post.slug, post.title, post.date, post.cover, post.body, status, now, now);
     return Number(result.lastInsertRowid);
 }
 
 export function updatePost(id, post, status) {
     getDb()
-        .prepare(`UPDATE posts SET slug = ?, title = ?, date = ?, tag = ?, cover = ?, body = ?, status = ?, updated_at = ?
+        .prepare(`UPDATE posts SET slug = ?, title = ?, date = ?, cover = ?, body = ?, status = ?, updated_at = ?
             WHERE id = ?`)
-        .run(post.slug, post.title, post.date, post.tag, post.cover, post.body, status, stamp(), Number(id));
+        .run(post.slug, post.title, post.date, post.cover, post.body, status, stamp(), Number(id));
 }
 
 export function deletePost(id) {

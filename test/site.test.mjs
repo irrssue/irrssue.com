@@ -84,8 +84,8 @@ describe('posts', () => {
     });
 
     test('bad input is refused with a reason', () => {
-        const { errors } = admin.readPostForm(form({ title: '', slug: 'bad slug!', date: '2026-02-30', tag: 'two words', cover: 'javascript:x' }));
-        assert.deepEqual(Object.keys(errors).sort(), ['cover', 'date', 'slug', 'tag', 'title']);
+        const { errors } = admin.readPostForm(form({ title: '', slug: 'bad slug!', date: '2026-02-30', cover: 'javascript:x' }));
+        assert.deepEqual(Object.keys(errors).sort(), ['cover', 'date', 'slug', 'title']);
     });
 
     test('two posts cannot share an address', () => {

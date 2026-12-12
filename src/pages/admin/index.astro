@@ -25,7 +25,7 @@ const flash = Astro.url.searchParams.get('welcome') ? 'Password saved. You are s
                         <span class="row__title">{post.title}</span>
                         <span class="row__meta">
                             <span class:list={['badge', { 'badge--draft': post.status === 'draft' }]}>{post.status === 'draft' ? 'Draft' : 'Published'}</span>
-                            {fullDate(post.date)}{post.tag && ` · ${post.tag}`}
+                            {fullDate(post.date)}
                         </span>
                     </a>
                     {post.status === 'published'

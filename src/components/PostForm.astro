@@ -2,7 +2,7 @@
 // The post editor. Works as a plain form; admin-assets/admin.js adds the
 // live preview, image uploads, the automatic address and Ctrl+S.
 interface Props {
-    post: { id?: number; title: string; slug: string; date: string; tag: string; cover: string; body: string; status?: string };
+    post: { id?: number; title: string; slug: string; date: string; cover: string; body: string; status?: string };
     errors?: Record<string, string>;
     flash?: string;
     url?: string;
@@ -77,11 +77,6 @@ const year = post.date ? post.date.slice(0, 4) : 'YYYY';
                 <span class="slug"><span class="muted">/writing/{year}/</span><input name="slug" value={post.slug} pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" maxlength="100" placeholder="made-from-the-title" data-slug></span>
                 {errors.slug && <span class="field__error">{errors.slug}</span>}
                 {published && <span class="muted small">Changing this breaks old links to the post.</span>}
-            </label>
-            <label class="field">
-                <span>Tag</span>
-                <input name="tag" value={post.tag} maxlength="40" placeholder="One word, like Tech">
-                {errors.tag && <span class="field__error">{errors.tag}</span>}
             </label>
             <label class="field">
                 <span>Cover image (optional)</span>
