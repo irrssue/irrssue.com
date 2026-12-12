@@ -185,10 +185,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .stage--lost .still { background-image: url('/images/stones/lost-tall.webp'); }
 .stage--lost.is-live { display: block; }
 
-/* ---- The frame of home, Writing and Bookmarks: two columns that stack on
-   a narrow screen, the left one first ---- */
-.frame { display: flex; flex-direction: column; gap: 40px; width: 100%; max-width: calc(1248px + 2 * var(--pad)); margin: 0 auto; padding: 104px var(--pad) 48px; padding-top: calc(max(20px, env(safe-area-inset-top)) + 84px); }
-.frame__main { min-width: 0; }
 
 /* Home: the words, and four tiles to the places (below the words under 900px) */
 .home { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 48px 72px; width: min(1248px, calc(100% - 2 * var(--pad))); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 120px 0 72px; }
@@ -217,13 +213,6 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
     .tile__arrow { position: absolute; top: 20px; right: 20px; }
 }
 
-/* The left column of Writing and Bookmarks */
-.side { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.side__mark { display: block; width: 112px; height: 112px; }
-.side__mark:hover .horizon__ring, .side__mark:hover .horizon__line { stroke: var(--clay); }
-.side__title { font: 300 clamp(44px, 4.6vw, 64px)/1.05 var(--serif); letter-spacing: -.02em; }
-.side__title--long { font-size: clamp(38px, 3.8vw, 54px); }
-.side .places { margin-top: 8px; }
 .empty { font-size: 19px; color: var(--muted); }
 
 /* The head Writing and Bookmarks share: a big title with a full stop, a line
@@ -244,17 +233,25 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .row__title { font: 300 clamp(24px, 2.2vw, 32px)/1.2 var(--serif); letter-spacing: -.01em; overflow-wrap: break-word; }
 .row__topic { display: inline-flex; align-items: center; gap: 8px; font: 400 13px/1.45 var(--sans); color: var(--muted); }
 .row:hover .row__title { color: var(--clay); }
-.mark__arrow { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
-.mark:hover, .mark:hover small { color: var(--clay); }
-.mark:hover .mark__arrow { transform: translate(2px, -2px); }
 
-/* Bookmarks: a grid of links, a rule above and below each */
-.marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); column-gap: 48px; padding-top: 1px; }
-.marks li { margin-top: -1px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.mark { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; min-height: 104px; padding: 16px 0; text-decoration: none; }
-.mark__text { min-width: 0; overflow-wrap: anywhere; }
-.mark small { display: block; font: 400 13px/1.45 var(--sans); color: var(--muted); }
-.mark b { display: block; margin-top: 2px; font: 300 24px/1.2 var(--serif); }
+/* Bookmarks: category pills, then a row a link (a circle, the title and a note,
+   the host) with a rule between rows */
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 56px; }
+.chips[hidden] { display: none; }
+.chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border: 1px solid var(--line-strong); border-radius: 999px; font: 400 15px/1 var(--sans); color: var(--ink); }
+.chip:hover { border-color: var(--clay); color: var(--clay); }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.marks { margin-top: 40px; border-bottom: 1px solid var(--line); }
+.mark { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-height: 104px; padding: 16px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.mark__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--tile-ink); }
+.mark__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mark__text { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.mark__title { display: block; font: 300 clamp(22px, 2vw, 28px)/1.2 var(--serif); letter-spacing: -.01em; }
+.mark__note { display: block; margin-top: 4px; font: 400 15px/1.45 var(--sans); color: var(--muted); }
+.mark__host { display: inline-flex; flex: none; align-items: center; gap: 10px; font: 400 13px/1.45 var(--sans); color: var(--muted); }
+.mark__arrow { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.mark:hover .mark__title { color: var(--clay); }
+.mark:hover .mark__arrow { transform: translate(2px, -2px); }
 
 /* A tablet gives the years a narrower column. */
 @media (max-width: 899px) { .year { grid-template-columns: 96px minmax(0, 1fr); gap: 0 24px; } }
@@ -265,16 +262,11 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 }
 @media (max-width: 599px) {
     .mark { min-height: 0; padding: 18px 0; }
-    .mark b { font-size: 22px; }
 }
 
-/* Side by side from 900px: home's two halves share the width; the list
-   pages keep a 300px column on the left. */
+/* Side by side from 900px: home's words and tiles share the width. */
 @media (min-width: 900px) {
-    .frame { flex-direction: row; gap: 32px 64px; padding-top: 120px; padding-bottom: 56px; }
     .home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .side { flex: 0 0 300px; }
-    .frame__main { flex: 1 1 480px; padding-top: 8px; }
 }
 
 /* The arrival of the homepage: a slow fade. */

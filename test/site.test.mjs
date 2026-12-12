@@ -18,7 +18,7 @@ const auth = await import('../src/lib/auth.js');
 const { getDb, stripTldr } = await import('../src/lib/db.js');
 const { assetVersions, buildId } = await import('../scripts/asset-versions.mjs');
 const { asset } = await import('../src/lib/assets.js');
-const { countWord, topicColumns, topicDot, topicLook, workSubline } = await import('../src/lib/design.js');
+const { countWord, markTags, topicColumns, topicDot, topicLook, workSubline } = await import('../src/lib/design.js');
 
 after(() => {
     getDb().close();
@@ -192,6 +192,14 @@ describe('design', () => {
         assert.equal(topicDot(''), 'oat');
     });
 
+    test('bookmark categories are the distinct tags, coloured in turn from the four place colours', () => {
+        const { tags, colourOf } = markTags([{ tag: 'AI' }, { tag: '' }, { tag: 'ai ' }, { tag: 'Tools' }, { tag: 'x1' }, { tag: 'x2' }, { tag: 'x3' }]);
+        assert.deepEqual(tags.map((t) => [t.id, t.name, t.colour]), [['ai', 'AI', 'clay'], ['tools', 'Tools', 'sage'], ['x1', 'x1', 'sky'], ['x2', 'x2', 'oat'], ['x3', 'x3', 'clay']]);
+        assert.equal(colourOf(' TOOLS'), 'sage');
+        assert.equal(colourOf(''), 'oat');
+        assert.deepEqual(markTags([]).tags, []);
+    });
+
     test('only topics with posts get a column, counted in any letter case, the drawn four first', () => {
         const posts = ['Cooking', 'personal', '', 'AI', 'Personal', 'cooking'].map((topic) => ({ topic }));
         assert.deepEqual(topicColumns(posts).map((c) => [c.id, c.name, c.count, c.art]), [
@@ -233,7 +241,7 @@ describe('design', () => {
         assert.match(tiles, /PLACES\.map/);
         assert.match(tiles, /rel=\{place\.away \? 'noopener noreferrer'/);
         assert.ok(!existsSync(new URL('../public/javascript/enso.js', import.meta.url)));
-        for (const file of ['../src/components/Aside.astro', '../src/pages/work/index.astro', '../src/pages/404.astro']) {
+        for (const file of ['../src/pages/writing/index.astro', '../src/pages/bookmarks/index.astro', '../src/pages/work/index.astro', '../src/pages/404.astro']) {
             assert.match(readFileSync(new URL(file, import.meta.url), 'utf8'), /<Places /, file);
         }
         // A post leads back to Writing, which carries them.

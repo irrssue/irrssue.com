@@ -696,6 +696,7 @@ html.legacy .horizon,
 html.legacy .home__sky,
 html.legacy .places__arrow,
 html.legacy .mark__arrow,
+html.legacy .mark__icon,
 html.legacy .still,
 html.legacy .work__tools,
 html.legacy .work__stage,
@@ -863,8 +864,8 @@ html.legacy .end--post {
 html.legacy .row__date,
 html.legacy .row__topic,
 html.legacy .row__title,
-html.legacy .mark b,
-html.legacy .mark small {
+html.legacy .mark__title,
+html.legacy .mark__note {
     display: block;
 }
 

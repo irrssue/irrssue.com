@@ -11,8 +11,8 @@ const TOPIC_LOOKS = new Map([
 
 const OTHER = { art: 'books', colour: 'oat' };
 
-/** The colours bookmark cards take in turn. */
-export const MARK_COLOURS = ['sage', 'clay', 'sky', 'heather'];
+/** The colours of bookmark categories, in turn: the four of the places. */
+export const MARK_COLOURS = ['clay', 'sage', 'sky', 'oat'];
 
 const key = (value) => String(value ?? '').trim().toLowerCase();
 
@@ -46,6 +46,18 @@ export function topicColumns(posts) {
 }
 
 export { key as topicKey };
+
+/** The categories of the bookmarks (their distinct tags, in the order they first
+    appear), each with the colour its dot and its bookmarks' circles take. A
+    bookmark without a tag gets oat. */
+export function markTags(entries) {
+    const found = new Map();
+    for (const entry of entries) {
+        const id = key(entry.tag);
+        if (id && !found.has(id)) found.set(id, { id, name: String(entry.tag).trim(), colour: MARK_COLOURS[found.size % MARK_COLOURS.length] });
+    }
+    return { tags: [...found.values()], colourOf: (tag) => found.get(key(tag))?.colour ?? 'oat' };
+}
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
