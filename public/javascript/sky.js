@@ -1,8 +1,9 @@
-﻿/* The homepage sky: the sun and moon cross the ring on the device's own
+/* The homepage sky: the sun and moon cross the ring on the device's own
    local clock. The simple 06:00 sunrise / 18:00 sunset model keeps this
    private and deterministic without asking for location permission. The
-   moon follows its real synodic month, so its rise moves from sunrise at new
-   moon to sunset at full moon. Without this script the drawing keeps its low
+   moon owns the night: it rises at sunset and sets at sunrise, so the ring is
+   never empty, while its phase follows the real synodic month (a new moon is
+   still drawn as a dark shadow). Without this script the drawing keeps its low
    sun. */
 (function () {
     if (!window.SITE_MODERN) return;
@@ -130,7 +131,7 @@
 
         var sunHours = h - 6;
         var sunS = place([sunUp, sunDown], sunHours);
-        var moonHours = ((h - 6 - age / SYNODIC * 24) % 24 + 24) % 24; // 0-12 up, 12-24 down
+        var moonHours = ((h - 18) % 24 + 24) % 24; // 0-12 up (18:00 to 06:00), 12-24 down
         var sunShown = sunS > -0.25;
         var moonS = Math.sin(Math.PI * moonHours / 12);
         var moonShown = moonS > -0.25;
@@ -148,19 +149,15 @@
         }
 
         // What the caption says.
-        var moonRise = ((6 + age / SYNODIC * 24) % 24 + 24) % 24;
-        var moonSet = (moonRise + 12) % 24;
         var text;
-        if (near(h, 6, 0.5)) text = 'Sunrise';
-        else if (near(h, 18, 0.5)) text = 'Sunset';
-        else if (near(h, moonRise, 0.5)) text = 'Moonrise';
-        else if (near(h, moonSet, 0.5)) text = 'Moonset';
+        if (h >= 5.5 && h < 6) text = 'Moonset';
+        else if (h >= 6 && h < 6.5) text = 'Sunrise';
+        else if (h >= 17.5 && h < 18) text = 'Sunset';
+        else if (h >= 18 && h < 18.5) text = 'Moonrise';
         else if (near(h, 12, 0.5)) text = 'Noon sun';
-        else if (moonShown && moonS > 0 && (sunS < 0) && age > 13.3 && age < 16.2) text = 'Full moon';
         else if (sunS > 0) text = h < 12 ? 'Morning' : 'Afternoon';
-        else if (moonS > 0) text = phaseName(age);
-        else text = 'Night';
-        if (caption && caption.textContent !== text) caption.textContent = text;
+        else if (age > 13.3 && age < 16.2) text = 'Full moon';
+        else text = phaseName(age);        if (caption && caption.textContent !== text) caption.textContent = text;
     }
 
     svg.classList.add('is-live');
