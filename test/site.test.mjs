@@ -211,7 +211,7 @@ describe('design', () => {
         assert.ok(existsSync(new URL('../public/javascript/work.js', import.meta.url)));
     });
 
-    test('every page reaches the four places, and the homepage draws its ring in the page itself', () => {
+    test('every page reaches the four places or Writing, and the homepage draws its ring in the page itself', () => {
         const places = readFileSync(new URL('../src/components/Places.astro', import.meta.url), 'utf8');
         for (const place of ["'/work/'", "'https://www.youtube.com/@irrssue', away: true", "'/writing/'", "'/bookmarks/'"]) assert.ok(places.includes(place), place);
         assert.match(places, /rel=\{place\.away \? 'noopener noreferrer'/);
@@ -220,9 +220,11 @@ describe('design', () => {
         for (const part of ['<Horizon />', '<Places />', '<Social />']) assert.ok(page.includes(part), part);
         assert.equal(page.match(/<Music /g).length, 1);
         assert.ok(!existsSync(new URL('../public/javascript/enso.js', import.meta.url)));
-        for (const file of ['../src/components/Aside.astro', '../src/components/PostPage.astro', '../src/pages/work/index.astro', '../src/pages/404.astro']) {
+        for (const file of ['../src/components/Aside.astro', '../src/pages/work/index.astro', '../src/pages/404.astro']) {
             assert.match(readFileSync(new URL(file, import.meta.url), 'utf8'), /<Places /, file);
         }
+        // A post leads back to Writing, which carries them.
+        assert.match(readFileSync(new URL('../src/components/PostPage.astro', import.meta.url), 'utf8'), /href="\/writing\/"/);
         const music = readFileSync(new URL('../src/components/Music.astro', import.meta.url), 'utf8');
         assert.equal(music.match(/id=\"npPlayBtn\"/g).length, 2, 'one in each shape, never both on a page');
     });

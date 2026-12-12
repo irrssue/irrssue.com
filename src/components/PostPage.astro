@@ -1,13 +1,10 @@
 ---
 // One post. Used by the public post address and by the admin's preview of a
-// draft.
+// draft. A centred column of text with a pill back to Writing beside it (above
+// it on a phone), and at its end a rule, All writing and the social links.
 import Site from '../layouts/Site.astro';
-import Ink from './Ink.astro';
-import Music from './Music.astro';
-import Places from './Places.astro';
 import Social from './Social.astro';
 import { longDate, readingMinutes, topicName } from '../lib/content.js';
-import { topicLook } from '../lib/design.js';
 import { renderMarkdown, safeAssetUrl } from '../lib/markdown.js';
 
 interface Props {
@@ -18,28 +15,23 @@ interface Props {
 const { post, description } = Astro.props;
 const cover = safeAssetUrl(post.cover);
 const topic = topicName(post.tag);
-const look = topicLook(topic);
 const html = renderMarkdown(post.body);
+const arrow = '<path d="M19 12H5M11 6l-6 6 6 6"></path>';
 ---
 <Site title={`${post.title} - Saw Thura Zaw`} description={description} bodyClass="read-page post-page">
     <main class="read read--post">
-        <a class="back" href="/writing/" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>All writing</a>
-        <div class:list={['band', `b-${look.colour}`, cover && 'band--cover']} data-unselectable>
-            {cover
-                ? <img src={cover} alt="" decoding="async" draggable="false">
-                : <Ink name={look.art} id="band" delay={.2} />}
-        </div>
+        <a class="pill" href="/writing/" draggable="false" data-unselectable><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={arrow}></svg>Writing</a>
         <article class="post">
             <header>
-                <p class="post__meta">{topic && <span>{topic} · </span>}<time datetime={post.date}>{longDate(post.date)}</time> · {readingMinutes(post.body)} min read</p>
                 <h1>{post.title}</h1>
+                <p class="post__meta"><time datetime={post.date}>{longDate(post.date)}</time>{topic && <span>{'\u00a0 · \u00a0'}{topic}</span>}{'\u00a0 · \u00a0'}{readingMinutes(post.body)} min read</p>
             </header>
+            {cover && <img class="post__cover" src={cover} alt="" decoding="async" draggable="false">}
             <div class="post-content" set:html={html}></div>
         </article>
     </main>
-    <footer class="end">
-        <Places current="Writing" />
-        <Music />
+    <footer class="end end--post">
+        <a class="back" href="/writing/" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={arrow}></svg>All writing</a>
         <Social />
     </footer>
 </Site>

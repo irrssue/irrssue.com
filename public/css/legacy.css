@@ -699,7 +699,6 @@ html.legacy .still,
 html.legacy .work__tools,
 html.legacy .work__stage,
 html.legacy .stage--lost,
-html.legacy .band .art,
 html.legacy .project__card,
 html.legacy .row__arrow,
 html.legacy .sr-only {
@@ -814,19 +813,37 @@ html.legacy .project h2 {
 }
 
 html.legacy .project__shot img,
-html.legacy .band img {
+html.legacy .post__cover {
     display: block;
     max-width: 100%;
     height: auto;
 }
 
-html.legacy .back svg {
+html.legacy .back svg,
+html.legacy .pill svg {
     display: none;
 }
 
-html.legacy .back {
+html.legacy .back,
+html.legacy .pill {
     display: block;
     margin-bottom: 12px;
+    font-size: 14px;
+    color: rgb(117, 117, 117);
+}
+
+html.legacy .post__meta {
+    margin: 8px 0 24px 0;
+    font-size: 13px;
+    color: rgb(117, 117, 117);
+}
+
+html.legacy .post__cover {
+    margin-bottom: 24px;
+}
+
+html.legacy .end--post {
+    border-top: 1px solid #333333;
 }
 
 html.legacy .row__meta,
@@ -898,5 +915,5 @@ html.legacy .mark small {
     #yt-player { display: none; }
 
     .social svg { width: 24px; height: 24px; fill: none; stroke: currentColor; }
-    .band .art, .player, .horizon, .places__arrow, .row__arrow, .mark__arrow { display: none; }
+    .player, .horizon, .places__arrow, .row__arrow, .mark__arrow { display: none; }
 }

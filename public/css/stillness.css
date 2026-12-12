@@ -30,6 +30,8 @@
     /* The Find box, and the paper laid over the page behind it. */
     --card: #211d17;
     --veil: rgba(21, 18, 14, .82);
+    /* The soft shadow under the floating pill on a post. */
+    --shadow: rgba(0, 0, 0, .35);
     /* The accent: the sun, italic emphasis, the current place, hover, focus. */
     --clay: #e3a25f;
     /* The accent where it colours small text. */
@@ -53,14 +55,15 @@
     color-scheme: dark;
 }
 :root[data-theme="light"] {
-    --paper: #ece9e1;
+    --paper: #f4efe4;
     --ink: #22211d;
     --muted: #5f5c54;
     --line: #c9c5b9;
     --line-strong: #b3aea1;
     --soft: #e2ded4;
-    --card: #f5f3ee;
-    --veil: rgba(236, 233, 225, .82);
+    --card: #faf7f0;
+    --veil: rgba(244, 239, 228, .82);
+    --shadow: rgba(34, 33, 29, .08);
     /* Amber cannot be read on light paper; a burnt red can. */
     --clay: #a8452b;
     --clay-text: #a8452b;
@@ -369,45 +372,64 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 .b-oat { background: var(--b-oat); }
 .b-heather { background: var(--b-heather); }
 
-/* A post */
-.read--post { padding-top: 66px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 48px); padding-bottom: 0; }
-/* Back to the list of posts, above the band. */
-.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; font: 400 14px/1.45 var(--sans); color: var(--muted); text-decoration: none; }
-.back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
-.back:hover { color: var(--clay); }
-.back:hover svg { transform: translateX(-2px); }
-.band { display: grid; place-items: center; height: 210px; border-radius: 16px; overflow: hidden; }
-.band .art { width: 190px; height: 190px; }
-.band--cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.band--cover { grid-template-rows: 100%; grid-template-columns: 100%; }
-.post { padding: 24px 0 36px; font-weight: 300; font-size: 19px; line-height: 1.62; overflow-wrap: break-word; }
-.post__meta { margin-bottom: 12px; font: 400 13px/1.45 var(--sans); color: var(--muted); }
-.post header h1 { margin-bottom: 26px; font: 600 28px/1.15 var(--sans); letter-spacing: -.03em; }
+/* A post: one centred column (docs/design/ring-horizon/HANDOFF-POST.md). The
+   pill back to Writing floats at the left, level with the title on a wide
+   screen and at the bottom on smaller ones; the footer repeats the way back. */
+.read.read--post, .end.end--post { margin-left: max(var(--side), calc((100% - 660px) / 2)); margin-right: max(var(--side), calc((100% - 660px) / 2)); }
+.read.read--post { padding: 100px 0 0; padding-top: calc(max(18px, env(safe-area-inset-top)) + 82px); }
+.pill { position: fixed; z-index: 10; left: clamp(20px, 3vw, 56px); bottom: 20px; bottom: max(20px, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: 0 4px 16px var(--shadow); font: 400 14px/1.45 var(--sans); color: var(--muted); text-decoration: none; }
+.pill:hover { border-color: var(--clay); }
+.pill svg, .back svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.pill:hover, .back:hover { color: var(--clay-text); }
+.pill:hover svg, .back:hover svg { transform: translateX(-2px); }
+.post { font-size: 20px; line-height: 1.72; overflow-wrap: break-word; }
+.post ::selection { background: var(--clay); color: var(--paper); }
+.post header { text-align: center; }
+.post header h1 { margin: 32px 0 28px; font-weight: 300; font-size: clamp(38px, 4.2vw, 58px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.post__meta { margin: 0 0 56px; font: 400 14px/1.45 var(--sans); color: var(--muted); }
+.post__cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0 0 2.2em; }
 .post-content > :first-child { margin-top: 0; }
-.post-content p { margin: 0 0 20px; }
-.post-content h1, .post-content h2, .post-content h3, .post-content h4, .post-content h5, .post-content h6 { margin: 1.7em 0 .6em; font-family: var(--sans); font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
-.post-content h1 { font-size: 1.22em; }
-.post-content h2 { font-size: 1.13em; }
-.post-content h3 { font-size: 1.02em; }
-.post-content h4, .post-content h5, .post-content h6 { font-size: .9em; }
+.post-content p { margin: 0 0 1.4em; }
+/* A drop cap on every post that opens with a paragraph. */
+.post-content > p:first-child::first-letter { float: left; padding: 6px 12px 0 0; font-weight: 300; font-size: 4.4em; line-height: .85; color: var(--clay); }
+.post-content h1, .post-content h2, .post-content h3, .post-content h4, .post-content h5, .post-content h6 { margin: 2.3em 0 .6em; font-weight: 400; line-height: 1.25; }
+.post-content h1, .post-content h2 { font-weight: 300; font-size: 30px; line-height: 1.2; letter-spacing: -.01em; }
+.post-content h3 { font-size: 24px; }
+.post-content h4, .post-content h5, .post-content h6 { font-size: 1em; }
 .post-content strong, .post-content b { font-weight: 700; }
-.post-content a { text-decoration: underline; text-decoration-color: var(--clay); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.post-content a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--clay); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .post-content a:hover { color: var(--clay-text); }
-.post-content ul, .post-content ol { margin: 0 0 20px; padding-left: 1.3em; }
-.post-content ul { list-style: disc; }
-.post-content ol { list-style: decimal; }
-.post-content li { margin: .25em 0; }
-.post-content li > ul, .post-content li > ol { margin-bottom: 0; }
-.post-content img, .post-content video { display: block; max-width: 100%; height: auto; margin: 28px auto; border-radius: 12px; }
-.post-content code { padding: .1em .32em; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); font-family: var(--mono); font-size: .76em; }
-.post-content pre { margin: 0 0 24px; padding: 16px 18px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); font-family: var(--mono); font-size: 13px; line-height: 1.6; overflow-wrap: normal; font-variant-ligatures: none; }
-.post-content pre code { padding: 0; border: 0; background: none; font-size: inherit; }
-.post-content blockquote { margin: 28px 0; padding: 2px 0 2px 20px; border-left: 3px solid var(--clay); color: var(--muted); font-style: italic; }
+.post-content ul, .post-content ol { margin: 0 0 1.4em; }
+.post-content ol { padding-left: 28px; list-style: decimal; }
+.post-content li { margin: 0 0 .5em; }
+.post-content ul > li { position: relative; padding-left: 28px; }
+.post-content ul > li::before { content: ''; position: absolute; left: 2px; top: .82em; width: 12px; height: 1px; background: var(--ink); }
+.post-content li > ul, .post-content li > ol { margin: .5em 0 0; }
+.post-content img, .post-content video { display: block; max-width: 100%; height: auto; margin: 2.2em 0; }
+.post-content code { padding: 2px 6px; border-radius: 4px; background: var(--soft); font-family: var(--mono); font-size: .78em; }
+.post-content pre { margin: 1.6em 0; padding: 20px 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); font-family: var(--mono); font-size: 14px; line-height: 1.6; overflow-wrap: normal; font-variant-ligatures: none; }
+.post-content pre code { padding: 0; border-radius: 0; background: none; font-size: inherit; }
+/* A quote: a line worth pausing on, centred, in light italic clay. */
+.post-content blockquote { margin: 2.2em 0; padding: 0; text-align: center; font-style: italic; font-weight: 300; font-size: 27px; line-height: 1.38; color: var(--clay-text); }
+.post-content blockquote p { margin: 0 0 .6em; font-weight: inherit; }
 .post-content blockquote > :last-child { margin-bottom: 0; }
-.post-content table { display: block; max-width: 100%; margin: 0 0 24px; overflow-x: auto; border-collapse: collapse; font-size: .84em; line-height: 1.45; }
+.post-content table { display: block; max-width: 100%; margin: 0 0 1.4em; overflow-x: auto; border-collapse: collapse; font: 400 15px/1.45 var(--sans); }
 .post-content th, .post-content td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
 .post-content th { background: var(--soft); font-weight: 600; }
-.post-content hr { margin: 36px 0; border: 0; border-top: 1px solid var(--line); }
+.post-content hr { margin: 3em 0; border: 0; border-top: 1px solid var(--line); }
+/* The rule, All writing and the icons; room below for the floating pill. */
+.end.end--post { flex-wrap: nowrap; margin-top: 72px; margin-bottom: 0; padding: 12px 0 88px; padding-bottom: calc(max(20px, env(safe-area-inset-bottom)) + 68px); border-top: 1px solid var(--line); }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 14px/1.45 var(--sans); color: var(--muted); text-decoration: none; }
+.end.end--post .social { margin-right: -12px; }
+@media (min-width: 700px) {
+    .read.read--post { padding-top: 120px; }
+    .post { font-size: 21px; }
+}
+@media (min-width: 900px) {
+    .read.read--post { padding-top: 152px; }
+    .pill { top: 194px; bottom: auto; }
+    .end.end--post { padding-bottom: 56px; }
+}
 
 /* ---- Small phones ---- */
 @media (max-width: 374px) {
@@ -461,12 +483,6 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .project h2 { font-size: 42px; }
     .project__desc { font-size: 20px; }
     .read { padding-top: 112px; padding-bottom: 56px; }
-    .read--post { padding-top: 92px; padding-bottom: 0; }
-    .band { height: 280px; }
-    .band .art { width: 240px; height: 240px; }
-    .post { padding-top: 36px; font-size: 21px; }
-    .post header h1 { font-size: 38px; }
-    .post-content pre { font-size: 14px; }
     .end { padding-top: 20px; }
     .end .music { font-size: 17px; }
     .end .music__track { max-width: 320px; }
@@ -546,13 +562,6 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .lost__home { padding: calc(var(--f) * 10) calc(var(--f) * 20); font-size: max(12px, calc(var(--f) * 13)); }
 
     .read { padding: calc(var(--u) * 104) 0 calc(var(--u) * 56); }
-    .read--post { padding: calc(var(--u) * 84) 0 0; }
-    .band { height: calc(var(--u) * 300); border-radius: calc(var(--u) * 16); }
-    .band .art { width: calc(var(--u) * 260); height: calc(var(--u) * 260); }
-    .post { width: calc(var(--u) * 660); max-width: 100%; margin: 0 auto; padding: calc(var(--u) * 36) 0 calc(var(--u) * 50); font-size: calc(var(--u) * 22); }
-    .post__meta { font-size: calc(var(--u) * 13); }
-    .post header h1 { margin-bottom: calc(var(--u) * 26); font-size: calc(var(--u) * 40); }
-    .post-content pre { font-size: calc(var(--u) * 14); }
     .end { padding: calc(var(--u) * 20) 0 calc(var(--u) * 28); }
     .end .music { gap: calc(var(--u) * 12); font-size: calc(var(--u) * 17); }
 }
