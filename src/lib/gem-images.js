@@ -10,7 +10,7 @@ import { allGems } from './admin.js';
 import { dbPath } from './db.js';
 import { safeHttpUrl } from './markdown.js';
 
-/** Longest widths offered to the page, in pixels. */
+/** Widths offered to the page, in pixels. */
 export const WIDTHS = [640, 1080, 1600, 2400];
 /** The tiny copy for a blurred backdrop. */
 export const GLOW_WIDTH = 64;
