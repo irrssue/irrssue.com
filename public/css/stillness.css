@@ -329,13 +329,14 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 /* The roll takes what is left of the screen; where even its least does not
    fit, the page scrolls rather than pile things up. */
 .js .work__stage { display: flex; flex-direction: column; flex: 1 0 auto; margin-top: 24px; }
-.work__shot { display: block; position: relative; flex: none; width: 600px; max-width: calc(100% - 2 * var(--side)); aspect-ratio: 30 / 17; margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
+.work__shot { display: block; position: relative; flex: none; width: 600px; max-width: calc(100% - 2 * var(--side)); margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
 /* Sideways is a swipe to the next project; up, down and pinch stay the page's.
    (No double-tap zoom, as everywhere.) */
 .work__shot { touch-action: pan-y; touch-action: pan-y pinch-zoom; }
-.work__shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; transition: opacity .22s; }
+.work__shot img { display: block; width: 100%; height: auto; transition: opacity .22s; }
 .work__shot img.is-waiting { opacity: .25; }
 .work__card { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; place-items: center; padding: 24px; border: 1px solid var(--line); border-radius: 4px; font-size: 28px; line-height: 1.2; text-align: center; overflow: hidden; overflow-wrap: anywhere; color: var(--muted); }
+.work__shot.is-text { aspect-ratio: 8 / 5; }
 .work__shot.is-text img { display: none; }
 .work__shot.is-text .work__card { display: grid; }
 /* Room for two lines of description whatever the length, so the roll stays
@@ -578,7 +579,7 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     }
     .js .work .music, .lost .music { position: absolute; z-index: 4; left: var(--side); bottom: calc(var(--vo) + var(--f) * 30); margin: 0; max-width: calc(var(--f) * 420); font-size: max(14px, calc(var(--f) * 17)); }
 
-    /* Keep the project frame at 600 x 340. Let the list take the remaining width. */
+    /* Let the image set the height of the 600px preview. Let the list take the remaining width. */
     body.stillness.work-page {
         --f: clamp(.8px, min(.078125vw, .131579vh), 1px);
         --side: max(32px, calc((100% - 1088px) / 2));
@@ -593,10 +594,10 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .js .work__none { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 200); margin: 0; }
     .js .work__tools { top: calc(var(--vo) + var(--f) * 108); gap: calc(var(--f) * 8); }
     .work__tool { padding: calc(var(--f) * 8) calc(var(--f) * 15); font-size: max(12px, calc(var(--f) * 13)); }
-    .js .work__stage { display: block; margin: 0; }
-    .work__shot { position: absolute; right: var(--side); top: calc(var(--vo) + var(--f) * 190); height: 340px; margin: 0; }
+    .js .work__stage { display: block; margin: 0; padding-top: calc(var(--vo) + var(--f) * 190); }
+    .work__shot { margin-left: auto; }
     .work__card { font-size: calc(var(--f) * 40); }
-    .work__info { position: absolute; right: var(--side); top: calc(var(--vo) + var(--f) * 190 + 364px); width: 600px; min-height: 0; margin: 0; }
+    .work__info { width: 600px; min-height: 0; margin: 24px var(--side) 0 auto; }
     .work__num { font-size: max(11px, calc(var(--f) * 12)); }
     .work__desc { -webkit-line-clamp: 3; max-height: 4.26em; margin-top: calc(var(--f) * 8); font-size: max(14px, calc(var(--f) * 21)); line-height: 1.42; }
     .work__visit { margin-top: calc(var(--f) * 12); font-size: max(12px, calc(var(--f) * 13)); }

@@ -31,7 +31,7 @@ const away = (p: { external: boolean }) => (p.external ? { target: '_blank', rel
         {first && (
             <div class="work__stage">
                 <a class:list={['work__shot', !first.src && 'is-text']} href={first.url} {...away(first)} tabindex="-1" aria-hidden="true" draggable="false" data-unselectable>
-                    <img src={first.src || undefined} alt="" width="600" height="340" decoding="async" draggable="false">
+                    <img src={first.src || undefined} alt="" width="600" height="375" decoding="async" draggable="false">
                     <span class="work__card">{first.name}</span>
                 </a>
                 <div class="work__info">
