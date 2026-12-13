@@ -244,7 +244,6 @@
         words.textContent = project.desc;
         link(visit, project);
         link(shot, project);
-        shot.scrollLeft = 0;
         visit.setAttribute('aria-label', 'Visit the project: ' + project.name);
         card.textContent = project.name;
         roll.setAttribute('aria-activedescendant', 'roll-row-' + i);
@@ -254,7 +253,6 @@
 
     function showText(yes) {
         shot.classList.toggle('is-text', yes);
-        updatePan();
     }
 
     function loadPicture() {
@@ -389,19 +387,11 @@
 
     /* ---- Swiping the picture ---- */
 
-    function canPanPicture() {
-        return shot.scrollWidth > shot.clientWidth;
-    }
-    function updatePan() {
-        shot.style.touchAction = canPanPicture() ? 'auto' : 'pan-y pinch-zoom';
-    }
-    updatePan();
-    on(window, 'resize', updatePan);
     var swipe = null;
     var swiped = false;
     on(shot, 'pointerdown', function (event) {
         swiped = false;
-        swipe = !canPanPicture() && event.button === 0 && event.isPrimary ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
+        swipe = event.button === 0 && event.isPrimary ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
     });
     on(window, 'pointerup', function (event) {
         if (!swipe || event.pointerId !== swipe.id) return;
@@ -509,7 +499,6 @@
         /* With Ctrl the wheel (or a trackpad pinch) zooms the page. */
         if (event.ctrlKey || event.metaKey) return;
         var sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
-        if (sideways && shot.contains(event.target) && canPanPicture()) return;
         var overRoll = roll.contains(event.target);
         /* A sideways swipe elsewhere is the browser's way back. */
         if (!finder && sideways && !overRoll && !shot.contains(event.target)) return;

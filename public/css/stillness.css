@@ -329,10 +329,11 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 /* The roll takes what is left of the screen; where even its least does not
    fit, the page scrolls rather than pile things up. */
 .js .work__stage { display: flex; flex-direction: column; flex: 1 0 auto; margin-top: 24px; }
-.work__shot { display: block; position: relative; flex: none; width: 600px; max-width: calc(100% - 2 * var(--side)); min-height: 340px; margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
-/* Pan inside the frame when the fixed-size picture exceeds the available space. */
-.work__shot { overflow-x: auto; overscroll-behavior-x: contain; }
-.work__shot img { display: block; width: 600px; max-width: none; height: 340px; object-fit: cover; object-position: top; transition: opacity .22s; }
+.work__shot { display: block; position: relative; flex: none; width: 600px; max-width: calc(100% - 2 * var(--side)); aspect-ratio: 30 / 17; margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
+/* Sideways is a swipe to the next project; up, down and pinch stay the page's.
+   (No double-tap zoom, as everywhere.) */
+.work__shot { touch-action: pan-y; touch-action: pan-y pinch-zoom; }
+.work__shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; transition: opacity .22s; }
 .work__shot img.is-waiting { opacity: .25; }
 .work__card { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; place-items: center; padding: 24px; border: 1px solid var(--line); border-radius: 4px; font-size: 28px; line-height: 1.2; text-align: center; overflow: hidden; overflow-wrap: anywhere; color: var(--muted); }
 .work__shot.is-text img { display: none; }
@@ -593,7 +594,7 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .js .work__tools { top: calc(var(--vo) + var(--f) * 108); gap: calc(var(--f) * 8); }
     .work__tool { padding: calc(var(--f) * 8) calc(var(--f) * 15); font-size: max(12px, calc(var(--f) * 13)); }
     .js .work__stage { display: block; margin: 0; }
-    .work__shot { position: absolute; right: var(--side); top: calc(var(--vo) + var(--f) * 190); margin: 0; }
+    .work__shot { position: absolute; right: var(--side); top: calc(var(--vo) + var(--f) * 190); height: 340px; margin: 0; }
     .work__card { font-size: calc(var(--f) * 40); }
     .work__info { position: absolute; right: var(--side); top: calc(var(--vo) + var(--f) * 190 + 364px); width: 600px; min-height: 0; margin: 0; }
     .work__num { font-size: max(11px, calc(var(--f) * 12)); }
