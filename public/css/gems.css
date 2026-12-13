@@ -62,7 +62,7 @@ html:has(> body.gems-page) { scroll-snap-type: y mandatory; }
 @media (max-height: 500px) {
     .gem { gap: 10px; padding-top: calc(max(16px, env(safe-area-inset-top)) + 58px); padding-bottom: 12px; }
     .gems-page .top { top: max(14px, env(safe-area-inset-top)); }
-    .gem__photo { min-height: 150px; }
+    .gem__photo { min-height: 140px; }
     .gem__title { font-size: 30px; }
     .gem__caption { font-size: 14px; }
     .gem__down { display: none; }

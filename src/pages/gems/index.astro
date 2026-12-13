@@ -22,7 +22,7 @@ const photos = gems().map((gem) => ({ ...gem, image: gemImage(gem.src, gem.video
                             <video src={gem.image.src} controls playsinline preload="metadata" aria-label={gem.title}></video>
                         ) : (
                             <img src={gem.image.src} srcset={gem.image.srcset || undefined}
-                                sizes={gem.image.srcset ? (gem.portrait ? '(max-width: 760px) 92vw, 50vw' : '(max-width: 760px) 92vw, 86vw') : undefined}
+                                sizes={gem.image.srcset ? (gem.portrait ? '(max-width: 760px) 92vw, 50vh' : '(max-width: 760px) 92vw, 86vw') : undefined}
                                 alt={gem.alt} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async">
                         )}
                     </div>
