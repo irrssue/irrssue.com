@@ -329,7 +329,7 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 /* The roll takes what is left of the screen; where even its least does not
    fit, the page scrolls rather than pile things up. */
 .js .work__stage { display: flex; flex-direction: column; flex: 1 0 auto; margin-top: 24px; }
-.work__shot { display: block; position: relative; flex: none; height: 196px; height: clamp(120px, calc(100vh - 584px), 196px); height: clamp(120px, calc(100dvh - 584px), 196px); margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
+.work__shot { display: block; position: relative; flex: none; width: 600px; max-width: calc(100% - 2 * var(--side)); aspect-ratio: 30 / 17; margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
 /* Sideways is a swipe to the next project; up, down and pinch stay the page's.
    (No double-tap zoom, as everywhere.) */
 .work__shot { touch-action: pan-y; touch-action: pan-y pinch-zoom; }
@@ -505,7 +505,6 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .js .work__tools { top: 66px; top: calc(max(18px, env(safe-area-inset-top)) + 48px); gap: 4px; }
     .work__tool { padding: 3px 10px; }
     .js .work__stage { margin-top: 12px; }
-    .work__shot { height: clamp(120px, calc(100vh - 500px), 196px); height: clamp(120px, calc(100dvh - 500px), 196px); }
     .work__info { min-height: 90px; margin-top: 8px; }
     .work__desc { margin-top: 4px; font-size: 15px; }
     .work__visit { margin-top: 4px; }
@@ -529,8 +528,6 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .js .work__tools { flex-direction: row; gap: 8px; top: 108px; }
     .work__tool { padding: 8px 15px; font-size: 13px; }
     .js .work__stage { margin-top: 20px; }
-    /* The picture keeps the shape it has on the desktop. */
-    .work__shot { align-self: flex-start; height: 220px; height: clamp(190px, calc(100vh - 570px), 380px); height: clamp(190px, calc(100dvh - 570px), 380px); aspect-ratio: 30 / 17; max-width: calc(100% - 2 * var(--side)); }
     .work__info { min-height: 114px; margin-top: 14px; }
     .work__desc { font-size: 20px; }
     .work__wheel { min-height: 140px; }
@@ -552,7 +549,6 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .work, .lost { padding-top: 84px; }
     .js .work__tools { top: 96px; }
     .js .work__stage { margin-top: 12px; }
-    .work__shot { height: 220px; height: clamp(140px, calc(100vh - 520px), 380px); height: clamp(140px, calc(100dvh - 520px), 380px); }
     .work__info { min-height: 108px; margin-top: 10px; }
     .work__desc { margin-top: 6px; font-size: 18px; }
     .work__wheel { min-height: 130px; }
@@ -582,7 +578,14 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     }
     .js .work .music, .lost .music { position: absolute; z-index: 4; left: var(--side); bottom: calc(var(--vo) + var(--f) * 30); margin: 0; max-width: calc(var(--f) * 420); font-size: max(14px, calc(var(--f) * 17)); }
 
-    .js .work { display: block; height: 100vh; min-height: calc(var(--f) * 760); }
+    /* Keep the project frame at 600 x 340. Let the list take the remaining width. */
+    body.stillness.work-page {
+        --f: clamp(.8px, min(.078125vw, .131579vh), 1px);
+        --side: max(32px, calc((100% - 1088px) / 2));
+        --vo: max(0px, calc((100vh - 760px) / 2));
+        --vo: max(0px, calc((100dvh - 760px) / 2));
+    }
+    .js .work { display: block; height: 100vh; min-height: 670px; }
     @supports (height: 100dvh) { .js .work { height: 100dvh; } }
     .js .work__head { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 92); padding: 0; }
     .js .work__head h1 { font-size: calc(var(--f) * 40); }
@@ -591,13 +594,13 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .js .work__tools { top: calc(var(--vo) + var(--f) * 108); gap: calc(var(--f) * 8); }
     .work__tool { padding: calc(var(--f) * 8) calc(var(--f) * 15); font-size: max(12px, calc(var(--f) * 13)); }
     .js .work__stage { display: block; margin: 0; }
-    .work__shot { position: absolute; left: calc(var(--side) + var(--f) * 488); top: calc(var(--vo) + var(--f) * 190); width: calc(var(--f) * 600); height: calc(var(--f) * 340); max-width: none; margin: 0; }
+    .work__shot { position: absolute; right: var(--side); top: calc(var(--vo) + var(--f) * 190); height: 340px; margin: 0; }
     .work__card { font-size: calc(var(--f) * 40); }
-    .work__info { position: absolute; left: calc(var(--side) + var(--f) * 488); top: calc(var(--vo) + var(--f) * 554); width: calc(var(--f) * 600); min-height: 0; margin: 0; }
+    .work__info { position: absolute; right: var(--side); top: calc(var(--vo) + var(--f) * 190 + 364px); width: 600px; min-height: 0; margin: 0; }
     .work__num { font-size: max(11px, calc(var(--f) * 12)); }
     .work__desc { -webkit-line-clamp: 3; max-height: 4.26em; margin-top: calc(var(--f) * 8); font-size: max(14px, calc(var(--f) * 21)); line-height: 1.42; }
     .work__visit { margin-top: calc(var(--f) * 12); font-size: max(12px, calc(var(--f) * 13)); }
-    .work__wheel { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 186); width: calc(var(--f) * 440); height: calc(var(--f) * 480); min-height: 0; margin: 0; }
+    .work__wheel { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 186); right: calc(var(--side) + 600px + var(--f) * 48); height: calc(var(--f) * 480); min-height: 0; margin: 0; }
     .roll__row { gap: calc(var(--f) * 14); height: calc(var(--f) * 52); margin-top: calc(var(--f) * -26); font-size: calc(var(--f) * 36); }
     .roll__thumb { width: calc(var(--f) * 52); height: calc(var(--f) * 34); }
     .roll__step { height: calc(var(--f) * 62); }
