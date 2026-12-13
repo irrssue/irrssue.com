@@ -102,9 +102,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .top { position: absolute; z-index: 5; top: 20px; top: max(20px, env(safe-area-inset-top)); left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .top__name { display: inline-flex; align-items: center; min-height: 44px; font-size: 19px; text-decoration: none; white-space: nowrap; }
 .top__name:hover { color: var(--clay); }
-.top__theme { display: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
+.top__theme { display: none; place-items: center; width: 61.6px; height: 61.6px; margin-block: -8.8px; border-radius: 50%; color: var(--muted); }
 .top__theme:hover { color: var(--clay); }
-.top__theme svg { width: 18px; height: 18px; }
+.top__theme svg { width: 25.2px; height: 25.2px; }
 .js .top__theme { display: grid; }
 .top__actions { display: flex; align-items: center; gap: 4px; }
 .top-menu { position: relative; }
