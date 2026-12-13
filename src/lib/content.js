@@ -197,6 +197,39 @@ export function bookmarks() {
         });
 }
 
+/** The photos of the Gems page in their saved order. One without a safe
+    address is left out. */
+export function gems() {
+    return getDb()
+        .prepare('SELECT data FROM gems ORDER BY position, id')
+        .all()
+        .flatMap((row) => {
+            let data;
+            try {
+                data = JSON.parse(row.data) || {};
+            } catch {
+                return [];
+            }
+            const field = (key) => String(data[key] ?? '').trim();
+            const src = safeHttpUrl(field('src'));
+            if (!src) return [];
+            const title = field('title');
+            const place = field('place');
+            const iso = field('iso');
+            return [{
+                src,
+                title,
+                alt: [title, place].filter(Boolean).join(', '),
+                video: field('type').toLowerCase() === 'video',
+                portrait: field('orient').toLowerCase() === 'portrait',
+                caption: field('desc'),
+                place,
+                maps: safeHttpUrl(field('maps')) || '',
+                details: [field('camera'), field('lens'), iso && `ISO ${iso}`, field('aperture').replace(/^F\//, 'f/'), field('shutter')].filter(Boolean),
+            }];
+        });
+}
+
 /** Entries grouped by calendar year, newest year first. */
 export function byYear(entries) {
     const groups = new Map();

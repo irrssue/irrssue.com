@@ -1,0 +1,83 @@
+/* The Gems page: one photo to a screen. Loaded only there, after
+   stillness.css, whose tokens it uses. */
+
+@supports (--gate: 0) {
+
+.gems-page {
+    --gem-scrim: rgba(0, 0, 0, .6);
+    --gem-text-shadow: 0 2px 14px rgba(0, 0, 0, .9);
+    --gem-meta: #d9d0c0;
+    --gem-drop: rgba(0, 0, 0, .55);
+    --gem-glow-filter: blur(70px) saturate(1.5) brightness(.45);
+    --gem-glow-opacity: 1;
+}
+/* Light theme: the same glow under a soft paper veil. */
+:root[data-theme="light"] .gems-page {
+    --gem-scrim: var(--veil);
+    --gem-text-shadow: none;
+    --gem-meta: var(--ink);
+    --gem-drop: rgba(34, 33, 29, .24);
+    --gem-glow-filter: blur(70px) saturate(1.3);
+    --gem-glow-opacity: .34;
+}
+
+html:has(> body.gems-page) { scroll-snap-type: y mandatory; }
+
+/* The header stays put while the photos pass under it. */
+.gems-page .top { position: fixed; text-shadow: var(--gem-text-shadow); }
+.gems-page .top-menu__panel { text-shadow: none; }
+
+.gem { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 20px; min-height: 100vh; min-height: 100dvh; padding: 92px 0 6vh; padding-top: calc(max(20px, env(safe-area-inset-top)) + 72px); scroll-snap-align: start; scroll-snap-stop: always; }
+.gem__back { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; pointer-events: none; }
+.gem__back::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 55%; background: linear-gradient(transparent, var(--gem-scrim)); }
+.gem__glow { position: absolute; top: -80px; left: -80px; width: calc(100% + 160px); height: calc(100% + 160px); object-fit: cover; filter: var(--gem-glow-filter); opacity: var(--gem-glow-opacity); }
+
+/* The photo takes what the words leave, and is never cropped. */
+.gem__photo { position: relative; flex: 1 1 0; min-height: 220px; width: min(1100px, 86%); margin: 0 auto; }
+.gem__photo img, .gem__photo video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 24px 40px var(--gem-drop)); }
+
+.gem__words { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 50px; padding: 0 56px 0 clamp(20px, 7vw, 120px); text-shadow: var(--gem-text-shadow); }
+.gem__title { max-width: 12ch; min-width: 0; font: 300 clamp(34px, 5.4vw, 76px)/1.02 var(--serif); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.gem__text { display: grid; flex: 1 1 300px; gap: 8px; min-width: 0; }
+.gem__caption { max-width: 46ch; font: italic 300 17px/1.55 var(--serif); overflow-wrap: anywhere; }
+.gem__meta { font: 400 12px/1.8 var(--sans); letter-spacing: .03em; color: var(--gem-meta); overflow-wrap: anywhere; }
+.gem__meta a { color: var(--clay-text); text-underline-offset: 3px; }
+.gem__down { position: absolute; right: 26px; bottom: 20px; font: 400 12px/1 var(--sans); color: var(--gem-meta); text-shadow: var(--gem-text-shadow); }
+
+.gems__ticks { position: fixed; z-index: 4; top: 50%; right: 18px; right: max(18px, env(safe-area-inset-right)); display: grid; gap: 10px; transform: translateY(-50%); pointer-events: none; }
+.gems__ticks i { width: 2px; height: 26px; background: var(--line-strong); }
+.gems__ticks i.is-on { background: var(--clay); }
+
+@media (max-width: 760px) {
+    .gem { gap: 16px; padding-bottom: 4vh; }
+    .gem__photo { width: calc(100% - 40px); }
+    .gem__words { flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 28px 0 20px; }
+    .gem__text { flex: none; width: 100%; gap: 6px; }
+    .gem__caption { font-size: 15px; }
+    .gem__down { display: none; }
+    .gems__ticks { right: 8px; right: max(8px, env(safe-area-inset-right)); }
+}
+
+/* Short screens, such as a phone on its side: everything still on one. */
+@media (max-height: 500px) {
+    .gem { gap: 10px; padding-top: calc(max(16px, env(safe-area-inset-top)) + 58px); padding-bottom: 12px; }
+    .gems-page .top { top: max(14px, env(safe-area-inset-top)); }
+    .gem__photo { min-height: 150px; }
+    .gem__title { font-size: 30px; }
+    .gem__caption { font-size: 14px; }
+    .gem__down { display: none; }
+}
+
+/* The fade and grow, only once the script is there to finish it. */
+@media (prefers-reduced-motion: no-preference) {
+    .gems.is-live .gem__photo { transition: opacity 1s, transform 1s; }
+    .gems.is-live .gem:not(.is-seen) .gem__photo { opacity: .3; transform: scale(.9); }
+}
+
+} /* @supports */
+
+/* Old browsers (css/legacy.css): a plain column of photos and words. */
+html.legacy .gems { max-width: 686px; margin: 0 auto; padding: 0 24px; }
+html.legacy .gem { margin: 0 0 40px; }
+html.legacy .gem__photo img, html.legacy .gem__photo video { max-width: 100%; height: auto; }
+html.legacy .gem__back, html.legacy .gem__down { display: none; }

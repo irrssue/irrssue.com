@@ -31,10 +31,10 @@
     if (!root) return;
 
     // Home is "/", the writing index and every post under it share the
-    // "/writing" prefix, and bookmarks is "/bookmarks". Gems and everything
-    // else (resume, solarsystem, echoes, the admin/upload pages) are
+    // "/writing" prefix, bookmarks is "/bookmarks" and Gems is "/gems".
+    // Everything else (resume, solarsystem, echoes, the admin/upload pages) is
     // deliberately left alone -- different CSP, no #yt-player, or both.
-    var ROUTE_RE = /^\/(?:work(?:\/.*)?|writing(?:\/.*)?|bookmarks)?\/?$/;
+    var ROUTE_RE = /^\/(?:work(?:\/.*)?|writing(?:\/.*)?|bookmarks|gems)?\/?$/;
 
     // These set up state that must exist once per real page load -- the
     // YouTube player, the stones' canvas and its one drawing loop, the page

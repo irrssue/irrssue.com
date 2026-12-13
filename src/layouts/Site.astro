@@ -13,13 +13,15 @@ interface Props {
     work?: boolean;
     /** The homepage: the live sun and moon. */
     sky?: boolean;
+    /* The Gems page: its own stylesheet and script, no stone engine. */
+    gems?: boolean;
 }
 
-const { title, description, bodyClass, work = false, sky = false } = Astro.props;
+const { title, description, bodyClass, work = false, sky = false, gems = false } = Astro.props;
 /** Loaded by javascript/capability.js in capable browsers, in this order. */
 const own = work ? '/javascript/work.js' : '/javascript/stone.js';
-const enhance = ['/javascript/now-playing.js', own, '/javascript/site.js', '/javascript/pjax.js', ...(sky ? ['/javascript/sky.js'] : [])];
-const styles = ['/css/stillness.css', '/css/legacy.css'];
+const enhance = ['/javascript/now-playing.js', gems ? '/javascript/gems.js' : own, '/javascript/site.js', '/javascript/pjax.js', ...(sky ? ['/javascript/sky.js'] : [])];
+const styles = ['/css/stillness.css', '/css/legacy.css', ...(gems ? ['/css/gems.css'] : [])];
 const fonts = ['/fonts/fraunces-latin.woff2', '/fonts/fraunces-italic-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
 
 const csp = [
