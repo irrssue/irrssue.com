@@ -54,15 +54,13 @@ console.log('\n--- content rendered ---');
   await ctx.close();
 }
 
-console.log('\n--- archived Gems routes are unavailable ---');
+console.log('\n--- the Gems page answers ---');
 {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
-  for (const path of ['/gems', '/gems/', '/gems/index.html']) {
-    const response = await page.goto(BASE + path);
-    if (response.status() !== 404) fail(`${path} should return 404`);
-    else console.log(`ok  ${path} returns 404`);
-  }
+  const response = await page.goto(BASE + '/gems/');
+  if (response.status() !== 200) fail('/gems/ should return 200');
+  else console.log('ok  /gems/ returns 200');
   await ctx.close();
 }
 {

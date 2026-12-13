@@ -1,7 +1,7 @@
 ---
 import Social from './Social.astro';
 import { PLACES } from '../lib/places.js';
-const links = [{ name: 'Home', href: '/', away: false }, ...PLACES];
+const links = [{ name: 'Home', href: '/', away: false }, ...PLACES, { name: 'Gems', href: '/gems/', away: false }];
 const path = Astro.url.pathname;
 ---
 <header class="top" data-unselectable>

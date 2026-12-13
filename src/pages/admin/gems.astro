@@ -1,6 +1,7 @@
 ---
 import Admin from '../../layouts/Admin.astro';
 import { GEM_FIELDS, allGems, deleteRow, getGem, move, readGemForm, saveGem } from '../../lib/admin.js';
+import { prepareGem } from '../../lib/gem-images.js';
 
 let errors = {};
 let failedId = null;
@@ -21,6 +22,8 @@ if (Astro.request.method === 'POST') {
             Astro.response.status = 400;
         } else {
             saveGem(id, read.gem);
+            // Make the web-sized copies now, so the first visitor does not wait.
+            if (read.gem.type !== 'video') prepareGem(read.gem.src).catch((error) => console.error(`gem photo: ${error.message}`));
             return Astro.redirect('/admin/gems/?saved=1', 303);
         }
     }
@@ -37,7 +40,7 @@ const wide = new Set(['src', 'desc', 'maps', 'title']);
     <div class="page-head">
         <div>
             <h1>Gems</h1>
-            <p class="muted">Photos with the story and camera details behind them. They are kept here for a future gallery page.</p>
+            <p class="muted">Photos with the story and camera details behind them. They are shown on <a href="/gems/" target="_blank" rel="noopener">/gems/</a>.</p>
         </div>
     </div>
     {Astro.url.searchParams.get('saved') && <p class="flash" role="status">Saved.</p>}
