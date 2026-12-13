@@ -82,7 +82,12 @@
             if (menu.open && !menu.contains(event.target)) menu.open = false;
         }
         on(document, 'click', dismiss);
-        on(document, 'focusin', dismiss);
+        /* Safari does not focus a clicked link: focus goes to what holds it,
+           here the page around the menu. That is not leaving the menu, and
+           closing then would take the link away before the click lands. */
+        on(document, 'focusin', function (event) {
+            if (!(event.target.contains && event.target.contains(menu))) dismiss(event);
+        });
         on(menu, 'click', function (event) {
             if (event.target.closest('a')) menu.open = false;
         });

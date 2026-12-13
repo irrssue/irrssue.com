@@ -3,13 +3,17 @@ import Social from './Social.astro';
 import { PLACES } from '../lib/places.js';
 const links = [{ name: 'Home', href: '/', away: false }, ...PLACES, { name: 'Gems', href: '/gems/', away: false }];
 const path = Astro.url.pathname;
+// Gems is always dark, so it has nothing to switch.
+const themed = !path.startsWith('/gems');
 ---
 <header class="top" data-unselectable>
     <a class="top__name" href="/" draggable="false">Thura Zaw</a>
     <div class="top__actions">
-        <button type="button" class="top__theme" id="themeToggle" aria-label="Switch light or dark theme">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>
-        </button>
+        {themed && (
+            <button type="button" class="top__theme" id="themeToggle" aria-label="Switch light or dark theme">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>
+            </button>
+        )}
         <nav aria-label="Primary">
             <details class="top-menu">
                 <summary>

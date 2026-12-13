@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const dir = mkdtempSync(join(tmpdir(), 'irrssue-gems-page-'));
 process.env.SITE_DB = join(dir, 'site.db');
@@ -52,4 +53,37 @@ test('the page loads its own files and soft navigation covers it', () => {
     assert.doesNotMatch(page, /<script/);
     assert.match(page, /gem\.caption &&/);
     assert.doesNotMatch(page, /No caption/);
+});
+
+test('Gems has no theme button and keeps the dark colours under a light theme', () => {
+    assert.match(read('../src/components/SiteNav.astro'), /themed && \([\s\S]*id="themeToggle"/);
+    const block = (file, selector) => {
+        const css = read(file).replace(/\r\n/g, '\n');
+        const at = css.indexOf(`\n${selector} {\n`);
+        assert.ok(at >= 0, `${selector} in ${file}`);
+        return Object.fromEntries([...css.slice(at, css.indexOf('\n}', at)).matchAll(/(--[\w-]+|color-scheme):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
+    };
+    const dark = block('../public/css/stillness.css', ':root');
+    const light = block('../public/css/stillness.css', ':root[data-theme="light"]');
+    const gemsPage = block('../public/css/gems.css', ':root[data-theme="light"]');
+    assert.deepEqual(gemsPage, Object.fromEntries(Object.keys(light).map((name) => [name, dark[name]])));
+});
+
+test('the menu stays open when Safari moves focus to the page around it', () => {
+    const menu = Object.assign(new EventTarget(), { open: true, contains: () => false, querySelector: () => null });
+    const handlers = {};
+    const document = {
+        querySelector: (selector) => (selector === '.top-menu' ? menu : null),
+        querySelectorAll: () => [],
+        addEventListener: (type, handler) => { handlers[type] = handler; },
+        removeEventListener() {},
+    };
+    runInNewContext(read('../public/javascript/site.js'), { window: new EventTarget(), document });
+    handlers.focusin({ target: { contains: (node) => node === menu } });
+    assert.equal(menu.open, true, 'focus on an ancestor is not leaving the menu');
+    handlers.focusin({ target: { contains: () => false } });
+    assert.equal(menu.open, false, 'focus elsewhere still closes it');
+    menu.open = true;
+    handlers.click({ target: { contains: (node) => node === menu } });
+    assert.equal(menu.open, false, 'a click on the page background still closes it');
 });
