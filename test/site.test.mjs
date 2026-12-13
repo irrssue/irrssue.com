@@ -14,7 +14,7 @@ test('Home greets visitors at local time boundaries and after navigation', () =>
         constructor(value) { super(value ?? new Date(2026, 5, 12, hour, minute).getTime()); }
     }
     const events = new EventTarget();
-    const document = Object.assign(events, { querySelector: () => heading, querySelectorAll: () => [] });
+    const document = Object.assign(events, { querySelector: selector => selector === '[data-greeting]' ? heading : null, querySelectorAll: () => [] });
     const window = Object.assign(new EventTarget(), {
         setTimeout(fn, delay) { timer = { fn, delay }; return timer; },
         clearTimeout(id) { if (id === timer) timer = null; },
@@ -35,6 +35,27 @@ test('Home greets visitors at local time boundaries and after navigation', () =>
     heading = {};
     document.dispatchEvent(new Event('pjax:swap'));
     assert.equal(heading.textContent, 'Good morning');
+});
+
+test('Menu dismisses on outside click and Escape after a page swap', () => {
+    let focused = false;
+    const makeMenu = () => Object.assign(new EventTarget(), {
+        open: true, contains: () => false,
+        querySelector: () => ({ focus() { focused = true; } }),
+    });
+    let menu = makeMenu();
+    const document = Object.assign(new EventTarget(), {
+        querySelector: selector => selector === '.top-menu' ? menu : null,
+        querySelectorAll: () => [],
+    });
+    runInNewContext(readFileSync(new URL('../public/javascript/site.js', import.meta.url), 'utf8'), { window: new EventTarget(), document });
+    document.dispatchEvent(new Event('click'));
+    assert.equal(menu.open, false);
+    menu = makeMenu();
+    document.dispatchEvent(new Event('pjax:swap'));
+    document.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
+    assert.equal(menu.open, false);
+    assert.equal(focused, true);
 });
 
 const dir = mkdtempSync(join(tmpdir(), 'irrssue-test-'));

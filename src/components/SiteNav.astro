@@ -1,12 +1,33 @@
 ---
-// The header of every public page: the name, home, and the theme button. The
-// way around the site is the Places list each page carries in its own column
-// or footer. The theme button needs scripts, so the stylesheet shows it only
-// when they run.
+import Social from './Social.astro';
+import { PLACES } from '../lib/places.js';
+const links = [{ name: 'Home', href: '/', away: false }, ...PLACES];
+const path = Astro.url.pathname;
 ---
 <header class="top" data-unselectable>
     <a class="top__name" href="/" draggable="false">Thura Zaw</a>
-    <button type="button" class="top__theme" id="themeToggle" aria-label="Switch light or dark theme">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>
-    </button>
+    <div class="top__actions">
+        <button type="button" class="top__theme" id="themeToggle" aria-label="Switch light or dark theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>
+        </button>
+        <nav aria-label="Primary">
+            <details class="top-menu">
+                <summary>
+                    <span class="top-menu__burger" aria-hidden="true"></span>
+                    <span class="top-menu__open">Menu</span><span class="top-menu__close">Close</span>
+                </summary>
+                <div class="top-menu__panel">
+                    {links.map(({ name, href, away }) => (
+                        <a class="top-menu__link" href={href} target={away ? '_blank' : undefined}
+                            rel={away ? 'noopener noreferrer' : undefined}
+                            aria-current={path === href ? 'page' : href === '/writing/' && path.startsWith(href) ? 'location' : undefined}>
+                            {name}{away && <span aria-hidden="true">&#8599;</span>}
+                        </a>
+                    ))}
+                    <p>Social media</p>
+                    <Social />
+                </div>
+            </details>
+        </nav>
+    </div>
 </header>

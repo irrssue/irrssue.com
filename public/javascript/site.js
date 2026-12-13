@@ -75,11 +75,31 @@
         cleanups.push(function () { window.clearTimeout(timer); });
     }
 
+    function setupMenu() {
+        var menu = document.querySelector('.top-menu');
+        if (!menu) return;
+        function dismiss(event) {
+            if (menu.open && !menu.contains(event.target)) menu.open = false;
+        }
+        on(document, 'click', dismiss);
+        on(document, 'focusin', dismiss);
+        on(menu, 'click', function (event) {
+            if (event.target.closest('a')) menu.open = false;
+        });
+        on(document, 'keydown', function (event) {
+            if (menu.open && event.key === 'Escape') {
+                menu.open = false;
+                menu.querySelector('summary').focus();
+            }
+        });
+    }
+
     function setup() {
         cleanups.forEach(function (undo) { undo(); });
         cleanups = [];
         revealEmail();
         greetVisitor();
+        setupMenu();
     }
 
     setup();
