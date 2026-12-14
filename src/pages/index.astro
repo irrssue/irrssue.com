@@ -1,8 +1,7 @@
 ---
-// The homepage: the headline, the line about what I do, the social links and
-// the music, and beside them four coloured tiles to the places of the site.
+// The homepage: the headline, the line about what I do and the social links,
+// and beside them four coloured tiles to the places of the site.
 import Site from '../layouts/Site.astro';
-import Music from '../components/Music.astro';
 import Social from '../components/Social.astro';
 import Tiles from '../components/Tiles.astro';
 import { gems } from '../lib/content.js';
@@ -24,7 +23,6 @@ const ahead = gems().slice(0, GEM_BATCH).filter((gem) => !gem.video).map((gem) =
             <p class="home__sub">I make videos on <a href="https://www.youtube.com/@irrssue" target="_blank" rel="noopener noreferrer" draggable="false">YouTube</a> and I am building <a href="https://snapsher.com" target="_blank" rel="noopener noreferrer" draggable="false">snapsher.com</a>.</p>
             <div class="home__row">
                 <Social />
-                <Music shape="player" />
             </div>
         </div>
         <Tiles />

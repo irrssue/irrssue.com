@@ -286,7 +286,9 @@ describe('design', () => {
         assert.doesNotMatch(page, /data-stones|data-enso/);
         for (const part of ['<Tiles />', '<Social />']) assert.ok(page.includes(part), part);
         assert.doesNotMatch(page, /<Horizon|<Places/);
-        assert.equal(page.match(/<Music /g).length, 1);
+        assert.doesNotMatch(page, /<Music/);
+        const nav = readFileSync(new URL('../src/components/SiteNav.astro', import.meta.url), 'utf8');
+        assert.equal(nav.match(/<Music /g).length, 1, 'the player is in the menu of every page');
         const tiles = readFileSync(new URL('../src/components/Tiles.astro', import.meta.url), 'utf8');
         assert.match(tiles, /PLACES\.map/);
         assert.match(tiles, /rel=\{place\.away \? 'noopener noreferrer'/);
@@ -297,7 +299,7 @@ describe('design', () => {
         // A post leads back to Writing, which carries them.
         assert.match(readFileSync(new URL('../src/components/PostPage.astro', import.meta.url), 'utf8'), /href="\/writing\/"/);
         const music = readFileSync(new URL('../src/components/Music.astro', import.meta.url), 'utf8');
-        assert.equal(music.match(/id=\"npPlayBtn\"/g).length, 2, 'one in each shape, never both on a page');
+        for (const id of ['npBackBtn', 'npPlayBtn', 'npNextBtn', 'npTitle', 'npArtist']) assert.equal(music.split(`id="${id}"`).length, 2, id);
     });
 
     test('the fonts every page preloads are the ones the stylesheet names, and they exist', () => {

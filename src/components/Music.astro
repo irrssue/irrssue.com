@@ -1,33 +1,20 @@
 ---
-// The music control. javascript/now-playing.js drives it (one play button
-// #npPlayBtn, the track in #npTitle and #npArtist) and keeps the music going
-// between pages; without scripts the stylesheet leaves it out.
-//
-// Two shapes with the same ids, never both on one page: the quiet bar in the
-// footer of posts, Work and the missing page, and the player of the homepage
-// and the left column (a round button, the track over its artist).
-interface Props {
-    /** Shown only once music is playing. */
-    optional?: boolean;
-    shape?: 'bar' | 'player';
-}
-
-const { optional = false, shape = 'bar' } = Astro.props;
+// The music player, in the menu of every public page: the track over its
+// artist, then back, play and skip. javascript/now-playing.js drives it and
+// keeps the music going between pages; without scripts the stylesheet leaves
+// it out.
 ---
-{shape === 'player' ? (
-    <div class="player" data-unselectable>
-        <button type="button" class="player__play" id="npPlayBtn" aria-pressed="false" aria-label="Play music" data-optional={optional ? '' : undefined}>
+<div class="player" data-unselectable>
+    <span class="player__meta" aria-hidden="true"><b id="npTitle"></b><span id="npArtist"></span></span>
+    <div class="player__controls">
+        <button type="button" class="player__step" id="npBackBtn" aria-label="Previous track">
+            <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M5 5h2.5v14H5zM20 5v14L9 12z"></path></svg>
+        </button>
+        <button type="button" class="player__play" id="npPlayBtn" aria-pressed="false" aria-label="Play music">
             <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path class="player__go" d="M7 4.5v15l13-7.5z"></path><path class="player__hold" d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"></path></svg>
         </button>
-        <span class="player__meta" aria-hidden="true"><b id="npTitle"></b><span id="npArtist"></span></span>
+        <button type="button" class="player__step" id="npNextBtn" aria-label="Next track">
+            <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M16.5 5H19v14h-2.5zM4 5l11 7-11 7z"></path></svg>
+        </button>
     </div>
-) : (
-    <button type="button" class="music" id="npPlayBtn" aria-pressed="false" aria-label="Play music" data-optional={optional ? '' : undefined} data-unselectable>
-        <span class="music__dot" aria-hidden="true">
-            <svg class="music__go" viewBox="0 0 10 10" focusable="false"><path d="M2.2 1v8L9 5z"></path></svg>
-            <svg class="music__hold" viewBox="0 0 10 10" focusable="false"><path d="M1.8 1.2h2.4v7.6H1.8zm4 0h2.4v7.6H5.8z"></path></svg>
-        </span>
-        <span class="music__track"><b id="npTitle"></b> <span id="npArtist"></span></span>
-        <span class="music__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    </button>
-)}
+</div>

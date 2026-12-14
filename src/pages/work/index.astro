@@ -3,7 +3,6 @@
 // time beside a large picture of the chosen one (javascript/work.js, which
 // reads the list below); without scripts the list itself is the page.
 import Site from '../../layouts/Site.astro';
-import Music from '../../components/Music.astro';
 import { projects } from '../../lib/content.js';
 import { workSubline } from '../../lib/design.js';
 
@@ -67,6 +66,5 @@ const away = (p: { external: boolean }) => (p.external ? { target: '_blank', rel
                 ))}
             </ol>
         )}
-        <Music />
     </main>
 </Site>

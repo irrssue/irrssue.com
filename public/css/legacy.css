@@ -690,7 +690,6 @@ html.legacy .lost__title {
 /* Nothing that needs the new engine is shown: no stones, drawings, topic
    filter or music control. What is left is one column of text and links. */
 html.legacy .top__theme,
-html.legacy .music,
 html.legacy .player,
 html.legacy .horizon,
 html.legacy .home__sky,
@@ -921,7 +920,6 @@ html.legacy .mark__note {
     .now-playing,
     .site-nav__toggle,
     .top__theme,
-    .music,
     .still,
     #yt-player { display: none; }
 

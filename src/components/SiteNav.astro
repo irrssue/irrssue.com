@@ -1,5 +1,5 @@
 ---
-import Social from './Social.astro';
+import Music from './Music.astro';
 import { PLACES } from '../lib/places.js';
 const links = [{ name: 'Home', href: '/', away: false }, ...PLACES, { name: 'Gems', href: '/gems/', away: false }];
 const path = Astro.url.pathname;
@@ -29,7 +29,7 @@ const themed = !path.startsWith('/gems');
                         </a>
                     ))}
                     <hr>
-                    <Social />
+                    <Music />
                 </div>
             </details>
         </nav>

@@ -133,9 +133,6 @@
         if (btn) {
             btn.classList.toggle('is-playing', state);
             btn.setAttribute('aria-pressed', String(state));
-            // On a page that leaves the control out, it appears once music is
-            // on, and stays so it can be turned on again.
-            if (state) btn.removeAttribute('data-optional');
             label();
         }
     }
@@ -179,6 +176,12 @@
             }
             myIndex = 0;
         }
+        loadCurrent();
+    }
+
+    function playPrevious() {
+        if (!myPlaylist.length) return;
+        myIndex = (myIndex + myPlaylist.length - 1) % myPlaylist.length;
         loadCurrent();
     }
 
@@ -242,10 +245,9 @@
     // the tap that asked for it, and a player requested by that tap isn't
     // built until a network round trip later, outside the gesture, where the
     // call is silently blocked (desktop is lenient about the gap). So it is
-    // requested at the visitor's first touch, click, key or wheel on a page
-    // that shows the player (see warmOnInteraction), which almost always
-    // leaves it built before Play is reached -- or straight away when they
-    // were already listening before this page load.
+    // requested when the visitor opens the menu that holds the player, which
+    // almost always leaves it built before Play is reached -- or straight away
+    // when they were already listening before this page load.
     function requestApi() {
         if (apiRequested) return;
         apiRequested = true;
@@ -343,8 +345,8 @@
         });
     };
 
-    // The music control (#npPlayBtn with #npTitle and #npArtist) is part of
-    // each page, inside #pjax-root -- unlike the player itself, which pjax.js
+    // The player in the menu (#npPlayBtn, #npBackBtn and #npNextBtn with
+    // #npTitle and #npArtist) is part of each page, inside #pjax-root -- unlike the player itself, which pjax.js
     // deliberately keeps outside it. So every soft navigation brings fresh,
     // inert markup. This binds the control that is on screen and paints it
     // from the in-memory playback state; pjax.js calls it after every swap.
@@ -356,6 +358,12 @@
         var btn = document.getElementById('npPlayBtn');
         if (btn && !btn.getAttribute('data-bound')) {
             btn.setAttribute('data-bound', 'true');
+            document.getElementById('npBackBtn').addEventListener('click', playPrevious);
+            document.getElementById('npNextBtn').addEventListener('click', playNext);
+            var menu = btn.closest('details');
+            menu.addEventListener('toggle', function () {
+                if (menu.open) requestApi();
+            });
             btn.addEventListener('click', function () {
                 if (playing) {
                     userWantsPlay = false;
@@ -376,28 +384,6 @@
         }
     }
     window.npSyncControls = syncControls;
-
-    // The first sign of a visitor actually using a page that shows the
-    // player. Scrolling on a phone begins with a touchstart, on a desktop
-    // with a wheel, a key or a press on the scrollbar, so those are covered
-    // too -- the scroll event itself isn't used, because restoring a reader's
-    // place fires it with nobody touching anything. On pages without the
-    // player the listeners stay put until the visitor gets to one.
-    var WARM_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'wheel'];
-
-    function warmOnInteraction() {
-        function warm() {
-            var control = document.getElementById('npPlayBtn');
-            if (!control || control.hasAttribute('data-optional')) return;
-            WARM_EVENTS.forEach(function (type) {
-                window.removeEventListener(type, warm, true);
-            });
-            requestApi();
-        }
-        WARM_EVENTS.forEach(function (type) {
-            window.addEventListener(type, warm, { capture: true, passive: true });
-        });
-    }
 
     function start() {
         var saved = loadState();
@@ -422,8 +408,6 @@
             userWantsPlay = true;
             setPlaying(true);
         }
-
-        if (!apiRequested) warmOnInteraction();
 
         setInterval(function () {
             if (playing) saveState();
