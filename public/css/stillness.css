@@ -204,7 +204,8 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .home__sub a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--clay); text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .home__sub a:hover { color: var(--clay); }
 .home__row { display: flex; align-items: center; gap: clamp(8px, 4vw, 24px); margin-top: 8px; }
-.home__row .social { flex: none; }
+.home__row .social { flex: none; margin-left: -9px; }
+.home__row .social svg { width: 26px; height: 26px; }
 @media (max-width: 479px) {
     .home__row { gap: 8px; }
     .home__row .social { gap: 0; }
