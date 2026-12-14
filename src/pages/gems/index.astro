@@ -1,10 +1,11 @@
 ---
 // The photos, one to a screen: each contained and uncropped over a blurred
 // glow of itself, with its title, story and camera details. javascript/gems.js
-// adds the progress ticks; without it everything is visible.
+// adds the progress ticks and loads the photos five at a time; without it
+// everything is visible.
 import Site from '../../layouts/Site.astro';
 import { gems } from '../../lib/content.js';
-import { gemImage } from '../../lib/gem-images.js';
+import { gemImage, gemSizes } from '../../lib/gem-images.js';
 
 const photos = gems().map((gem) => ({ ...gem, image: gemImage(gem.src, gem.video ? 'video' : '') }));
 ---
@@ -22,7 +23,7 @@ const photos = gems().map((gem) => ({ ...gem, image: gemImage(gem.src, gem.video
                             <video src={gem.image.src} controls playsinline preload="metadata" aria-label={gem.title}></video>
                         ) : (
                             <img src={gem.image.src} srcset={gem.image.srcset || undefined}
-                                sizes={gem.image.srcset ? (gem.portrait ? '(max-height: 500px) 40vh, (max-width: 760px) 92vw, 50vh' : '(max-width: 760px) 92vw, 86vw') : undefined}
+                                sizes={gem.image.srcset ? gemSizes(gem.portrait) : undefined}
                                 alt={gem.alt} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async">
                         )}
                     </div>

@@ -32,15 +32,44 @@
         main.appendChild(bar);
     }
 
+    // Photos are fetched five at a time. The homepage has usually fetched the
+    // first five already; the next lot follows as soon as those are in, and
+    // each later one as the visitor comes near the end of what is loaded.
+    var BATCH = 5;
+    var loaded = 0;
+    function loadUpTo(count, done) {
+        var waiting = 1;
+        function arrived() {
+            if (--waiting === 0 && done && main.isConnected) done();
+        }
+        while (loaded < Math.min(count, scenes.length)) {
+            scenes.slice(loaded, loaded + BATCH).forEach(function (scene) {
+                Array.prototype.forEach.call(scene.querySelectorAll('img'), function (img) {
+                    img.loading = 'eager';
+                    if (img.complete) return;
+                    waiting++;
+                    img.addEventListener('load', arrived, { once: true });
+                    img.addEventListener('error', arrived, { once: true });
+                });
+            });
+            loaded += BATCH;
+        }
+        arrived();
+    }
+
     function show(scene) {
         scene.classList.add('is-seen');
         current = scenes.indexOf(scene);
+        // Past the first lot, stay a few photos ahead of the visitor.
+        if (current >= BATCH - 2) loadUpTo(current + 4);
         ticks.forEach(function (tick, i) {
             tick.classList.toggle('is-on', i === current);
             if (i === current) tick.setAttribute('aria-current', 'true');
             else tick.removeAttribute('aria-current');
         });
     }
+
+    loadUpTo(BATCH, function () { loadUpTo(BATCH * 2); });
 
     // The photo already on screen lights its tick at once.
     scenes.forEach(function (scene) {

@@ -15,12 +15,14 @@ interface Props {
     sky?: boolean;
     /* The Gems page: its own stylesheet and script, no stone engine. */
     gems?: boolean;
+    /** The homepage: fetches the first Gems photos early. */
+    gemsAhead?: boolean;
 }
 
-const { title, description, bodyClass, work = false, sky = false, gems = false } = Astro.props;
+const { title, description, bodyClass, work = false, sky = false, gems = false, gemsAhead = false } = Astro.props;
 /** Loaded by javascript/capability.js in capable browsers, in this order. */
 const own = work ? '/javascript/work.js' : '/javascript/stone.js';
-const enhance = ['/javascript/now-playing.js', gems ? '/javascript/gems.js' : own, '/javascript/site.js', '/javascript/pjax.js', ...(sky ? ['/javascript/sky.js'] : [])];
+const enhance = ['/javascript/now-playing.js', gems ? '/javascript/gems.js' : own, '/javascript/site.js', '/javascript/pjax.js', ...(sky ? ['/javascript/sky.js'] : []), ...(gemsAhead ? ['/javascript/gems-ahead.js'] : [])];
 const styles = ['/css/stillness.css', '/css/legacy.css', ...(gems ? ['/css/gems.css'] : [])];
 const fonts = ['/fonts/fraunces-latin.woff2', '/fonts/fraunces-italic-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
 

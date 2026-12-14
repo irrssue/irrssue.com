@@ -12,6 +12,12 @@ import { safeHttpUrl } from './markdown.js';
 
 /** Widths offered to the page, in pixels. */
 export const WIDTHS = [640, 1080, 1600, 2400];
+/** How many photos are loaded together: the first lot from the homepage. */
+export const GEM_BATCH = 5;
+/** The sizes attribute that goes with a gem's srcset. */
+export const gemSizes = (portrait) => portrait
+    ? '(max-height: 500px) 40vh, (max-width: 760px) 92vw, 50vh'
+    : '(max-width: 760px) 92vw, 86vw';
 /** The tiny copy for a blurred backdrop. */
 export const GLOW_WIDTH = 64;
 const DEFAULT_WIDTH = 1600;
