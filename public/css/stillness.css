@@ -226,6 +226,14 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .home__row .player__play svg { width: 12px; height: 12px; }
 .home__row .player__meta b { font-size: 13px; }
 .home__row .player__meta span { font-size: 12px; }
+/* Wide screens have room for a player 30% bigger. */
+@media (min-width: 1080px) {
+    .home__row .player { gap: 6.5px; }
+    .home__row .player__play { width: 57px; height: 57px; border-width: 8px; }
+    .home__row .player__play svg { width: 16px; height: 16px; }
+    .home__row .player__meta b { font-size: 17px; }
+    .home__row .player__meta span { font-size: 15.6px; }
+}
 @media (max-width: 479px) {
     .home__row { gap: 8px; }
     .home__row .social, .top-menu__panel .social { gap: 0; }
