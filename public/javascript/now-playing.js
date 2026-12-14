@@ -110,9 +110,28 @@
         return a;
     }
 
+    // While music plays the tab is named after the song; otherwise it keeps
+    // the page's own name. Any title not set here is the page's: the one it
+    // loaded with, or the one javascript/pjax.js brought in.
+    var pageTitle = '';
+    var songTitle = null;
+
+    function tabTitle() {
+        if (document.title !== songTitle) pageTitle = document.title;
+        var song = myPlaylist[myIndex];
+        if (playing && song) {
+            songTitle = song.title;
+            document.title = songTitle;
+        } else if (songTitle !== null) {
+            songTitle = null;
+            document.title = pageTitle;
+        }
+    }
+
     function updateDisplay() {
         var song = myPlaylist[myIndex];
         if (!song) return;
+        tabTitle();
         var titleEl  = document.getElementById('npTitle');
         var artistEl = document.getElementById('npArtist');
         if (titleEl)  titleEl.textContent  = song.title;
@@ -161,6 +180,7 @@
     function setPlaying(state) {
         playing = state;
         tabIcon(state);
+        tabTitle();
         var btn = document.getElementById('npPlayBtn');
         if (btn) {
             btn.classList.toggle('is-playing', state);
