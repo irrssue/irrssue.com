@@ -24,7 +24,10 @@
         { id: '6uSC5nUn-LM', title: 'Gimme Love',                  artist: 'Joji'                  },
         { id: 'iOYAl37AScY', title: 'One Summer Day',              artist: 'Joe Hisaishi'          },
         { id: 'X-t2we3LL64', title: 'Nièo (Bonus Track)',          artist: 'sonicbrat'             },
-        { id: 'W9qGMTNnyfc', title: 'LIMBO',                       artist: 'keshi'                 }
+        { id: 'W9qGMTNnyfc', title: 'LIMBO',                       artist: 'keshi'                 },
+        { id: 'yRpK5WRzQ5g', title: 'HONEYBUTTER',                 artist: 'Isaiah Falls, Mahalia' },
+        { id: '2xtKhqbNBoY', title: 'Margaret',                    artist: 'Lana Del Rey, Bleachers' },
+        { id: 'cvBFqWpqgpg', title: "Don't Blow Away",             artist: 'two piece'             }
     ];
 
     var player = null;
