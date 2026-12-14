@@ -8,7 +8,7 @@ const posts = publishedPosts();
 const years = byYear(posts);
 ---
 <Site title="Writing - Saw Thura Zaw" description="Things I found in life, in blog format." bodyClass="list-page writing-page">
-    <main class="page">
+    <main class="page page--narrow">
         <h1 class="page__title">Writing<span>.</span></h1>
         <p class="page__sub">My thoughts, reimagined in readable formats</p>
         {years.length > 0 ? years.map(([year, items]) => (
