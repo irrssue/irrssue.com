@@ -123,6 +123,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .top-menu__link[aria-current]::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .top-menu__link span { font: 16px var(--sans); }
 .top-menu__panel hr { margin: 10px 0 4px; border: 0; border-top: 1px solid var(--line); }
+.top-menu__panel .social { justify-content: center; margin-left: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .top-menu__burger::before, .top-menu__burger::after { transition: transform .18s; }
     .top-menu[open] .top-menu__panel { animation: reveal-menu .18s ease-out; }
