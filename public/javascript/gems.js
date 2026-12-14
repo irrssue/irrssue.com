@@ -1,6 +1,5 @@
-/* Gems: marks the photo on screen, so it fades in and its progress tick
-   lights, and lets the ticks, the keyboard and "scroll ↓" glide to a photo.
-   The page is complete without this. Loaded again on every soft navigation
+/* Gems: marks the photo on screen, so its progress tick lights, and lets
+   the ticks, the keyboard and "scroll ↓" glide to a photo. The page is complete without this. Loaded again on every soft navigation
    to /gems/ and cleans up after itself on the next one. */
 (function () {
     var main = document.querySelector('.gems');
@@ -43,7 +42,7 @@
         });
     }
 
-    // What is already on screen must not dim for a moment.
+    // The photo already on screen lights its tick at once.
     scenes.forEach(function (scene) {
         var box = scene.getBoundingClientRect();
         if (box.top <= window.innerHeight / 2 && box.bottom > window.innerHeight / 2) show(scene);

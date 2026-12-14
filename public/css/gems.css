@@ -98,12 +98,6 @@ html:has(> body.gems-page) { overflow: hidden; }
     .gem__down { display: none; }
 }
 
-/* The fade and grow, only once the script is there to finish it. */
-@media (prefers-reduced-motion: no-preference) {
-    .gems.is-live .gem__photo { transition: opacity 1s, transform 1s; }
-    .gems.is-live .gem:not(.is-seen) .gem__photo { opacity: .3; transform: scale(.9); }
-}
-
 } /* @supports */
 
 /* Old browsers (css/legacy.css): a plain column of photos and words. */
