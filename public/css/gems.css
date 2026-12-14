@@ -73,7 +73,7 @@ html:has(> body.gems-page) { overflow: hidden; }
 
 /* One tick per photo; a tap on one glides to that photo. */
 .gems__ticks { position: fixed; z-index: 4; top: 50%; right: 8px; right: max(8px, calc(env(safe-area-inset-right) - 10px)); display: grid; transform: translateY(-50%); }
-.gems__ticks button { display: block; padding: 5px 10px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gems__ticks button { display: block; padding: 5px 11px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .gems__ticks button::before { content: ""; display: block; width: 2px; height: 26px; background: var(--line-strong); transition: background .3s; }
 .gems__ticks button.is-on::before { background: var(--clay); }
 .gems__ticks button:focus-visible { outline: 1px solid var(--clay); outline-offset: -2px; }

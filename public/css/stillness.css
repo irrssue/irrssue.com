@@ -291,9 +291,12 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 .work__none { margin: 40px var(--side); font-size: 19px; color: var(--muted); }
 .work__tools, .work__stage { display: none; }
 
-.js .work__tools { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; position: absolute; z-index: 4; top: 70px; top: calc(max(18px, env(safe-area-inset-top)) + 52px); right: var(--side); }
+.js .work__tools { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; position: absolute; z-index: 4; top: 70px; top: calc(max(18px, env(safe-area-inset-top)) + 52px); right: var(--side); }
 .work__tool { display: flex; align-items: center; padding: 5px 11px; border: 1px solid var(--line); border-radius: 99px; font: 400 12px/1.25 var(--sans); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 .work__tool:hover { border-color: var(--ink); }
+/* Small pills and links to look at, a thumb-sized area to hit. */
+.work__tool, .work__visit { position: relative; }
+.work__tool::after, .work__visit::after { content: ""; position: absolute; top: -7px; right: -4px; bottom: -7px; left: -4px; }
 .work__tool kbd { display: none; margin-left: 8px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 400 11px/1.25 var(--sans); color: var(--muted); }
 /* The key is only worth naming where there is likely a keyboard. */
 @media (hover: hover) and (pointer: fine) { .work__tool kbd { display: inline-block; } }
@@ -301,9 +304,10 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 /* The roll takes what is left of the screen; where even its least does not
    fit, the page scrolls rather than pile things up. */
 .js .work__stage { display: flex; flex-direction: column; flex: 1 0 auto; margin-top: 24px; }
-.work__shot { display: block; position: relative; flex: none; width: 600px; max-width: calc(100% - 2 * var(--side)); margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
+.work__shot { display: block; position: relative; flex: none; width: var(--shot); max-width: calc(100% - 2 * var(--side)); margin: 0 var(--side); border-radius: 4px; overflow: hidden; background: var(--soft); -webkit-tap-highlight-color: transparent; }
 /* Sideways is a swipe to the next project; up, down and pinch stay the page's.
    (No double-tap zoom, as everywhere.) */
+.work { --shot: 600px; }
 .work__shot { touch-action: pan-y; touch-action: pan-y pinch-zoom; }
 .work__shot img { display: block; width: 100%; height: auto; transition: opacity .22s; }
 .work__shot img.is-waiting { opacity: .25; }
@@ -470,7 +474,7 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 
 /* ---- Short phone screens: everything a little smaller, still one screen ---- */
 @media (max-width: 699px) and (max-height: 720px) {
-    .js .work__tools { top: 66px; top: calc(max(18px, env(safe-area-inset-top)) + 48px); gap: 4px; }
+    .js .work__tools { top: 66px; top: calc(max(18px, env(safe-area-inset-top)) + 48px); gap: 10px; }
     .work__tool { padding: 3px 10px; }
     .js .work__stage { margin-top: 12px; }
     .work__info { min-height: 90px; margin-top: 8px; }
@@ -559,11 +563,11 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .js .work__stage { display: block; margin: 0; padding-top: calc(var(--vo) + var(--f) * 190); }
     .work__shot { margin-left: auto; }
     .work__card { font-size: calc(var(--f) * 40); }
-    .work__info { width: 600px; min-height: 0; margin: 24px var(--side) 0 auto; }
+    .work__info { width: max(var(--shot), 320px); min-height: 0; margin: 24px var(--side) 0 auto; }
     .work__num { font-size: max(11px, calc(var(--f) * 12)); }
     .work__desc { -webkit-line-clamp: 3; max-height: 4.26em; margin-top: calc(var(--f) * 8); font-size: max(14px, calc(var(--f) * 21)); line-height: 1.42; }
     .work__visit { margin-top: calc(var(--f) * 12); font-size: max(12px, calc(var(--f) * 13)); }
-    .work__wheel { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 186); right: calc(var(--side) + 600px + var(--f) * 48); height: calc(var(--f) * 480); min-height: 0; margin: 0; }
+    .work__wheel { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 186); right: calc(var(--side) + max(var(--shot), 320px) + var(--f) * 48); height: calc(var(--f) * 480); min-height: 0; margin: 0; }
     .roll__row { gap: calc(var(--f) * 14); height: calc(var(--f) * 52); margin-top: calc(var(--f) * -26); font-size: calc(var(--f) * 36); }
     .roll__thumb { width: calc(var(--f) * 52); height: calc(var(--f) * 34); }
     .roll__step { height: calc(var(--f) * 62); }
@@ -594,4 +598,24 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .art__ink { animation: none; stroke-dashoffset: 0; }
 }
 
+
+/* ---- Short screens held sideways: everything fits the height ---- */
+@media (max-height: 560px) and (orientation: landscape) {
+    .work { --shot: clamp(260px, calc((100vh - 260px) * 1.6), 600px); }
+}
+/* The menu goes two columns wide, so the player under it stays in view. */
+@media (max-height: 500px) and (orientation: landscape) {
+    .top-menu__panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-content: start; width: min(440px, 88vw); }
+    .top-menu__panel hr, .top-menu__panel .player { grid-column: 1 / -1; }
+    .top-menu__panel hr { margin: 6px 0 0; }
+    .top-menu__link { min-height: 40px; font-size: 20px; }
+    .top-menu__panel .player { flex-direction: row; justify-content: space-between; gap: 12px; text-align: left; }
+    .top-menu__panel .player__meta { flex: 1 1 0; min-width: 0; padding-top: 4px; }
+}
+@media (min-width: 900px) and (max-height: 560px) {
+    .home { padding: 84px 0 32px; }
+    .tiles ul { gap: 12px 16px; }
+    .tile { gap: 6px; padding: 6px 16px; }
+    .tile__icon { width: 60px; height: 60px; }
+}
 } /* @supports */
