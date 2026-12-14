@@ -122,7 +122,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .top-menu__link:hover, .top-menu__link[aria-current] { color: var(--clay); }
 .top-menu__link[aria-current]::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .top-menu__link span { font: 16px var(--sans); }
-.top-menu__panel p { margin: 10px 0 2px; padding-top: 16px; border-top: 1px solid var(--line); font: 400 13px/1.4 var(--sans); color: var(--muted); }
+.top-menu__panel hr { margin: 10px 0 4px; border: 0; border-top: 1px solid var(--line); }
 .top-menu__panel .social { justify-content: space-between; margin: 0 -12px; }
 @media (prefers-reduced-motion: no-preference) {
     .top-menu__burger::before, .top-menu__burger::after { transition: transform .18s; }
