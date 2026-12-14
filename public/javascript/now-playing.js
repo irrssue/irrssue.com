@@ -127,8 +127,40 @@
         if (btn && song) btn.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' music: ' + song.title + ', ' + song.artist);
     }
 
+    // While music plays the tab's icon is four moving sound bars; otherwise it
+    // is the site's own. Each frame is the heights of the bars on a 16px grid.
+    var FRAMES = [[6, 12, 8, 4], [10, 7, 14, 8], [14, 10, 6, 12], [8, 15, 10, 7], [4, 9, 13, 10], [11, 5, 8, 14]];
+    var iconTimer = null;
+    var ownIcon = '';
+
+    function tabIcon(moving) {
+        var link = document.querySelector('link[rel="icon"]');
+        if (!link || moving === (iconTimer !== null)) return;
+        if (!moving) {
+            clearInterval(iconTimer);
+            iconTimer = null;
+            link.setAttribute('href', ownIcon);
+            return;
+        }
+        ownIcon = link.getAttribute('href');
+        var colour = getComputedStyle(document.documentElement).getPropertyValue('--clay').trim();
+        var frame = 0;
+        function draw() {
+            var bars = FRAMES[frame++ % FRAMES.length].map(function (height, i) {
+                return '<rect x="' + i * 4 + '" y="' + (16 - height) + '" width="3" height="' + height + '" rx="1"/>';
+            }).join('');
+            link.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="' + colour + '">' + bars + '</svg>'));
+        }
+        draw();
+        // Visitors who asked for less motion get the bars standing still.
+        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        iconTimer = setInterval(still ? function () {} : draw, 200);
+    }
+
     function setPlaying(state) {
         playing = state;
+        tabIcon(state);
         var btn = document.getElementById('npPlayBtn');
         if (btn) {
             btn.classList.toggle('is-playing', state);
