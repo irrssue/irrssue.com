@@ -703,7 +703,6 @@ html.legacy .stage--lost,
 html.legacy .project__card,
 html.legacy .row__arrow,
 html.legacy .tile__icon,
-html.legacy .tile__arrow,
 html.legacy .sr-only {
     display: none;
 }

@@ -42,7 +42,7 @@
     --b-sky: #7b98b8;
     --b-oat: #b9ad9a;
     --b-heather: #9b99b4;
-    /* Text and icons on the coloured tiles and dots, in both themes. */
+    /* Icons on the coloured dots and rows, in both themes. */
     --tile-ink: #171612;
     --art-line: #141413;
     --art-paper: #faf9f5;
@@ -211,22 +211,14 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
     .home__row .social { gap: 0; }
 }
 
-/* The tiles: a 2 x 2 grid of squares, each one place */
-.tiles { justify-self: center; width: min(560px, 100%); min-width: 0; }
-.tiles ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.tile { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1 / 1; padding: 24px; border-radius: 20px; color: var(--tile-ink); text-decoration: none; transition: transform .2s ease; }
-.tile:hover { transform: translateY(-4px); }
-.tile__icon { flex: none; width: 52px; height: 52px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.tile__name { display: flex; justify-content: space-between; align-items: flex-end; font: 300 clamp(24px, 2.2vw, 32px)/1.1 var(--serif); overflow-wrap: anywhere; }
-.tile__arrow { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
-.tile:hover .tile__arrow { transform: translate(2px, -2px); }
-/* On a phone a tile is about 150px wide: the arrow moves to the top right so
-   the longest name, Bookmarks, keeps its line. */
-@media (max-width: 479px) {
-    .tile { position: relative; padding: 20px; }
-    .tile__name { font-size: 24px; overflow-wrap: normal; }
-    .tile__arrow { position: absolute; top: 20px; right: 20px; }
-}
+/* The tiles: a 2 x 2 grid of hand-drawn icons, each over the name of a place */
+.tiles { justify-self: center; width: min(440px, 100%); min-width: 0; }
+.tiles ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 16px; }
+.tiles li { display: flex; justify-content: center; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px; color: var(--ink); text-decoration: none; transition: transform .2s ease, color .2s ease; }
+.tile:hover { color: var(--clay); transform: translateY(-4px); }
+.tile__icon { flex: none; width: 84px; height: 84px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.tile__name { font: 300 clamp(24px, 2.2vw, 32px)/1.1 var(--serif); }
 
 .empty { font-size: 19px; color: var(--muted); }
 
@@ -279,9 +271,9 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
     .mark { min-height: 0; padding: 18px 0; }
 }
 
-/* Side by side from 900px: home's words and tiles share the width. */
+/* Side by side from 900px: home's words and tiles sit close, in the middle. */
 @media (min-width: 900px) {
-    .home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home { grid-template-columns: minmax(0, 480px) minmax(0, 400px); justify-content: center; column-gap: 64px; }
 }
 
 /* The arrival of the homepage: a slow fade. */

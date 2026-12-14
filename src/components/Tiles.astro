@@ -1,18 +1,23 @@
 ---
-// The way around the site from the homepage: four coloured square tiles, each
-// a link with its outline icon, its name and an arrow. Videos opens YouTube in
-// a new tab.
+// The way around the site from the homepage: four big hand-drawn icons, each
+// a link with its name under it. Videos opens YouTube in a new tab.
 import { PLACES } from '../lib/places.js';
 
-const arrow = '<path d="M7 17 17 7M8 7h9v9"></path>';
+// Each place's icon again, as if drawn by hand, on the same 56 x 56 grid.
+const sketches = {
+    clay: '<path d="M9.5 17.5C18 16.2 36 16.8 46.5 17c1.6 7 1.8 20 .5 28-11 1.4-26.5.6-38 1-1.2-8-1.5-21-.2-29.5"/><path d="M11.5 19c11-1.2 22 .4 32.5-.6M21 16.5c-.4-3.8.2-5.8 2-6.2 3.5-.6 7.5-.4 10.2.2 1.8 1.2 2 3.8 1.6 6.3M8.4 28.4c11.6 2 27.6 1.4 39.2-.8M25 28.5c-.2 2.8.2 4.8 3.2 4.5 3 .2 3.4-1.8 3-5"/>',
+    sage: '<path d="M14 12.2c9-1 22-.8 30-.3 5 .5 6.4 3.2 6.3 7.7.5 7-.1 14-.7 18.5-.8 4.5-3.8 6.2-7.6 6-10 .8-19.8.2-29.2-.3-4.4-.3-6.6-2.7-6.6-7.7-.6-7-.4-14 .2-18.5.8-4 3.4-5.5 9.8-5.1"/><path d="M23.5 20.5c-.4 5.2-.2 10.2.4 15.3 4.3-2.6 8.4-5.2 12.4-7.8-3.8-2.8-8.4-5.4-13.5-8.2"/>',
+    sky: '<path d="M10 46.5c1-4.5 2.4-8.5 4-12.5C22 25.5 30 17.5 38.2 9.8c3.3 1.7 6 4.5 8.2 8.2C38.5 26.5 30.5 34.5 22 42c-4 1.8-8 3-12.6 4.8"/><path d="M32.4 15.6c2.6 2.9 5.4 5.6 8.2 8.2M14.2 34.4c3.4 1.2 6.2 4 7.6 7.6M27 49c5-2 7.5 1.4 12-.3 2.8-1 5 .2 8.5-.9"/>',
+    oat: '<path d="M16.5 8.6c6.5-1 16.5-.4 23.5-.6.6 12.6 0 26 .4 40.2-4.4-2.8-8.4-6-12.2-9-4.2 2.8-8.2 6.4-12.4 9.2.6-13.4-.2-28.4.2-41.4"/><path d="M20 12.6c5-.8 11-.2 16.2-.6"/>',
+};
 ---
 <nav class="tiles" aria-label="Sections" data-unselectable>
     <ul>
         {PLACES.map((place) => (
             <li>
-                <a class={`tile b-${place.colour}`} href={place.href} target={place.away ? '_blank' : undefined} rel={place.away ? 'noopener noreferrer' : undefined} draggable="false">
-                    <svg class="tile__icon" viewBox="0 0 56 56" aria-hidden="true" focusable="false" set:html={place.icon}></svg>
-                    <span class="tile__name">{place.name}<svg class="tile__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={arrow}></svg></span>
+                <a class="tile" href={place.href} target={place.away ? '_blank' : undefined} rel={place.away ? 'noopener noreferrer' : undefined} draggable="false">
+                    <svg class="tile__icon" viewBox="0 0 56 56" aria-hidden="true" focusable="false" set:html={sketches[place.colour]}></svg>
+                    <span class="tile__name">{place.name}</span>
                 </a>
             </li>
         ))}
