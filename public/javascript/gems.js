@@ -1,6 +1,7 @@
 /* Gems: marks the photo on screen, so it fades in and its progress tick
-   lights. The page is complete without this. Loaded again on every soft
-   navigation to /gems/ and cleans up after itself on the next one. */
+   lights, and lets the ticks, the keyboard and "scroll ↓" glide to a photo.
+   The page is complete without this. Loaded again on every soft navigation
+   to /gems/ and cleans up after itself on the next one. */
 (function () {
     var main = document.querySelector('.gems');
     if (!main || main.getAttribute('data-live') || !('IntersectionObserver' in window)) return;
@@ -8,18 +9,38 @@
 
     var scenes = Array.prototype.slice.call(main.querySelectorAll('.gem'));
     var ticks = [];
+    var current = 0;
+
+    // The photos scroll inside .gems (see css/gems.css); the CSS makes the
+    // trip smooth unless the visitor asked for less motion.
+    function go(n) {
+        n = Math.max(0, Math.min(scenes.length - 1, n));
+        main.scrollTo({ top: scenes[n].offsetTop });
+    }
+
     if (scenes.length > 1) {
-        var bar = document.createElement('div');
+        var bar = document.createElement('nav');
         bar.className = 'gems__ticks';
-        bar.setAttribute('aria-hidden', 'true');
-        scenes.forEach(function () { ticks.push(bar.appendChild(document.createElement('i'))); });
+        bar.setAttribute('aria-label', 'Photos');
+        scenes.forEach(function (scene, i) {
+            var tick = document.createElement('button');
+            tick.type = 'button';
+            var title = scene.querySelector('.gem__title');
+            tick.setAttribute('aria-label', 'Photo ' + (i + 1) + (title ? ': ' + title.textContent : ''));
+            tick.addEventListener('click', function () { go(i); });
+            ticks.push(bar.appendChild(tick));
+        });
         main.appendChild(bar);
     }
 
     function show(scene) {
         scene.classList.add('is-seen');
-        var n = scenes.indexOf(scene);
-        ticks.forEach(function (tick, i) { tick.classList.toggle('is-on', i === n); });
+        current = scenes.indexOf(scene);
+        ticks.forEach(function (tick, i) {
+            tick.classList.toggle('is-on', i === current);
+            if (i === current) tick.setAttribute('aria-current', 'true');
+            else tick.removeAttribute('aria-current');
+        });
     }
 
     // What is already on screen must not dim for a moment.
@@ -38,9 +59,31 @@
     }, { rootMargin: '-49% 0px -49% 0px' });
     scenes.forEach(function (scene) { observer.observe(scene); });
 
+    main.addEventListener('click', function (event) {
+        if (event.target.closest && event.target.closest('.gem__down')) go(current + 1);
+    });
+
+    // The page itself does not scroll, so the keys that would scroll it move
+    // between photos instead.
+    var KEYS = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
+    function onKey(event) {
+        if (!main.isConnected || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        var target = event.target;
+        if (target && target.closest && target.closest('input, textarea, select, button, video, [contenteditable], details[open]')) return;
+        var step = KEYS[event.key];
+        if (event.key === ' ') step = event.shiftKey ? -1 : 1;
+        if (event.key === 'Home') { event.preventDefault(); go(0); return; }
+        if (event.key === 'End') { event.preventDefault(); go(scenes.length - 1); return; }
+        if (!step) return;
+        event.preventDefault();
+        go(current + step);
+    }
+    document.addEventListener('keydown', onKey);
+
     document.addEventListener('pjax:swap', function leave() {
         if (main.isConnected) return;
         observer.disconnect();
+        document.removeEventListener('keydown', onKey);
         document.removeEventListener('pjax:swap', leave);
     });
 })();
