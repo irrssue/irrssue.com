@@ -458,11 +458,18 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .end.end--post { padding-bottom: 56px; }
 }
 
-/* ---- Phones: the player is play and skip only ---- */
+/* ---- Phones: the player is the track, play and skip ---- */
 @media (max-width: 699px) {
     /* "TZ" for the name, the page name without its box, and the
        music player where light/dark sits on larger screens. */
-    .player__meta, .player__controls #npBackBtn { display: none; }
+    .player__controls #npBackBtn { display: none; }
+    /* The track over its artist, small, giving way to the page name. */
+    .crumb { flex-shrink: 0; }
+    .top__actions, .player { min-width: 0; }
+    .player { gap: 2px; }
+    .player__meta { flex: 0 1 auto; max-width: 128px; line-height: 1.2; }
+    .player__meta b { font-size: 12px; line-height: 1.25; }
+    .player__meta span { font-size: 11px; line-height: 1.25; }
     .top__full { display: none; }
     .top__mono { display: block; font: 500 16px/1 var(--serif); }
     /* Two small letters, a thumb-sized area to hit. */
