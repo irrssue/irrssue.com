@@ -468,6 +468,8 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .top__actions { gap: 0; }
     /* Work on a phone is the roll alone. */
     .js .work__tools { display: none; }
+    /* It starts as far down as the titles on Writing and Bookmarks. */
+    .js .work__stage, .projects { margin-top: 80px; }
 }
 
 /* ---- Small phones ---- */
