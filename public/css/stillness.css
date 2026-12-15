@@ -102,11 +102,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .top { position: absolute; z-index: 5; top: 20px; top: max(20px, env(safe-area-inset-top)); left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .top__name { display: inline-flex; align-items: center; min-height: 44px; font-size: 19px; text-decoration: none; white-space: nowrap; }
 .top__name:hover { color: var(--clay); }
-.top__theme { display: none; place-items: center; width: 61.6px; height: 61.6px; margin-block: -8.8px; border-radius: 50%; color: var(--muted); }
+.top__theme { display: none; flex-shrink: 0; place-items: center; width: 44px; height: 44px; margin-left: -4px; border-radius: 50%; color: var(--muted); }
 .top__theme:hover { color: var(--clay); }
-.top__theme svg { width: 25.2px; height: 25.2px; }
+.top__theme svg { width: 22px; height: 22px; }
 .js .top__theme { display: grid; }
-.top__actions { display: flex; align-items: center; gap: 4px; }
+.top__actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 /* "Thura Zaw / Writing ▾": the name, then the page you are on, which opens the page list. */
 .crumb { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .crumb__slash { font: 300 19px/1 var(--serif); color: var(--muted); }
