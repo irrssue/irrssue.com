@@ -460,12 +460,14 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 
 /* ---- Phones: the player is play and skip only ---- */
 @media (max-width: 699px) {
-    /* A "TZ" circle for the name, the page name without its box, and the
+    /* "TZ" for the name, the page name without its box, and the
        music player where light/dark sits on larger screens. */
     .player__meta, .player__controls #npBackBtn { display: none; }
     .top__full { display: none; }
-    .top__mono { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; font: 500 13px/1 var(--serif); }
-    .top__name:hover .top__mono { border-color: var(--clay); }
+    .top__mono { display: block; font: 500 16px/1 var(--serif); }
+    /* Two small letters, a thumb-sized area to hit. */
+    .top__name { position: relative; }
+    .top__name::after { content: ""; position: absolute; top: 0; right: -8px; bottom: 0; left: -14px; }
     .crumb { gap: 10px; }
     .crumb__slash { font-size: 17px; }
     .top-menu summary { min-height: 44px; padding: 0 4px; font-size: 18px; background: none; border-color: transparent; }
