@@ -68,7 +68,7 @@ const auth = await import('../src/lib/auth.js');
 const { getDb, stripTldr } = await import('../src/lib/db.js');
 const { assetVersions, buildId } = await import('../scripts/asset-versions.mjs');
 const { asset } = await import('../src/lib/assets.js');
-const { countWord, markTags, topicColumns, topicDot, topicLook, workSubline } = await import('../src/lib/design.js');
+const { markTags, topicColumns, topicDot, topicLook } = await import('../src/lib/design.js');
 
 after(() => {
     getDb().close();
@@ -256,15 +256,6 @@ describe('design', () => {
             ['ai', 'AI', 1, 'spiral'], ['personal', 'personal', 2, 'sprout'], ['cooking', 'Cooking', 2, 'books'],
         ]);
         assert.deepEqual(topicColumns([]), []);
-    });
-
-    test('Work counts its projects in words up to twelve, then in figures', () => {
-        assert.equal(workSubline(7), 'Seven so far.');
-        assert.equal(workSubline(1), 'One so far.');
-        assert.equal(workSubline(12), 'Twelve so far.');
-        assert.equal(workSubline(13), '13 so far.');
-        assert.equal(workSubline(300), '300 so far.');
-        assert.equal(countWord(13), '13');
     });
 
     test('Work fetches no stone engine, and its listed pictures only without scripts', () => {

@@ -282,9 +282,6 @@ html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .sta
 /* ---- Work: "the roll". One screen with scripts, every project in a column
    without them (or if javascript/work.js never arrives: .no-roll) ---- */
 .work { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-top: 60px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 42px); }
-.work__head { padding: 0 var(--side); }
-.work__head h1 { font-size: 28px; line-height: 1.15; }
-.work__head p { font-size: 15px; font-style: italic; color: var(--muted); }
 .work__none { margin: 40px var(--side); font-size: 19px; color: var(--muted); }
 .work__tools, .work__stage { display: none; }
 
@@ -469,6 +466,8 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .top__theme { width: 44px; height: 44px; margin-block: 0; }
     .top__theme svg { width: 22px; height: 22px; }
     .top__actions { gap: 0; }
+    /* Work on a phone is the roll alone. */
+    .js .work__tools { display: none; }
 }
 
 /* ---- Small phones ---- */
@@ -484,9 +483,6 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 
 /* ---- Short phone screens: everything a little smaller, still one screen ---- */
 @media (max-width: 699px) and (max-height: 720px) {
-    .js .work__tools { top: 66px; top: calc(max(18px, env(safe-area-inset-top)) + 48px); gap: 10px; }
-    .work__tool { padding: 3px 10px; }
-    .js .work__stage { margin-top: 12px; }
     .work__info { min-height: 90px; margin-top: 8px; }
     .work__desc { margin-top: 4px; font-size: 15px; }
     .work__visit { margin-top: 4px; }
@@ -504,11 +500,9 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .top { top: 32px; top: max(32px, env(safe-area-inset-top)); }
     .top__name { font-size: 21px; }
     .work, .lost { padding-top: 96px; }
-    .work__head h1 { font-size: 40px; }
-    .work__head p { font-size: 18px; }
-    .js .work__tools { flex-direction: row; gap: 8px; top: 108px; }
+    .js .work__tools { flex-direction: row; gap: 8px; top: 96px; }
     .work__tool { padding: 8px 15px; font-size: 13px; }
-    .js .work__stage { margin-top: 20px; }
+    .js .work__stage { margin-top: 52px; }
     .work__info { min-height: 114px; margin-top: 14px; }
     .work__desc { font-size: 20px; }
     .work__wheel { min-height: 140px; }
@@ -525,8 +519,8 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 
 @media (min-width: 700px) and (max-height: 880px) {
     .work, .lost { padding-top: 84px; }
-    .js .work__tools { top: 96px; }
-    .js .work__stage { margin-top: 12px; }
+    .js .work__tools { top: 84px; }
+    .js .work__stage { margin-top: 48px; }
     .work__info { min-height: 108px; margin-top: 10px; }
     .work__desc { margin-top: 6px; font-size: 18px; }
     .work__wheel { min-height: 130px; }
@@ -564,9 +558,6 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     }
     .js .work { display: block; height: 100vh; min-height: 670px; }
     @supports (height: 100dvh) { .js .work { height: 100dvh; } }
-    .js .work__head { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 92); padding: 0; }
-    .js .work__head h1 { font-size: calc(var(--f) * 40); }
-    .js .work__head p { font-size: max(13px, calc(var(--f) * 18)); }
     .js .work__none { position: absolute; left: var(--side); top: calc(var(--vo) + var(--f) * 200); margin: 0; }
     .js .work__tools { top: calc(var(--vo) + var(--f) * 108); gap: calc(var(--f) * 8); }
     .work__tool { padding: calc(var(--f) * 8) calc(var(--f) * 15); font-size: max(12px, calc(var(--f) * 13)); }
@@ -586,7 +577,7 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .find.is-short { padding-top: 8px; }
     /* Without the roll Work is the stacked column, set a little wider. */
     html:not(.js) .work, .js.no-roll .work { display: flex; height: auto; min-height: 100vh; padding: calc(var(--f) * 104) 0 40px; }
-    html:not(.js) .work__head, html:not(.js) .projects, .js.no-roll .work__head, .js.no-roll .projects { position: static; width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; padding: 0; }
+    html:not(.js) .projects, .js.no-roll .projects { position: static; width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; padding: 0; }
     html:not(.js) .project__shot, .js.no-roll .project__shot { height: 420px; }
 
     .lost .stage { position: absolute; left: calc(var(--side) + var(--f) * 244); top: calc(var(--vo) + var(--f) * 80); width: calc(var(--f) * 600); height: calc(var(--f) * 380); margin: 0; }
@@ -612,6 +603,10 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 /* ---- Short screens held sideways: everything fits the height ---- */
 @media (max-height: 560px) and (orientation: landscape) {
     .work { --shot: clamp(260px, calc((100vh - 260px) * 1.6), 600px); }
+}
+@media (max-height: 560px) and (orientation: landscape) and (pointer: coarse) {
+    .js .work__tools { display: none; }
+    .js .work__stage { margin-top: 8px; }
 }
 @media (min-width: 900px) and (max-height: 560px) {
     .home { padding: 84px 0 32px; }

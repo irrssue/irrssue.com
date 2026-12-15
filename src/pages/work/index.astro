@@ -4,7 +4,6 @@
 // reads the list below); without scripts the list itself is the page.
 import Site from '../../layouts/Site.astro';
 import { projects } from '../../lib/content.js';
-import { workSubline } from '../../lib/design.js';
 
 const all = projects().map((p) => ({
     ...p,
@@ -16,10 +15,7 @@ const away = (p: { external: boolean }) => (p.external ? { target: '_blank', rel
 ---
 <Site title="Work - Saw Thura Zaw" description="Projects by Thura Zaw." bodyClass="work-page" work>
     <main class="work">
-        <div class="work__head">
-            <h1>Things I made.</h1>
-            {count > 0 && <p>{workSubline(count)}</p>}
-        </div>
+        <h1 class="sr-only">Things I made</h1>
         {!first && <p class="work__none">Nothing here yet.</p>}
         {first && (
             <div class="work__tools" data-unselectable>

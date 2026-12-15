@@ -58,17 +58,3 @@ export function markTags(entries) {
     }
     return { tags: [...found.values()], colourOf: (tag) => found.get(key(tag))?.colour ?? 'oat' };
 }
-
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-
-/** Words up to twelve, figures beyond. */
-export function countWord(n) {
-    return WORDS[n] ?? String(n);
-}
-
-const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
-
-/** "Seven so far." under the Work headline. */
-export function workSubline(n) {
-    return `${capital(countWord(n))} so far.`;
-}
