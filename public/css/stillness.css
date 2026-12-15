@@ -107,25 +107,22 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .top__theme svg { width: 25.2px; height: 25.2px; }
 .js .top__theme { display: grid; }
 .top__actions { display: flex; align-items: center; gap: 4px; }
-.top-menu { position: relative; }
-.top-menu summary { display: flex; gap: 10px; align-items: center; justify-content: center; width: 98px; min-height: 44px; list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 99px; font: 400 15px/1 var(--sans); }
+/* "Thura Zaw / Writing ▾": the name, then the page you are on, which opens the page list. */
+.crumb { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.crumb__slash { font: 300 19px/1 var(--serif); color: var(--muted); }
+.top-menu { position: relative; flex-shrink: 0; }
+.top-menu summary { display: flex; gap: 8px; align-items: center; min-height: 40px; padding: 0 14px; list-style: none; cursor: pointer; white-space: nowrap; color: var(--clay); background: var(--soft); border: 1px solid var(--line); border-radius: 10px; font: 400 19px/1 var(--serif); }
 .top-menu summary::-webkit-details-marker { display: none; }
-.top-menu summary:hover, .top-menu[open] summary { background: var(--soft); }
-.top-menu__close, .top-menu[open] .top-menu__open { display: none; }
-.top-menu[open] .top-menu__close { display: inline; }
-.top-menu__burger { width: 17px; display: grid; gap: 5px; }
-.top-menu__burger::before, .top-menu__burger::after { content: ""; height: 1.5px; background: currentColor; }
-.top-menu[open] .top-menu__burger::before { transform: translateY(3.25px) rotate(45deg); }
-.top-menu[open] .top-menu__burger::after { transform: translateY(-3.25px) rotate(-45deg); }
-.top-menu__panel { position: absolute; right: 0; top: calc(100% + 10px); width: min(264px, 88vw); max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px - env(safe-area-inset-top)); overflow: auto; overscroll-behavior: contain; padding: 14px 20px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 12px 36px var(--shadow); }
-.top-menu__link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font: 300 23px/1.2 var(--serif); text-decoration: none; }
+.top-menu summary:hover, .top-menu[open] summary { border-color: var(--muted); }
+.crumb__caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; }
+.top-menu[open] .crumb__caret { transform: rotate(180deg); }
+.top-menu__panel { position: absolute; left: 0; top: calc(100% + 10px); width: 222px; max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px - env(safe-area-inset-top)); overflow: auto; overscroll-behavior: contain; padding: 8px 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 36px var(--shadow); }
+.top-menu__link { display: flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 12px; border-radius: 8px; font: 400 18px/1.2 var(--serif); text-decoration: none; }
+.top-menu__link:hover { background: var(--soft); }
 .top-menu__link:hover, .top-menu__link[aria-current] { color: var(--clay); }
-.top-menu__link[aria-current]::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.top-menu__link span { font: 16px var(--sans); }
-.top-menu__panel hr { margin: 10px 0 4px; border: 0; border-top: 1px solid var(--line); }
-html:not(.js) .top-menu__panel hr { display: none; }
+.top-menu__link span { font: 15px var(--sans); }
 @media (prefers-reduced-motion: no-preference) {
-    .top-menu__burger::before, .top-menu__burger::after { transition: transform .18s; }
+    .crumb__caret { transition: transform .18s; }
     .top-menu[open] .top-menu__panel { animation: reveal-menu .18s ease-out; }
     @keyframes reveal-menu { from { opacity: 0; transform: translateY(-6px); } }
 }
@@ -153,13 +150,13 @@ html:not(.js) .top-menu__panel hr { display: none; }
 .home__sky { margin-top: 12px; font: italic 300 16px/1 var(--serif); color: var(--muted); text-align: center; }
 .home__sky:empty { display: none; }
 
-/* ---- The player in the menu: the track over back, play and skip ---- */
-.player { display: none; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+/* ---- The player in the header, top right: the track, then back, play and skip ---- */
+.player { display: none; align-items: center; gap: 6px; min-width: 0; text-align: right; }
 .js .player { display: flex; }
-.player__meta { width: 100%; padding-top: 8px; line-height: 1.3; }
+.player__meta { max-width: 190px; min-width: 0; line-height: 1.3; }
 .player__meta b { display: block; font: 500 14px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .player__meta span { display: block; font: 400 13px/1.3 var(--sans); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player__controls { display: flex; align-items: center; gap: 4px; padding-top: 4px; }
+.player__controls { display: flex; align-items: center; gap: 0; }
 .player__controls button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .player__controls svg { width: 24px; height: 24px; fill: currentColor; }
 .player__step { color: var(--muted); transition: color .2s; }
@@ -463,11 +460,24 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .end.end--post { padding-bottom: 56px; }
 }
 
+/* ---- Phones: the player is play and skip only ---- */
+@media (max-width: 699px) {
+    .player__meta, .player__controls #npBackBtn { display: none; }
+    .crumb { gap: 8px; }
+    .crumb__slash { font-size: 17px; }
+    .top-menu summary { min-height: 38px; padding: 0 10px; font-size: 17px; }
+    .top__theme { width: 44px; height: 44px; margin-block: 0; }
+    .top__theme svg { width: 22px; height: 22px; }
+    .top__actions { gap: 0; }
+}
+
 /* ---- Small phones ---- */
 @media (max-width: 374px) {
     body.stillness { --side: 16px; }
     @supports (width: max(1px, env(safe-area-inset-left))) { body.stillness { --side: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
     .top__name { font-size: 17px; }
+    .crumb { gap: 6px; }
+    .top__theme, .player__controls button { width: 38px; height: 38px; }
     .end { gap: 8px; }
     .roll__row { gap: 10px; font-size: 24px; }
 }
@@ -602,15 +612,6 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 /* ---- Short screens held sideways: everything fits the height ---- */
 @media (max-height: 560px) and (orientation: landscape) {
     .work { --shot: clamp(260px, calc((100vh - 260px) * 1.6), 600px); }
-}
-/* The menu goes two columns wide, so the player under it stays in view. */
-@media (max-height: 500px) and (orientation: landscape) {
-    .top-menu__panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-content: start; width: min(440px, 88vw); }
-    .top-menu__panel hr, .top-menu__panel .player { grid-column: 1 / -1; }
-    .top-menu__panel hr { margin: 6px 0 0; }
-    .top-menu__link { min-height: 40px; font-size: 20px; }
-    .top-menu__panel .player { flex-direction: row; justify-content: space-between; gap: 12px; text-align: left; }
-    .top-menu__panel .player__meta { flex: 1 1 0; min-width: 0; padding-top: 4px; }
 }
 @media (min-width: 900px) and (max-height: 560px) {
     .home { padding: 84px 0 32px; }

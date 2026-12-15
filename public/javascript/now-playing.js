@@ -300,7 +300,7 @@
     // the tap that asked for it, and a player requested by that tap isn't
     // built until a network round trip later, outside the gesture, where the
     // call is silently blocked (desktop is lenient about the gap). So it is
-    // requested when the visitor opens the menu that holds the player, which
+    // requested when the visitor reaches for the player in the header, which
     // almost always leaves it built before Play is reached -- or straight away
     // when they were already listening before this page load.
     function requestApi() {
@@ -400,7 +400,7 @@
         });
     };
 
-    // The player in the menu (#npPlayBtn, #npBackBtn and #npNextBtn with
+    // The player in the header (#npPlayBtn, #npBackBtn and #npNextBtn with
     // #npTitle and #npArtist) is part of each page, inside #pjax-root -- unlike the player itself, which pjax.js
     // deliberately keeps outside it. So every soft navigation brings fresh,
     // inert markup. This binds the control that is on screen and paints it
@@ -415,9 +415,12 @@
             btn.setAttribute('data-bound', 'true');
             document.getElementById('npBackBtn').addEventListener('click', playPrevious);
             document.getElementById('npNextBtn').addEventListener('click', playNext);
-            var menu = btn.closest('details');
-            menu.addEventListener('toggle', function () {
-                if (menu.open) requestApi();
+            // Built as the visitor reaches for the player (pointer over it,
+            // a finger on it, or keyboard focus), so it is usually ready by
+            // the time Play is pressed.
+            var box = btn.closest('.player');
+            ['pointerenter', 'touchstart', 'focusin'].forEach(function (type) {
+                box.addEventListener(type, requestApi, { passive: true });
             });
             btn.addEventListener('click', function () {
                 if (playing) {

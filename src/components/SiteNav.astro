@@ -3,35 +3,35 @@ import Music from './Music.astro';
 import { PLACES } from '../lib/places.js';
 const links = [{ name: 'Home', href: '/', away: false }, ...PLACES, { name: 'Gems', href: '/gems/', away: false }];
 const path = Astro.url.pathname;
+// The page you are on names the menu: "Thura Zaw / Writing".
+const here = links.find(({ href, away }) => !away && (href === '/' ? path === '/' : path.startsWith(href)));
+const label = here ? here.name : 'Pages';
 // Gems is always dark, so it has nothing to switch.
 const themed = !path.startsWith('/gems');
 ---
 <header class="top" data-unselectable>
-    <a class="top__name" href="/" draggable="false">Thura Zaw</a>
+    <nav class="crumb" aria-label="Primary">
+        <a class="top__name" href="/" draggable="false">Thura Zaw</a>
+        <span class="crumb__slash" aria-hidden="true">/</span>
+        <details class="top-menu">
+            <summary aria-label={`${label}, open the page menu`}>{label}<span class="crumb__caret" aria-hidden="true"></span></summary>
+            <div class="top-menu__panel">
+                {links.map(({ name, href, away }) => (
+                    <a class="top-menu__link" href={href} target={away ? '_blank' : undefined}
+                        rel={away ? 'noopener noreferrer' : undefined}
+                        aria-current={path === href ? 'page' : here && here.href === href ? 'location' : undefined}>
+                        {name}{away && <span aria-hidden="true">&#8599;</span>}
+                    </a>
+                ))}
+            </div>
+        </details>
+    </nav>
     <div class="top__actions">
         {themed && (
             <button type="button" class="top__theme" id="themeToggle" aria-label="Switch light or dark theme">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>
             </button>
         )}
-        <nav aria-label="Primary">
-            <details class="top-menu">
-                <summary>
-                    <span class="top-menu__burger" aria-hidden="true"></span>
-                    <span class="top-menu__open">Menu</span><span class="top-menu__close">Close</span>
-                </summary>
-                <div class="top-menu__panel">
-                    {links.map(({ name, href, away }) => (
-                        <a class="top-menu__link" href={href} target={away ? '_blank' : undefined}
-                            rel={away ? 'noopener noreferrer' : undefined}
-                            aria-current={path === href ? 'page' : href === '/writing/' && path.startsWith(href) ? 'location' : undefined}>
-                            {name}{away && <span aria-hidden="true">&#8599;</span>}
-                        </a>
-                    ))}
-                    <hr>
-                    <Music />
-                </div>
-            </details>
-        </nav>
+        <Music />
     </div>
 </header>
