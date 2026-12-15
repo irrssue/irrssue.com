@@ -27,7 +27,8 @@
         { id: 'W9qGMTNnyfc', title: 'LIMBO',                       artist: 'keshi'                 },
         { id: 'yRpK5WRzQ5g', title: 'HONEYBUTTER',                 artist: 'Isaiah Falls, Mahalia' },
         { id: '2xtKhqbNBoY', title: 'Margaret',                    artist: 'Lana Del Rey, Bleachers' },
-        { id: 'cvBFqWpqgpg', title: "Don't Blow Away",             artist: 'two piece'             }
+        { id: 'cvBFqWpqgpg', title: "Don't Blow Away",             artist: 'two piece'             },
+        { id: '_na-bBSTaWE', title: 'i hate sundays',              artist: 'Murr'                  }
     ];
 
     var player = null;
