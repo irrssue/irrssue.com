@@ -30,7 +30,7 @@ Keep the single `@supports (--gate: 0)` block. Reuse the existing tokens; the da
 
 ## Home (`src/pages/index.astro`)
 
-- Left: headline "Hi, I am Thura. I like making *small, good things.*" (Fraunces 300, `clamp(40px, 4.8vw, 68px)`, the last phrase italic in `--clay`), then "I make videos on YouTube and I am building snapsher.com." (link underlined in `--clay`), then a row with the four social icons (44px targets) and the music player (round play button, track over artist). Keep `Social.astro` and `Music.astro`.
+- Left: headline "Hi, I am Thura. I like making *small, good things.*" (Fraunces 300, `clamp(40px, 4.8vw, 68px)`, the last phrase italic in `--clay`), then "I make videos on YouTube and I am building ohbeat.com." (link underlined in `--clay`), then a row with the four social icons (44px targets) and the music player (round play button, track over artist). Keep `Social.astro` and `Music.astro`.
 - Right: a 2×2 grid of square tiles, `min(560px, 100%)`, gap 16, radius 20, padding 24. Each tile is a link: a 52px outline icon top-left (Work briefcase, Videos play-in-rounded-box, Writing pen, Bookmarks bookmark), the name bottom-left (Fraunces 300, `clamp(24px, 2.2vw, 32px)`), an arrow bottom-right. Hover: lift 4px. Videos opens YouTube in a new tab (it already does in `Places.astro`).
 - Under 900px the tiles go below the text and stay 2×2.
 - Remove the ring (`Horizon.astro`) from the home. **Ask Liam before deleting `sky.js`, the moon and `.home__sky`**: they are not part of the Tiles design, so take them off the home page but leave the files until he says.

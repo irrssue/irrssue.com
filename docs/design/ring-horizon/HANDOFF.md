@@ -72,7 +72,7 @@ No top nav bar. Remove the `Work / Writing / Bookmarks` row.
 
 Left column, top to bottom (gap 24px):
 1. Headline, Fraunces 300, `clamp(34px, 3.8vw, 54px)`, line-height 1.12, letter-spacing −0.02em, `text-wrap: balance`. Existing sentence unchanged. Italic accent on **explore** and **a part of it.**
-2. Sub line, sans 18px, muted: "I make videos on YouTube and I'm building snapsher.com." Existing copy and links. snapsher.com is ink-coloured, underlined with an accent underline.
+2. Sub line, sans 18px, muted: "I make videos on YouTube and I'm building ohbeat.com." Existing copy and links. ohbeat.com is ink-coloured, underlined with an accent underline.
 3. A row: the four social icons (existing `Social.astro` content, restyled as 44px square outline icons, muted, accent on hover) and the music control (see below).
 4. The main navigation list.
 
