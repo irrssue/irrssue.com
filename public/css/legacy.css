@@ -700,7 +700,8 @@ html.legacy .mark__icon,
 html.legacy .still,
 html.legacy .work__tools,
 html.legacy .work__stage,
-html.legacy .stage--lost,
+html.legacy .sign__post,
+html.legacy .sign__arm svg,
 html.legacy .project__card,
 html.legacy .row__arrow,
 html.legacy .tile__icon,
@@ -761,7 +762,14 @@ html.legacy .places a[aria-current] {
     text-decoration: underline;
 }
 
-html.legacy .tile {
+html.legacy .sign ul {
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+}
+
+html.legacy .tile,
+html.legacy .sign__arm {
     display: block;
     padding: 4px 0;
     font-size: 20px;

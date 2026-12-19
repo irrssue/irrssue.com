@@ -1,20 +1,42 @@
 ---
-// The missing page, one screen: two stones and the one that fell off. Served
-// with status 404.
+// The missing page, one screen: "Wrong turn." beside a hand-drawn signpost
+// whose arms lead back into the site. Served with status 404.
 import Site from '../layouts/Site.astro';
 import Places from '../components/Places.astro';
 import Social from '../components/Social.astro';
+
+// Each arm points away from the post: right, left, right, left.
+const arms = [
+    { name: 'Home', href: '/', side: 'r' },
+    { name: 'Work', href: '/work/', side: 'l' },
+    { name: 'Writing', href: '/writing/', side: 'r' },
+    { name: 'Bookmarks', href: '/bookmarks/', side: 'l' },
+];
+// One board, drawn pointing right on a 200 x 50 grid and stretched to its name.
+const BOARD = 'M3 4.5C52 2.6 120 3.4 170 4.2L197 25 170 46.4C118 47.6 54 47 3.6 46.2 2.4 32 2.2 18 3 4.5Z';
 ---
 <Site title="Not found - Saw Thura Zaw" bodyClass="lost-page">
     <main class="lost">
-        <div class="stage stage--lost" data-stones="lost" aria-hidden="true" data-unselectable>
-            <div class="stage__box"><i class="still"></i></div>
-        </div>
         <div class="lost__text">
-            <h1>A stone fell off.</h1>
-            <p>The page you were looking for isn’t here.</p>
-            <a class="lost__home" href="/">Return home</a>
+            <h1>Wrong turn<span class="lost__dot">.</span></h1>
+            <p>There’s nothing at this address. Pick a way from here.</p>
         </div>
+        <nav class="sign" aria-label="Ways from here" data-unselectable>
+            <svg class="sign__post" viewBox="0 0 80 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path vector-effect="non-scaling-stroke" d="M41 2C39.6 132 41.4 262 39 390"></path>
+                <path vector-effect="non-scaling-stroke" d="M12 393C30 390 50 390 68 394"></path>
+            </svg>
+            <ul>
+                {arms.map((arm, i) => (
+                    <li class={`sign__${arm.side}`}>
+                        <a class:list={['sign__arm', { 'sign__arm--home': i === 0 }]} href={arm.href} draggable="false">
+                            <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path vector-effect="non-scaling-stroke" d={BOARD}></path></svg>
+                            <span>{arm.name}</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
     </main>
     <footer class="end end--more">
         <Places gems />

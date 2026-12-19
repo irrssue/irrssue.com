@@ -304,13 +304,18 @@ describe('design', () => {
         }
     });
 
-    test('every drawing the topics name exists, and so does every still picture of the stones', () => {
+    test('every drawing the topics name exists, and so does every picture the styles name', () => {
         const ink = readFileSync(new URL('../src/components/Ink.astro', import.meta.url), 'utf8');
         for (const art of ['spiral', 'window', 'rack', 'sprout', 'books', 'ribbon']) assert.match(ink, new RegExp(`\\n    ${art}: \\[`), art);
         const css = readFileSync(new URL('../public/css/stillness.css', import.meta.url), 'utf8');
-        const stills = [...css.matchAll(/url\('(\/images\/stones\/[^']+)'\)/g)].map((m) => m[1]);
-        assert.equal(new Set(stills).size, 2);
-        for (const path of stills) assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), path);
+        const pictures = [...css.matchAll(/url\('(\/images\/[^']+)'\)/g)].map((m) => m[1]);
+        for (const path of pictures) assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), path);
+    });
+
+    test('the missing page is a signpost whose arms lead back into the site, with no stones', () => {
+        const page = readFileSync(new URL('../src/pages/404.astro', import.meta.url), 'utf8');
+        assert.doesNotMatch(page, /data-stones/);
+        for (const href of ["'/'", "'/work/'", "'/writing/'", "'/bookmarks/'"]) assert.ok(page.includes(`href: ${href}`), href);
     });
 });
 describe('email link', () => {

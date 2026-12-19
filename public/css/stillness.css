@@ -185,14 +185,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 /* The pictures are asked for only where they are needed: without scripts,
    without WebGL, or if building the stones is slow. */
 
-/* The missing-page picture keeps the shape it was drawn in. */
-.stage--lost { display: flex; align-items: center; justify-content: center; }
-.stage--lost .stage__box { width: 100%; max-width: 440px; }
-.stage--lost .stage__box::before { content: ''; display: block; padding-top: 84.62%; }
-html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .stage--lost .still { background-image: url('/images/stones/lost-tall.webp'); }
-.stage--lost.is-live { display: block; }
-
-
 /* Home: the words, and four tiles to the places (below the words under 900px) */
 .home { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 48px 72px; width: min(1248px, calc(100% - 2 * var(--pad))); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 120px 0 72px; }
 .home__text { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
@@ -370,13 +362,28 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 .js.no-roll .projects { display: block; }
 
 /* ---- The missing page ---- */
-.lost { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-top: 66px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 48px); }
-.lost .stage { flex: 0 0 330px; height: 330px; margin-top: 54px; }
-.lost__text { margin-top: 20px; padding: 0 20px 24px; text-align: center; }
-.lost__text h1 { font-size: 40px; line-height: 1.45; }
-.lost__text p { margin: 6px 0 20px; font-size: 19px; color: var(--muted); }
-.lost__home { display: inline-block; padding: 10px 20px; border: 1px solid var(--ink); border-radius: 99px; font: 400 13px/1.45 var(--sans); text-decoration: none; }
-.lost__home:hover { background: var(--ink); color: var(--paper); }
+/* "Wrong turn." over a hand-drawn signpost. Each arm is a link: its board is
+   one drawing stretched to its name, mirrored on the arms that point left. */
+.lost { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 100vh; min-height: 100dvh; padding: 96px 20px 40px; padding-top: calc(max(18px, env(safe-area-inset-top)) + 78px); }
+.lost__text { text-align: center; }
+.lost__text h1 { font: 300 52px/1.05 var(--serif); letter-spacing: -.03em; }
+.lost__dot { color: var(--clay); }
+.lost__text p { max-width: 340px; margin: 12px auto 0; font: 400 16px/1.55 var(--sans); color: var(--muted); }
+.sign { position: relative; width: min(360px, 100%); padding: 28px 0 24px; }
+.sign__post { position: absolute; left: 50%; top: 0; width: 80px; height: 100%; margin-left: -40px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.sign ul { position: relative; display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.sign li { display: flex; }
+.sign__r { padding-left: calc(50% - 6px); }
+.sign__l { justify-content: flex-end; padding-right: calc(50% - 6px); }
+.sign__arm { position: relative; display: flex; align-items: center; height: 48px; padding: 0 32px 0 18px; color: var(--ink); font: 300 21px/1 var(--serif); text-decoration: none; white-space: nowrap; transition: transform .2s ease, color .2s ease; }
+.sign__l .sign__arm { padding: 0 18px 0 32px; }
+.sign__arm svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; fill: var(--paper); stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.sign__l .sign__arm svg { transform: scaleX(-1); }
+.sign__arm span { position: relative; }
+.sign__arm--home { color: var(--clay); }
+.sign__arm:hover, .sign__arm:focus-visible { color: var(--clay); }
+.sign__r .sign__arm:hover { transform: translateX(4px); }
+.sign__l .sign__arm:hover { transform: translateX(-4px); }
 
 /* ---- Reading pages: the content, then a footer at its end ---- */
 .read-page #pjax-root { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
@@ -505,9 +512,11 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     .work__visit { margin-top: 4px; }
     .work__wheel { margin-top: 6px; }
     .roll__step { height: 42px; }
-    .lost .stage { flex-basis: 260px; height: 260px; margin-top: 16px; }
-    .lost__text { margin-top: 10px; }
-    .lost__text h1 { font-size: 34px; }
+    .lost { gap: 4px; padding-bottom: 20px; }
+    .lost__text h1 { font-size: 44px; }
+    .sign { padding: 20px 0 18px; }
+    .sign ul { gap: 10px; }
+    .sign__arm { height: 42px; }
 }
 
 /* ---- Between phone and desktop: the phone arrangement, set larger ---- */
@@ -516,7 +525,7 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     @supports (width: max(1px, env(safe-area-inset-left))) { body.stillness { --side: max(48px, calc((100% - 660px) / 2), env(safe-area-inset-left), env(safe-area-inset-right)); } }
     .top { top: 32px; top: max(32px, env(safe-area-inset-top)); }
     .top__name { font-size: 21px; }
-    .work, .lost { padding-top: 96px; }
+    .work { padding-top: 96px; }
     .js .work__tools { flex-direction: row; gap: 8px; top: 96px; }
     .work__tool { padding: 8px 15px; font-size: 13px; }
     .js .work__stage { margin-top: 52px; }
@@ -535,7 +544,7 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 }
 
 @media (min-width: 700px) and (max-height: 880px) {
-    .work, .lost { padding-top: 84px; }
+    .work { padding-top: 84px; }
     .js .work__tools { top: 84px; }
     .js .work__stage { margin-top: 48px; }
     .work__info { min-height: 108px; margin-top: 10px; }
@@ -558,9 +567,9 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 
     .lost-page .top { top: max(20px, calc(var(--vo) + var(--f) * 32)); }
 
-    .work, .lost { display: block; position: relative; height: 100vh; min-height: calc(var(--f) * 760); padding: 0; }
+    .work { display: block; position: relative; height: 100vh; min-height: calc(var(--f) * 760); padding: 0; }
     @supports (height: 100dvh) {
-        .work, .lost { height: 100dvh; }
+        .work { height: 100dvh; }
     }
     @supports (height: 100dvh) and (width: clamp(1px, 2px, 3px)) {
         body.stillness.work-page, body.stillness.lost-page { --vo: max(0px, calc((100dvh - var(--f) * 760) / 2)); }
@@ -597,14 +606,15 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
     html:not(.js) .projects, .js.no-roll .projects { position: static; width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; padding: 0; }
     html:not(.js) .project__shot, .js.no-roll .project__shot { height: 420px; }
 
-    .lost .stage { position: absolute; left: calc(var(--side) + var(--f) * 244); top: calc(var(--vo) + var(--f) * 80); width: calc(var(--f) * 600); height: calc(var(--f) * 380); margin: 0; }
-    .lost .stage__box { max-width: none; }
-    .stage--lost .stage__box::before { padding-top: 63.33%; }
-    html:not(.js) .stage--lost .still, .no-gl .stage--lost .still, .stones-wait .stage--lost .still { background-image: url('/images/stones/lost-wide.webp'); }
-    .lost__text { position: absolute; left: 0; right: 0; top: calc(var(--vo) + var(--f) * 470); margin: 0; padding: 0 20px; }
-    .lost__text h1 { font-size: calc(var(--f) * 40); }
-    .lost__text p { margin: calc(var(--f) * 6) 0 calc(var(--f) * 20); font-size: max(14px, calc(var(--f) * 19)); }
-    .lost__home { padding: calc(var(--f) * 10) calc(var(--f) * 20); font-size: max(12px, calc(var(--f) * 13)); }
+    /* Side by side: the words on the left, the signpost on the right. */
+    .lost { flex-direction: row; gap: calc(var(--f, 1px) * 110); padding: 96px var(--side) 48px; }
+    .lost__text { text-align: left; }
+    .lost__text h1 { font-size: clamp(60px, 6vw, 84px); }
+    .lost__text p { max-width: 380px; margin: 22px 0 0; font-size: 18px; }
+    .sign { flex: none; width: 440px; padding: 36px 0 30px; }
+    .sign ul { gap: 20px; }
+    .sign__arm { height: 56px; padding: 0 40px 0 22px; font-size: 26px; }
+    .sign__l .sign__arm { padding: 0 22px 0 40px; }
 
     .read { padding: calc(var(--u) * 104) 0 calc(var(--u) * 56); }
     .end { padding: calc(var(--u) * 20) 0 calc(var(--u) * 28); }
