@@ -22,7 +22,7 @@
 
 @supports (--gate: 0) {
 
-/* ---- Tokens: dark for a new visitor (and without scripts), light by data-theme ---- */
+/* ---- Tokens: dark by default, light by data-theme (the pages start light; theme.js keeps a visitor's choice) ---- */
 :root {
     --paper: #15120e;
     --ink: #efe8da;

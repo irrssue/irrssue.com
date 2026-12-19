@@ -1,11 +1,11 @@
-/* Runs before the first paint: puts the remembered theme on <html> (dark for a
+/* Runs before the first paint: puts the remembered theme on <html> (light for a
    new visitor) and binds the header's theme button. */
 (function () {
     var key = 'irrssue-theme';
     var root = document.documentElement;
     var saved = null;
     try { saved = localStorage.getItem(key); } catch (error) {}
-    root.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : 'dark');
+    root.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : 'light');
     /* The rest needs the scripts only capable browsers are given. */
     if (!window.SITE_MODERN) return;
 
