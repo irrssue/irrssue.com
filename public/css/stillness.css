@@ -410,27 +410,27 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 /* A post: one centred column (docs/design/ring-horizon/HANDOFF-POST.md). The
    pill back to Writing floats at the left, level with the title on a wide
    screen and at the bottom on smaller ones; the footer repeats the way back. */
-.read.read--post, .end.end--post { margin-left: max(var(--side), calc((100% - 540px) / 2)); margin-right: max(var(--side), calc((100% - 540px) / 2)); }
+.read.read--post, .end.end--post { margin-left: max(var(--side), calc((100% - 600px) / 2)); margin-right: max(var(--side), calc((100% - 600px) / 2)); }
 .read.read--post { padding: 100px 0 0; padding-top: calc(max(18px, env(safe-area-inset-top)) + 82px); }
 .pill { position: fixed; z-index: 10; left: clamp(20px, 3vw, 56px); bottom: 20px; bottom: max(20px, env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: 0 4px 16px var(--shadow); font: 400 14px/1.45 var(--sans); color: var(--muted); text-decoration: none; }
 .pill:hover { border-color: var(--clay); }
 .pill svg, .back svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
 .pill:hover, .back:hover { color: var(--clay-text); }
 .pill:hover svg, .back:hover svg { transform: translateX(-2px); }
-/* A post is set about 30% smaller than the rest of the site, in a narrower
+/* A post is set about 20% smaller than the rest of the site, in a narrower
    column so the lines stay a comfortable length. */
-.post { font-size: 14px; line-height: 1.72; overflow-wrap: break-word; }
+.post { font-size: 16px; line-height: 1.72; overflow-wrap: break-word; }
 .post ::selection { background: var(--clay); color: var(--paper); }
 .post header { text-align: center; }
-.post header h1 { margin: 22px 0 20px; font-weight: 300; font-size: clamp(27px, 2.95vw, 41px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
-.post__meta { margin: 0 0 28px; font: 400 12px/1.45 var(--sans); color: var(--muted); }
+.post header h1 { margin: 26px 0 22px; font-weight: 300; font-size: clamp(30px, 3.36vw, 46px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.post__meta { margin: 0 0 32px; font: 400 13px/1.45 var(--sans); color: var(--muted); }
 .post-content > :first-child { margin-top: 0; }
 .post-content p { margin: 0 0 1.4em; }
 /* A drop cap on every post that opens with a paragraph. */
 .post-content > p:first-child::first-letter { float: left; padding: 6px 12px 0 0; font-weight: 300; font-size: 4.4em; line-height: .85; color: var(--clay); }
 .post-content h1, .post-content h2, .post-content h3, .post-content h4, .post-content h5, .post-content h6 { margin: 2.3em 0 .6em; font-weight: 400; line-height: 1.25; }
-.post-content h1, .post-content h2 { font-weight: 300; font-size: 21px; line-height: 1.2; letter-spacing: -.01em; }
-.post-content h3 { font-size: 17px; }
+.post-content h1, .post-content h2 { font-weight: 300; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
+.post-content h3 { font-size: 19px; }
 .post-content h4, .post-content h5, .post-content h6 { font-size: 1em; }
 .post-content strong, .post-content b { font-weight: 700; }
 .post-content a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--clay); text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -446,10 +446,10 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 .post-content pre { margin: 1.6em 0; padding: 20px 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); font-family: var(--mono); font-size: 12px; line-height: 1.6; overflow-wrap: normal; font-variant-ligatures: none; }
 .post-content pre code { padding: 0; border-radius: 0; background: none; font-size: inherit; }
 /* A quote: a line worth pausing on, centred, in light italic clay. */
-.post-content blockquote { margin: 2.2em 0; padding: 0; text-align: center; font-style: italic; font-weight: 300; font-size: 19px; line-height: 1.38; color: var(--clay-text); }
+.post-content blockquote { margin: 2.2em 0; padding: 0; text-align: center; font-style: italic; font-weight: 300; font-size: 22px; line-height: 1.38; color: var(--clay-text); }
 .post-content blockquote p { margin: 0 0 .6em; font-weight: inherit; }
 .post-content blockquote > :last-child { margin-bottom: 0; }
-.post-content table { display: block; max-width: 100%; margin: 0 0 1.4em; overflow-x: auto; border-collapse: collapse; font: 400 12px/1.45 var(--sans); }
+.post-content table { display: block; max-width: 100%; margin: 0 0 1.4em; overflow-x: auto; border-collapse: collapse; font: 400 13px/1.45 var(--sans); }
 .post-content th, .post-content td { padding: 8px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
 .post-content th { background: var(--soft); font-weight: 600; }
 .post-content hr { margin: 3em 0; border: 0; border-top: 1px solid var(--line); }
@@ -459,7 +459,7 @@ i.find__thumb { display: grid; place-items: center; border: 1px solid var(--line
 .end.end--post .social { margin-right: -12px; }
 @media (min-width: 700px) {
     .read.read--post { padding-top: 120px; }
-    .post { font-size: 15px; }
+    .post { font-size: 17px; }
 }
 @media (min-width: 900px) {
     .read.read--post { padding-top: 152px; }
