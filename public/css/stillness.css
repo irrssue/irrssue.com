@@ -231,16 +231,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
 .row__date { font: 400 11px/1.45 var(--sans); color: var(--muted); }
 .row__title { font: 300 clamp(22px, 2vw, 28px)/1.2 var(--serif); letter-spacing: -.01em; overflow-wrap: break-word; }
 .row:hover .row__title { color: var(--clay); }
-/* The Writing list is set about 30% smaller than the other list pages, with
-   the spacing pulled in to match. The dates stay at 11px to stay readable. */
-.writing-page .page { padding-top: 120px; }
-.writing-page .page__title { font-size: clamp(39px, 5.6vw, 78px); }
-.writing-page .page__sub { margin-top: 16px; font-size: 13px; }
-.writing-page .year { grid-template-columns: 80px minmax(0, 1fr); gap: 0 24px; margin-top: 36px; }
-.writing-page .year__label { padding-top: 8px; font-size: 20px; }
-.writing-page .row { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; min-height: 46px; padding: 6px 0; }
-.writing-page .row__title { font-size: clamp(15px, 1.4vw, 20px); }
-.writing-page .empty { font-size: 13px; }
 
 /* Bookmarks: category pills, then a row a link (a circle, the title and a note,
    the host) with a rule between rows */
@@ -262,9 +252,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--clay); outline-
     .year { grid-template-columns: minmax(0, 1fr); margin-top: 39px; }
     .year__label { position: static; padding: 0 0 8px; }
     .row { grid-template-columns: minmax(0, 1fr); gap: 4px; min-height: 0; padding: 13px 0; }
-    .writing-page .year { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
-    .writing-page .year__label { padding: 0 0 6px; }
-    .writing-page .row { grid-template-columns: minmax(0, 1fr); gap: 3px; min-height: 0; padding: 9px 0; }
     .writing-page .row__title { position: relative; padding-inline-start: 14px; }
     .writing-page .row__title::before {
         content: ""; position: absolute; inset-inline-start: 0; top: .6em; transform: translateY(-50%);
