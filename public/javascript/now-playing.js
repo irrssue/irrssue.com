@@ -28,7 +28,8 @@
         { id: 'yRpK5WRzQ5g', title: 'HONEYBUTTER',                 artist: 'Isaiah Falls, Mahalia' },
         { id: '2xtKhqbNBoY', title: 'Margaret',                    artist: 'Lana Del Rey, Bleachers' },
         { id: 'cvBFqWpqgpg', title: "Don't Blow Away",             artist: 'two piece'             },
-        { id: '_na-bBSTaWE', title: 'i hate sundays',              artist: 'Murr'                  }
+        { id: '_na-bBSTaWE', title: 'i hate sundays',              artist: 'Murr'                  },
+        { id: '_e2zsZGYQ_g', title: 'The End Of The World',        artist: 'Sienna Spiro'          }
     ];
 
     var player = null;
