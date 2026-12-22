@@ -32,6 +32,25 @@ export function monthDay(iso) {
     return `${MONTHS[month - 1]} ${day}`;
 }
 
+/** When a photo was taken, as much as is known: "2025-12-07" -> "Dec 7, 2025",
+    "2025-12" -> "Dec 2025", "2025" -> "2025". Anything else -> null. */
+export function takenDate(value) {
+    const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(String(value ?? '').trim());
+    if (!m) return null;
+    const [, y, mo, d] = m;
+    const year = Number(y);
+    const month = mo ? Number(mo) : 0;
+    const day = d ? Number(d) : 0;
+    if (year < 1800 || month > 12 || (mo && month < 1)) return null;
+    if (d) {
+        const check = new Date(Date.UTC(year, month - 1, day));
+        if (check.getUTCDate() !== day || check.getUTCMonth() !== month - 1) return null;
+        return { iso: `${y}-${mo}-${d}`, text: `${MONTHS[month - 1].slice(0, 3)} ${day}, ${year}` };
+    }
+    if (mo) return { iso: `${y}-${mo}`, text: `${MONTHS[month - 1].slice(0, 3)} ${year}` };
+    return { iso: y, text: y };
+}
+
 /** "2026-07-30" -> "Jul 30, 2026" */
 export function longDate(iso) {
     const { year } = parts(iso);
@@ -223,6 +242,7 @@ export function gems() {
                 video: field('type').toLowerCase() === 'video',
                 portrait: field('orient').toLowerCase() === 'portrait',
                 caption: field('desc'),
+                taken: takenDate(field('taken')),
                 place,
                 maps: safeHttpUrl(field('maps')) || '',
                 details: [field('camera'), field('lens'), iso && `ISO ${iso}`, field('aperture').replace(/^F\//, 'f/'), field('shutter')].filter(Boolean),

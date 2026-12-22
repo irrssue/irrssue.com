@@ -1,7 +1,7 @@
 // Write side: everything the admin saves, checked before it reaches the
 // database. Each function returns { errors } or the saved row.
 import { getDb, transaction } from './db.js';
-import { DATE_RE } from './content.js';
+import { DATE_RE, takenDate } from './content.js';
 import { SLUG_RE, safeAssetUrl, safeHttpUrl, safeRelativeUrl } from './markdown.js';
 
 const text = (value, max = 500) => String(value ?? '').replace(/\r\n?/g, '\n').trim().slice(0, max);
@@ -172,7 +172,8 @@ export function saveBookmark(id, b) {
 
 export const GEM_FIELDS = [
     ['title', 'Title'], ['src', 'Photo or video link'], ['type', 'Type (photo or video)'],
-    ['orient', 'Orientation (landscape or portrait)'], ['desc', 'Story'], ['place', 'Place'],
+    ['orient', 'Orientation (landscape or portrait)'], ['taken', 'Date taken (2025-12-07, 2025-12 or 2025)'],
+    ['desc', 'Story'], ['place', 'Place'],
     ['coords', 'Coordinates'], ['maps', 'Map link'], ['camera', 'Camera'], ['lens', 'Lens'],
     ['iso', 'ISO'], ['aperture', 'Aperture'], ['shutter', 'Shutter'],
 ];
@@ -190,6 +191,7 @@ export function readGemForm(form, existing = {}) {
     if (!gem.title) errors.title = 'Give it a title.';
     if (!safeHttpUrl(gem.src)) errors.src = 'Use a full https:// link (upload the file first).';
     if (gem.maps && !safeHttpUrl(gem.maps)) errors.maps = 'Use a full https:// link.';
+    if (gem.taken && !takenDate(gem.taken)) errors.taken = 'Write it like 2025-12-07, 2025-12 or 2025.';
     return { gem, errors };
 }
 

@@ -28,7 +28,10 @@ const photos = gems().map((gem) => ({ ...gem, image: gemImage(gem.src, gem.video
                         )}
                     </div>
                     <div class="gem__words">
-                        <h2 class="gem__title">{gem.title}</h2>
+                        <div class="gem__head">
+                            <h2 class="gem__title">{gem.title}</h2>
+                            {gem.taken && <time class="gem__date" datetime={gem.taken.iso}>{gem.taken.text}</time>}
+                        </div>
                         <div class="gem__text">
                             {gem.caption && <p class="gem__caption">{gem.caption}</p>}
                             {(gem.place || gem.details.length > 0) && (
