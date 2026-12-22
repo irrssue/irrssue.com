@@ -40,7 +40,7 @@ const wide = new Set(['src', 'desc', 'maps', 'title']);
     <div class="page-head">
         <div>
             <h1>Gems</h1>
-            <p class="muted">Photos with the story and camera details behind them. They are shown on <a href="/gems/" target="_blank" rel="noopener">/gems/</a>.</p>
+            <p class="muted">Photos with the story and camera details behind them. Upload a photo and its camera, lens, ISO, aperture, shutter and date are filled in from the file; boxes you already typed in are kept. They are shown on <a href="/gems/" target="_blank" rel="noopener">/gems/</a>.</p>
         </div>
     </div>
     {Astro.url.searchParams.get('saved') && <p class="flash" role="status">Saved.</p>}
@@ -55,7 +55,7 @@ const wide = new Set(['src', 'desc', 'maps', 'title']);
                         <input type="hidden" name="op" value="save"><input type="hidden" name="id" value={g.id}>
                         {GEM_FIELDS.map(([key, label]) => (
                             <label class:list={['field', { 'span-2': wide.has(key) }]}><span>{label}</span>
-                                {key === 'desc' ? <textarea name={key} rows="3">{valueFor(key, g)}</textarea> : <input name={key} value={valueFor(key, g)}>}
+                                {key === 'desc' ? <textarea name={key} rows="3">{valueFor(key, g)}</textarea> : <input name={key} value={valueFor(key, g)} data-image-field={key === 'src' ? '' : undefined}>}
                                 {errFor(key, g) && <span class="field__error">{errFor(key, g)}</span>}
                             </label>
                         ))}

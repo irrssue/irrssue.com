@@ -59,12 +59,105 @@
         button.addEventListener('click', function () {
             pickFile('image/*,video/*').then(function (file) {
                 if (!file) return;
+                var form = field.form;
+                var filled = form && form.elements.namedItem('camera') ? fillFromPhoto(file, form) : Promise.resolve(null);
                 upload(file, function (s) { status.textContent = ' ' + s; }).then(function (url) {
                     field.value = url;
+                    filled.then(function (note) { if (note) status.textContent += ' ' + note; });
                 }, function () {});
             });
         });
     });
+
+    // ── Camera details from a photo's own EXIF ──────────
+    // Gems: the camera, lens, ISO, aperture, shutter and date a photo was
+    // taken are read from the file itself and put in the boxes left empty.
+    function fillFromPhoto(file, form) {
+        if (!/^image\//.test(file.type) || !window.DataView || !file.slice) return Promise.resolve(null);
+        return file.slice(0, 1024 * 1024).arrayBuffer().then(function (buf) {
+            var exif = readExif(new DataView(buf));
+            if (!exif) return 'No camera details in this file.';
+            var found = cameraDetails(exif);
+            var put = 0;
+            Object.keys(found).forEach(function (name) {
+                var box = form.elements.namedItem(name);
+                if (box && found[name] && !box.value.trim()) { box.value = found[name]; put++; }
+            });
+            return put ? 'Camera details filled from the photo.' : null;
+        }).catch(function () { return null; });
+    }
+
+    function readExif(view) {
+        // Find the "Exif\0\0" mark (JPEG APP1, and most HEIC/AVIF/WebP files).
+        var n = view.byteLength - 14;
+        for (var i = 0; i < n; i++) {
+            if (view.getUint32(i) === 0x45786966 && view.getUint16(i + 4) === 0) {
+                var t = i + 6;
+                var order = view.getUint16(t);
+                if (order !== 0x4949 && order !== 0x4d4d) continue;
+                var le = order === 0x4949;
+                if (view.getUint16(t + 2, le) !== 42) continue;
+                try { return readTiff(view, t, le); } catch (e) { return null; }
+            }
+        }
+        return null;
+    }
+
+    function readTiff(view, t, le) {
+        var tags = {};
+        function ascii(at, count) {
+            var s = '';
+            for (var k = 0; k < count; k++) { var c = view.getUint8(at + k); if (!c) break; s += String.fromCharCode(c); }
+            return s.trim();
+        }
+        function readIfd(offset) {
+            var at = t + offset, count = view.getUint16(at, le);
+            for (var k = 0; k < count; k++) {
+                var e = at + 2 + k * 12, tag = view.getUint16(e, le), type = view.getUint16(e + 2, le);
+                var num = view.getUint32(e + 4, le), val = e + 8;
+                var size = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 }[type] || 1;
+                if (size * num > 4) val = t + view.getUint32(val, le);
+                if (type === 2) tags[tag] = ascii(val, num);
+                else if (type === 3) tags[tag] = view.getUint16(val, le);
+                else if (type === 4 || type === 9) tags[tag] = view.getUint32(val, le);
+                else if (type === 5 || type === 10) {
+                    var d = view.getUint32(val + 4, le);
+                    tags[tag] = d ? view.getUint32(val, le) / d : 0;
+                }
+            }
+        }
+        readIfd(view.getUint32(t + 4, le));
+        if (tags[0x8769]) readIfd(tags[0x8769]);
+        return tags;
+    }
+
+    function cameraDetails(x) {
+        var make = (x[0x010f] || '').replace(/\s+(corporation|corp\.?|co\.?,? ?ltd\.?|imaging.*)$/i, '').trim();
+        var model = x[0x0110] || '';
+        var camera = model;
+        if (make && model && model.toLowerCase().indexOf(make.toLowerCase()) === -1 && !/^apple$/i.test(make)) {
+            camera = make.charAt(0).toUpperCase() + make.slice(1).toLowerCase() + ' ' + model;
+        }
+        var round = function (v, p) { return String(Math.round(v * p) / p); };
+        var lensModel = x[0xa434] || '';
+        var phoneLens = /camera|^iphone|^pixel|^galaxy/i.test(lensModel);
+        var lens = '';
+        if (lensModel && !phoneLens) lens = lensModel;
+        else if (x[0xa405]) lens = x[0xa405] + 'mm';
+        else if (x[0x920a]) lens = round(x[0x920a], 10) + 'mm';
+        var t = x[0x829a];
+        var shutter = !t ? '' : t >= 1 ? round(t, 10) + 's' : '1/' + Math.round(1 / t) + 's';
+        var iso = x[0x8827] || x[0x8833] || '';
+        var date = /^(\d{4}):(\d{2}):(\d{2})/.exec(x[0x9003] || x[0x9004] || x[0x0132] || '');
+        return {
+            camera: camera,
+            lens: lens,
+            iso: iso ? String(iso) : '',
+            aperture: x[0x829d] ? 'f/' + round(x[0x829d], 100) : '',
+            shutter: shutter,
+            taken: date && date[1] !== '0000' ? date[1] + '-' + date[2] + '-' + date[3] : ''
+        };
+    }
 
     // ── Post editor ─────────────────────────────────────
     var editor = document.querySelector('[data-editor]');
