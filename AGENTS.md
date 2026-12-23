@@ -9,6 +9,7 @@ Personal portfolio and writing site. An Astro app rendered on request on the own
 - `src/lib/`: `db.js` (SQLite, migrations), `content.js` (what public pages read), `admin.js` (what the admin writes, with checks), `markdown.js` (post rendering and URL safety), `auth.js` (password, sessions, setup links, sign-in limits)
 - `src/middleware.js`: old-address redirects, the admin gate, security headers
 - `public/`: served as-is — `css/`, `javascript/`, `fonts/`, `images/`, `previews/`, the stand-alone pages `echoes/`, `solarsystem/`, `resume/`, and `admin-assets/`
+- `public/sw.js`: the service worker (saved copies for slow or offline visits). Switch it off with `OFF = true` at its top; bump its `VERSION` after replacing a font or picture under the same file name
 - `scripts/`: `seed.mjs` (one-time import of `seed/`), `admin-link.mjs` (password link), `backup.mjs`
 - `deploy/`: server update script, PM2 config and the runbook
 - `test/`: unit tests (`npm test`)

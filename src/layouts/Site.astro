@@ -67,6 +67,8 @@ const csp = [
          (the same addresses as the @font-face rules in css/stillness.css)
          unless the connection is slow. -->
     <script is:inline src={asset('/javascript/theme.js')} data-fonts={fonts.join(',')}></script>
+    <!-- Saves seen pages for slow or missing connections (public/sw.js) -->
+    <script is:inline src={asset('/javascript/sw-register.js')} defer></script>
 </head>
 <body class:list={['stillness', bodyClass]}>
     <div id="pjax-root" tabindex="-1">
