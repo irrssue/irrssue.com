@@ -67,5 +67,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
         // what a meta tag cannot say.
         headers.set('Content-Security-Policy', "frame-ancestors 'none'");
     }
+    // Cloudflare may keep a public page for a minute, so an edit in the admin
+    // still shows quickly; the browser itself asks again every time.
+    if (!isAdmin && context.request.method === 'GET' && response.status === 200 &&
+        !headers.has('Set-Cookie') && !headers.has('Cache-Control') &&
+        (headers.get('Content-Type') || '').startsWith('text/html')) {
+        headers.set('Cache-Control', 'public, max-age=0, s-maxage=60');
+    }
     return response;
 });

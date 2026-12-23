@@ -6,6 +6,26 @@
     var saved = null;
     try { saved = localStorage.getItem(key); } catch (error) {}
     root.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : 'light');
+
+    /* On data saver, 2G or 3G the page reads in the device's own fonts (see
+       html.lite-type in css/stillness.css). Browsers that do not report the
+       connection, Safari among them, get the site's fonts. */
+    var net = navigator.connection;
+    var tag = document.currentScript;
+    if (net && (net.saveData || /(^|-)[23]g$/.test(net.effectiveType || ''))) {
+        root.className += ' lite-type';
+    } else if (tag) {
+        (tag.getAttribute('data-fonts') || '').split(',').forEach(function (href) {
+            if (!href) return;
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'font';
+            link.type = 'font/woff2';
+            link.crossOrigin = '';
+            link.href = href;
+            document.head.appendChild(link);
+        });
+    }
     /* The rest needs the scripts only capable browsers are given. */
     if (!window.SITE_MODERN) return;
 

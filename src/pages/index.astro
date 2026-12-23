@@ -4,16 +4,8 @@
 import Site from '../layouts/Site.astro';
 import Social from '../components/Social.astro';
 import Tiles from '../components/Tiles.astro';
-import { gems } from '../lib/content.js';
-import { GEM_BATCH, gemImage, gemSizes } from '../lib/gem-images.js';
-
-// The first photos of Gems, for javascript/gems-ahead.js to fetch early.
-const ahead = gems().slice(0, GEM_BATCH).filter((gem) => !gem.video).map((gem) => ({
-    ...gemImage(gem.src),
-    sizes: gemSizes(gem.portrait),
-}));
 ---
-<Site title="Saw Thura Zaw" bodyClass="home-page" gemsAhead>
+<Site title="Saw Thura Zaw" bodyClass="home-page" home>
     <main class="home">
         <div class="home__text">
             <h1 class="home__headline">
@@ -26,6 +18,5 @@ const ahead = gems().slice(0, GEM_BATCH).filter((gem) => !gem.video).map((gem) =
             </div>
         </div>
         <Tiles />
-        <div id="gems-ahead" hidden data-photos={JSON.stringify(ahead)}></div>
     </main>
 </Site>

@@ -4,6 +4,8 @@
 // YouTube player, which stays put from page to page.
 import SiteNav from '../components/SiteNav.astro';
 import { BUILD_ID, asset } from '../lib/assets.js';
+import { gems as allGems } from '../lib/content.js';
+import { GEM_BATCH, gemImage, gemSizes } from '../lib/gem-images.js';
 
 interface Props {
     title: string;
@@ -15,14 +17,20 @@ interface Props {
     sky?: boolean;
     /* The Gems page: its own stylesheet and script, no stone engine. */
     gems?: boolean;
-    /** The homepage: fetches the first Gems photos early. */
-    gemsAhead?: boolean;
+    /** The homepage: the one page that must not fetch Gems photos early. */
+    home?: boolean;
 }
 
-const { title, description, bodyClass, work = false, sky = false, gems = false, gemsAhead = false } = Astro.props;
+const { title, description, bodyClass, work = false, sky = false, gems = false, home = false } = Astro.props;
+// Once a visitor moves past the homepage, javascript/gems-ahead.js fetches the
+// first photos of Gems, so they are already there when Gems is opened.
+const ahead = home || gems ? null : allGems().slice(0, GEM_BATCH).filter((gem) => !gem.video).map((gem) => ({
+    ...gemImage(gem.src),
+    sizes: gemSizes(gem.portrait),
+}));
 /** Loaded by javascript/capability.js in capable browsers, in this order. */
 const own = work ? '/javascript/work.js' : '/javascript/stone.js';
-const enhance = ['/javascript/now-playing.js', gems ? '/javascript/gems.js' : own, '/javascript/site.js', '/javascript/pjax.js', ...(sky ? ['/javascript/sky.js'] : []), ...(gemsAhead ? ['/javascript/gems-ahead.js'] : [])];
+const enhance = ['/javascript/now-playing.js', gems ? '/javascript/gems.js' : own, '/javascript/site.js', '/javascript/pjax.js', ...(sky ? ['/javascript/sky.js'] : []), ...(ahead ? ['/javascript/gems-ahead.js'] : [])];
 const styles = ['/css/stillness.css', '/css/legacy.css', ...(gems ? ['/css/gems.css'] : [])];
 const fonts = ['/fonts/fraunces-latin.woff2', '/fonts/fraunces-italic-latin.woff2', '/fonts/instrument-sans-latin.woff2'];
 
@@ -55,15 +63,16 @@ const csp = [
          can. Browsers that cannot are drawn by css/legacy.css instead. -->
     <script is:inline id="capability" src={asset('/javascript/capability.js')} data-enhance={enhance.map((src) => asset(src)).join(',')} data-build={BUILD_ID}></script>
     {styles.map((href) => <link rel="stylesheet" href={asset(href)}>)}
-    <!-- The same addresses as the @font-face rules in css/stillness.css. -->
-    {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin>)}
-    <!-- Applies the saved theme before the first paint -->
-    <script is:inline src={asset('/javascript/theme.js')}></script>
+    <!-- Applies the saved theme before the first paint, and preloads the fonts
+         (the same addresses as the @font-face rules in css/stillness.css)
+         unless the connection is slow. -->
+    <script is:inline src={asset('/javascript/theme.js')} data-fonts={fonts.join(',')}></script>
 </head>
 <body class:list={['stillness', bodyClass]}>
     <div id="pjax-root" tabindex="-1">
         <SiteNav />
         <slot />
+        {ahead && <div id="gems-ahead" hidden data-photos={JSON.stringify(ahead)}></div>}
     </div><!-- #pjax-root -->
 
     <!-- Invisible YouTube embed for now-playing.js. It lives outside

@@ -1,9 +1,11 @@
-/* Homepage: fetches the first photos of Gems ahead of time, so they are
-   already there when the visitor goes to look. It waits for this page to
-   finish first, and stays out of the way of anyone saving data. */
+/* Every page but the homepage and Gems: fetches the first photos of Gems ahead
+   of time, so they are already there when the visitor goes to look. It waits
+   for this page to finish first, runs once a visit however often a soft
+   navigation brings it back, and stays out of the way of anyone saving data. */
 (function () {
     var list = document.getElementById('gems-ahead');
-    if (!list || (navigator.connection && navigator.connection.saveData)) return;
+    if (window.gemsFetched || !list || (navigator.connection && navigator.connection.saveData)) return;
+    window.gemsFetched = true;
 
     var photos = JSON.parse(list.getAttribute('data-photos') || '[]');
 

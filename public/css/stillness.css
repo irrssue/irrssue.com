@@ -63,6 +63,15 @@
     --f: 1px;
     color-scheme: dark;
 }
+
+/* A slow connection (javascript/theme.js): the device's own fonts, so none are downloaded. */
+html.lite-type {
+    --serif: Georgia, serif;
+    --read-serif: Georgia, serif;
+    --read-sans: system-ui, sans-serif;
+    --sans: system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
 :root[data-theme="light"] {
     --paper: #f4efe4;
     --ink: #22211d;
